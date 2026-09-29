@@ -129,6 +129,19 @@
       "regeneration_attempts": 11,
       "regenerated_accepted": 5,
       "duplicate_rate": 0.0
+    },
+    {
+      "ts": "2026-09-29T16:11:05+00:00",
+      "event": "ps8_generate",
+      "seed": "Write a function to reverse a singly linked list.",
+      "domain": "programming",
+      "requested": 60,
+      "accepted": 46,
+      "rejected": 14,
+      "failed": 0,
+      "regeneration_attempts": 52,
+      "regenerated_accepted": 19,
+      "duplicate_rate": 0.0
     }
   ]
 }

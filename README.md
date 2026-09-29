@@ -27,6 +27,7 @@ from estimates. Seed: *"Write a function to reverse a singly linked list."*
 | Run | Accepted | Duplicate rate | Time |
 |---|---|---|---|
 | `/generate` count=15, AC power, 4 parallel slots | **14 / 15** | 0.0 | 370 s |
+| `/generate` count=60, AC power, 4 parallel slots | **46 / 60** | 0.0 | 1818 s (30.3 min) |
 | `/verify` on a hallucinated response | 6 flagged spans, verdict `misleading` | — | 214 ms |
 
 - Accepted variations use **four verified solution methods**: iterative, recursive,
@@ -164,9 +165,12 @@ in place, and a linked-list seed that drifted to arrays.
 
 ## Known limitations
 
-- **Speed.** About 11 s per variation on first attempt with 4 parallel slots on an M5 laptop, so
-  60 variations take well over 5 minutes, before counting retries. The PS8 Stage 3 target of
-  60 variations in under 5 minutes needs faster hardware or a smaller model.
+- **Speed.** 60 variations took 30 minutes on an M5 laptop: 15 minutes of first attempts
+  (~15 s each with 4 parallel slots) and 15 minutes of retries. The PS8 Stage 3 target of 60
+  variations in under 5 minutes needs faster hardware or a smaller model.
+- **Diversity runs out at scale.** At 60 variations of one seed, most rejections are
+  near-duplicates of other variations (11 of 14 final rejects had that reason), so 46 of 60
+  were accepted.
 - **Solution methods exist for coding questions only.** Other domains vary by framing strategy
   alone.
 - **The reference corpus is small (36 entries).** It is strong for programming and thin
@@ -180,6 +184,22 @@ in place, and a linked-list seed that drifted to arrays.
   background at startup.
 - **Answer-key correctness** is checked for form (real code, correct method) but the code is not
   executed against the test cases.
+
+---
+
+## Submission checklist
+
+| # | Item | Where | Status |
+|---|---|---|---|
+| 1 | Git repository with commit history | this repo | ✅ |
+| 2 | README with setup and run instructions | this file | ✅ |
+| 3 | Dockerfile / docker-compose.yml | [`Dockerfile`](Dockerfile), [`frontend/Dockerfile`](frontend/Dockerfile), [`docker-compose.yml`](docker-compose.yml) | ⚠️ written, not yet built |
+| 4 | OpenAPI spec | [`openapi.yaml`](openapi.yaml) | ✅ generated from code |
+| 5 | Architecture diagram (PNG / PDF) | [`docs/architecture.png`](docs/architecture.png), [`.pdf`](docs/architecture.pdf) | ✅ |
+| 6 | Model / technique card | [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) | ✅ |
+| 7 | Evaluation report from the provided harness | — | ❌ harness not yet received |
+| 8 | 3–5 minute demo video | — | ❌ not recorded |
+| 9 | One-page summary | [`docs/SUMMARY.md`](docs/SUMMARY.md) | ✅ |
 
 ---
 
