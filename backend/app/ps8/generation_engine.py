@@ -19,7 +19,7 @@ from ..config import settings
 from ..core.ollama_client import OllamaUnavailable, ollama
 from ..schemas import Candidate, SeedMetadata, VariationPlanItem
 from . import prompt_builder
-from .candidate_builder import build_candidate, parse_candidate
+from .candidate_builder import _parse_test_cases, build_candidate, extract_json_object, parse_candidate
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +114,41 @@ def regenerate_one(
         temperature=settings.regeneration_temperature,
     )
     return build_candidate(raw, seed, plan, attempt=attempt, regenerated=True)
+
+
+def repair_answer(
+    seed: SeedMetadata,
+    candidate: Candidate,
+    *,
+    failure: str,
+    evidence: list[dict],
+    attempt: int = 1,
+    client=None,
+) -> Candidate | None:
+    """The same candidate with a corrected answer key, or None if unusable.
+
+    Used when the question passed every question check but its answer failed
+    verification: regenerating the whole question would throw away a good question
+    and risk new drift, so only the answer is repaired.
+    """
+    prompt = prompt_builder.build_answer_repair_prompt(seed, candidate, failure, evidence)
+    raw = (client or ollama).generate(
+        prompt,
+        system=prompt_builder.SYSTEM_PROMPT,
+        temperature=settings.regeneration_temperature,
+    )
+    parsed, _ = extract_json_object(raw)
+    if not parsed or not isinstance(parsed.get("answer_key"), str) or not parsed["answer_key"].strip():
+        return None
+    update: dict = {
+        "answer_key": parsed["answer_key"].strip(),
+        "attempt": attempt,
+        "regenerated": True,
+        "raw_model_output": raw,
+    }
+    if "test_cases" in parsed:
+        update["test_cases"] = _parse_test_cases(parsed.get("test_cases"))
+    return candidate.model_copy(update=update)
 
 
 def generate_batch(

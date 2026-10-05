@@ -15,6 +15,7 @@ routed to REVIEW rather than looping forever or being silently dropped.
 from __future__ import annotations
 
 import logging
+from collections import Counter
 from typing import Callable
 
 from .config import settings
@@ -22,6 +23,8 @@ from .core import storage
 from .core.ollama_client import OllamaUnavailable
 from .core.timing import Stopwatch
 from .decision.decision_engine import combined_feedback, decide
+from .answers import validator as answer_validator
+from .answers.sandbox import sandbox
 from .ps2 import engine as ps2_engine
 from .ps8 import generation_engine, seed_parser, variation_planner
 from .ps8.contract import build_contract
@@ -58,8 +61,15 @@ def _evaluate(
     difficulty_shift: str | None,
     verify: bool,
     watch: Stopwatch | None = None,
+    verify_answers: bool = False,
+    client=None,
 ):
-    """Run both gates on one candidate and return (decision, structural, reliability).
+    """Run the gates on one candidate and return (decision, structural, reliability).
+
+    Answer validation runs only when the question itself passed PS8 and PS2 found
+    nothing actively wrong: a question that fails is regenerated whatever its answer,
+    and executing code for it would only cost time. Its result is on
+    `decision.answer_validation`.
 
     PS2 runs on every candidate, including ones PS8 has already failed, so each
     candidate carries a reliability score, verdict, flagged spans and evidence.
@@ -80,7 +90,19 @@ def _evaluate(
         with watch.stage("ps2.verification"):
             reliability = ps2_engine.verify_candidate(candidate)
 
-    result = decide(structural, reliability)
+    answer = None
+    if verify_answers:
+        if structural.passed and (reliability is None or reliability.verdict not in {"fabricated", "misleading"}):
+            with watch.stage("answer.validation"):
+                answer = answer_validator.validate_answer(candidate, seed, reliability, client=client)
+            watch.add("answer.execution", answer.execution_time_ms)
+            if answer.premise is not None:
+                # Only questions that claim a defect pay this; it is part of answer.validation.
+                watch.add("premise.validation", answer.premise.execution_time_ms)
+        else:
+            answer = answer_validator.skipped("the question failed validation, so its answer was not checked")
+
+    result = decide(structural, reliability, answer)
     return result, structural, reliability
 
 
@@ -92,6 +114,7 @@ def run_pipeline(
     difficulty_shift: str | None = None,
     enable_regeneration: bool = True,
     verify: bool = True,
+    verify_answers: bool | None = None,
     persist: bool = True,
     use_llm_parser: bool = True,
     progress: ProgressCallback | None = None,
@@ -108,6 +131,15 @@ def run_pipeline(
     """
     watch = Stopwatch()
     warnings: list[str] = []
+    if verify_answers is None:
+        verify_answers = settings.answer_verification_enabled
+    if verify_answers:
+        sandbox_ok, sandbox_detail = sandbox.status()
+        if not sandbox_ok:
+            warnings.append(
+                f"Answer verification: the execution sandbox is unavailable ({sandbox_detail}); "
+                "executable answers will be UNVERIFIABLE and routed to review"
+            )
 
     _emit(progress, stage="parsing_seed", total=count, done=0)
 
@@ -179,10 +211,13 @@ def run_pipeline(
                 difficulty_shift=difficulty_shift,
                 verify=verify,
                 watch=watch,
+                verify_answers=verify_answers,
+                client=client,
             )
 
         history: list[dict] = []
         attempts = 1
+        answer_repairs = 0
 
         # ---- Step 10: bounded, feedback-driven regeneration ---------
         while (
@@ -191,6 +226,20 @@ def run_pipeline(
             and attempts <= settings.max_regeneration_attempts
         ):
             s_reasons, r_reasons, spans = combined_feedback(structural, reliability)
+            answer = result.answer_validation
+            # The question passed and only its answer failed: repair the answer and
+            # keep the question (and with it the seed contract, strategy, objective
+            # and difficulty), within a small budget before regenerating outright.
+            answer_only = (
+                answer is not None and answer.status == "FAIL" and structural.passed
+                and answer_repairs < settings.max_answer_repairs
+            )
+            premise = answer.premise if answer is not None else None
+            false_premise = premise is not None and premise.status == "FALSE"
+            if false_premise:
+                # A defect of the question itself: the QUESTION is regenerated, with the
+                # evidence, never the answer.
+                s_reasons = [f"false premise: {premise.reason}"] + s_reasons
             history.append(
                 {
                     "attempt": attempts,
@@ -204,8 +253,21 @@ def run_pipeline(
                         reliability.reliability_score if reliability is not None else None
                     ),
                     "verdict": reliability.verdict if reliability is not None else None,
+                    "answer_status": answer.status if answer is not None else None,
+                    "answer_failure": answer.failure_reason if answer is not None else None,
+                    "answer_tests": (
+                        f"{answer.tests_passed}/{answer.tests_run}"
+                        if answer is not None and answer.tests_run else None
+                    ),
+                    "premise_status": premise.status if premise is not None else None,
+                    "action": (
+                        "regenerate question (false premise)" if false_premise
+                        else "repair answer" if answer_only else "regenerate question"
+                    ),
                 }
             )
+            if answer is not None and answer.status == "FAIL":
+                r_reasons = [f"answer failed verification: {answer.failure_reason}"] + r_reasons
 
             _emit(
                 progress, stage="regenerating", total=count, done=len(results),
@@ -221,19 +283,31 @@ def run_pipeline(
             )
 
             try:
-                with watch.stage("ps8.regeneration"):
-                    replacement = generation_engine.regenerate_one(
-                        seed,
-                        item,
-                        rejected_question=candidate.question,
-                        structural_reasons=s_reasons,
-                        reliability_reasons=r_reasons,
-                        flagged_spans=spans,
-                        avoid_questions=accepted_texts + generated_texts,
-                        difficulty_shift=difficulty_shift,
-                        attempt=attempts,
-                        client=client,
-                    )
+                if answer_only:
+                    answer_repairs += 1
+                    with watch.stage("answer.repair"):
+                        replacement = generation_engine.repair_answer(
+                            seed,
+                            candidate,
+                            failure=answer.failure_reason or "the answer is wrong",
+                            evidence=answer.evidence,
+                            attempt=attempts,
+                            client=client,
+                        )
+                else:
+                    with watch.stage("ps8.regeneration"):
+                        replacement = generation_engine.regenerate_one(
+                            seed,
+                            item,
+                            rejected_question=candidate.question,
+                            structural_reasons=s_reasons,
+                            reliability_reasons=r_reasons,
+                            flagged_spans=spans,
+                            avoid_questions=accepted_texts + generated_texts,
+                            difficulty_shift=difficulty_shift,
+                            attempt=attempts,
+                            client=client,
+                        )
             except OllamaUnavailable as exc:
                 warnings.append(f"Regeneration failed for variation {item.index + 1}: {exc}")
                 break
@@ -258,6 +332,8 @@ def run_pipeline(
                     difficulty_shift=difficulty_shift,
                     verify=verify,
                     watch=watch,
+                    verify_answers=verify_answers,
+                    client=client,
                 )
 
         # Hit the cap and still failing: a human decides, we do not discard silently.
@@ -287,6 +363,7 @@ def run_pipeline(
             decision_reasons=extra_reasons,
             structural_validation=structural,
             reliability_verification=reliability,
+            answer_validation=result.answer_validation,
             status=status,  # type: ignore[arg-type]
             attempts=attempts,
             regeneration_history=history,
@@ -358,6 +435,7 @@ def _persist(item: PipelineCandidate, seed: SeedMetadata, job_id: str | None = N
         ),
         "attempts": item.attempts,
         "regeneration_history": item.regeneration_history,
+        "answer_validation": item.answer_validation.model_dump() if item.answer_validation else None,
         "created_at": storage.utc_now(),
     }
 
@@ -415,6 +493,7 @@ def _persist(item: PipelineCandidate, seed: SeedMetadata, job_id: str | None = N
                 if item.reliability_verification
                 else None
             ),
+            "answer_validation": item.answer_validation.model_dump() if item.answer_validation else None,
             "created_at": storage.utc_now(),
         }
     )
@@ -451,4 +530,12 @@ def _summarise(
         regeneration_attempts=regeneration_attempts,
         mean_reliability_score=round(sum(scores) / len(scores), 4) if scores else 0.0,
         flagged_span_count=flagged,
+        answer_status_counts=dict(Counter(r.answer_validation.status for r in results if r.answer_validation)),
+        answer_tests_run=sum(r.answer_validation.tests_run for r in results if r.answer_validation),
+        answer_tests_passed=sum(r.answer_validation.tests_passed for r in results if r.answer_validation),
+        answer_repairs=sum(1 for r in results for h in r.regeneration_history if h.get("action") == "repair answer"),
+        premise_status_counts=dict(Counter(
+            r.answer_validation.premise.status for r in results
+            if r.answer_validation and r.answer_validation.premise
+        )),
     )

@@ -1,10 +1,20 @@
 """Decision Engine.
 
-A candidate PASSes only when BOTH gates agree:
+A candidate PASSes only when every gate agrees:
 
-    PS8 structural validation passed
+    PS8 structural validation passed           (the question is right)
         AND
-    PS2 reliability requirements met
+    PS2 reliability requirements met           (its statements are grounded)
+        AND
+    the answer is not shown wrong, and was     (the answer is right)
+    verified where it can be verified
+
+Answer validation (answers/validator.py) adds:
+    question premise FALSE -> REJECT, so regeneration replaces the QUESTION
+    question premise UNVERIFIABLE -> a would-be PASS becomes REVIEW
+    answer FAIL          -> REJECT, so regeneration repairs the answer
+    answer UNVERIFIABLE  -> a would-be PASS becomes REVIEW: nobody confirmed it
+    answer SKIPPED       -> no effect (Demo Mode, or verification switched off)
 
 Anything else is REVIEW (a human should look) or REJECT (send the combined feedback
 back into regeneration). The split between the two matters: REJECT means "we know
@@ -15,7 +25,7 @@ technical documentation, missing evidence must produce REVIEW, never REJECT.
 from __future__ import annotations
 
 from ..config import settings
-from ..schemas import DecisionResult, ReliabilityVerification, StructuralValidation
+from ..schemas import AnswerValidation, DecisionResult, ReliabilityVerification, StructuralValidation
 
 # Verdicts that indicate the content is actively wrong rather than merely unconfirmed.
 _HARD_FAIL_VERDICTS = {"fabricated", "misleading"}
@@ -26,8 +36,52 @@ _SOFT_FAIL_VERDICTS = {"unverifiable"}
 def decide(
     structural: StructuralValidation | None,
     reliability: ReliabilityVerification | None,
+    answer: AnswerValidation | None = None,
 ) -> DecisionResult:
-    """Combine both gates into PASS / REVIEW / REJECT with explicit reasons."""
+    """Combine the gates into PASS / REVIEW / REJECT with explicit reasons."""
+    result = _decide_question(structural, reliability)
+    result.answer_validation = answer
+    premise = answer.premise if answer is not None else None
+    if premise is not None and structural is not None and structural.passed:
+        if premise.status == "FALSE":
+            # A defect of the QUESTION: regeneration must replace the question.
+            result.decision = "REJECT"
+            result.reasons.append(f"Question premise is false: {premise.reason}")
+            return result
+        if premise.status == "UNVERIFIABLE" and result.decision == "PASS":
+            result.decision = "REVIEW"
+            result.reasons.append(
+                f"REVIEW: the question claims its material is wrong, and that could not be verified ({premise.reason})"
+            )
+    if answer is None or answer.status == "SKIPPED" or structural is None or not structural.passed:
+        return result
+    if answer.status == "FAIL":
+        result.reasons.append(f"Answer validation failed: {answer.failure_reason}")
+        if result.decision != "REJECT":
+            result.decision = "REJECT"
+        return result
+    if answer.status == "UNVERIFIABLE":
+        if result.decision == "PASS":
+            result.decision = "REVIEW"
+            result.reasons.append(
+                f"REVIEW: the question passed, but its answer could not be verified ({answer.failure_reason})"
+            )
+        return result
+    if result.decision == "PASS":
+        what = {
+            "execution": f"passed {answer.tests_passed}/{answer.tests_run} executed tests",
+            "sql": f"returned the expected rows on {answer.tests_passed}/{answer.tests_run} datasets",
+            "math": "matches an independent calculation",
+            "grounding": "every statement is confirmed by the reference corpus",
+        }.get(answer.method, "verified")
+        result.reasons.append(f"Answer verified: {what}")
+    return result
+
+
+def _decide_question(
+    structural: StructuralValidation | None,
+    reliability: ReliabilityVerification | None,
+) -> DecisionResult:
     reasons: list[str] = []
 
     # ---- Gate 1: PS8 structural ------------------------------------

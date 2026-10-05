@@ -59,6 +59,9 @@ def run_demo(progress: ProgressCallback | None = None, replay: ScriptedReplay | 
         1,
         enable_regeneration=True,
         verify=True,
+        # The scripted scenario must not depend on Docker or a reference model:
+        # answers are recorded as SKIPPED, so REJECT -> regeneration -> PASS is fixed.
+        verify_answers=False,
         persist=False,          # never enters the bank, review queue or duplicate memory
         use_llm_parser=False,   # deterministic heuristic seed parse
         progress=progress,

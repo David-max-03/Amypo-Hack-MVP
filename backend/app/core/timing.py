@@ -35,6 +35,10 @@ class Stopwatch:
             if settings.log_timings:
                 logger.info("[timing] %-28s %8.1f ms", name, elapsed_ms)
 
+    def add(self, name: str, elapsed_ms: float) -> None:
+        """Record time measured elsewhere (e.g. inside the execution sandbox)."""
+        self.stages[name] = round(self.stages.get(name, 0.0) + elapsed_ms, 2)
+
     @property
     def total_ms(self) -> float:
         return round((time.perf_counter() - self._started) * 1000.0, 2)

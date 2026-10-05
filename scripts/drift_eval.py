@@ -6,6 +6,11 @@ with the PS8 checks and reasons, so drift can be inspected and compared between
 versions of the code.
 
     .venv/bin/python scripts/drift_eval.py --label baseline --count 5
+    .venv/bin/python scripts/drift_eval.py --label answers --answers on    # + answer verification
+    .venv/bin/python scripts/drift_eval.py --label noanswers --answers off # without it
+
+Question validity (PS8), answer validity (answers/validator.py) and grounding
+validity (PS2) are reported separately in the "aggregate" block.
 
 The script only uses the public `run_pipeline` API, so the same file measures the
 code before and after a change.
@@ -17,6 +22,7 @@ import argparse
 import json
 import sys
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -69,17 +75,18 @@ def _area(area_id: str) -> tuple[str, str]:
     return area_id, taxonomy.pipeline_domain_for(area_id) or "programming"
 
 
-def run_seed(key: str, area_id: str, seed_text: str, count: int, regenerate: bool = True) -> dict:
+def run_seed(key: str, area_id: str, seed_text: str, count: int, regenerate: bool = True,
+             answers: bool | None = None) -> dict:
     area, domain = _area(area_id)
     start = time.perf_counter()
     seed, results, summary, timings, warnings = run_pipeline(
         seed_text, domain, count, enable_regeneration=regenerate, verify=True,
-        persist=False, use_llm_parser=True, subject_area=area,
+        persist=False, use_llm_parser=True, subject_area=area, verify_answers=answers,
     )
     wall = time.perf_counter() - start
     candidates = []
     for r in results:
-        sv, rv = r.structural_validation, r.reliability_verification
+        sv, rv, av = r.structural_validation, r.reliability_verification, r.answer_validation
         candidates.append({
             "strategy": r.candidate.variation_strategy,
             "method": r.candidate.solution_method,
@@ -93,10 +100,14 @@ def run_seed(key: str, area_id: str, seed_text: str, count: int, regenerate: boo
             "ps2_score": rv.reliability_score if rv else None,
             "ps2_verdict": rv.verdict if rv else None,
             "decision_reasons": r.decision_reasons,
+            "answer": av.model_dump(exclude={"evidence"}) | {"evidence": av.evidence[:4]} if av else None,
             "rejected_attempts": [
                 {"attempt": h["attempt"], "question": h["rejected_question"],
                  "structural_reasons": h["structural_reasons"],
-                 "reliability_reasons": h["reliability_reasons"]}
+                 "reliability_reasons": h["reliability_reasons"],
+                 "answer_status": h.get("answer_status"), "answer_failure": h.get("answer_failure"),
+                 "answer_tests": h.get("answer_tests"), "action": h.get("action"),
+                 "premise_status": h.get("premise_status")}
                 for h in r.regeneration_history
             ],
         })
@@ -107,6 +118,76 @@ def run_seed(key: str, area_id: str, seed_text: str, count: int, regenerate: boo
     }
 
 
+def _rate(n: int, d: int) -> float | None:
+    return round(n / d, 3) if d else None
+
+
+def aggregate(report: dict) -> dict:
+    """Question, answer and grounding validity reported separately, plus cost."""
+    cands = [c for s in report["seeds"] for c in s["candidates"]]
+    n = len(cands)
+    answers = [c["answer"] for c in cands if c.get("answer")]
+    executed = [a for a in answers if a["method"] in {"execution", "sql", "math"}]
+    stage = lambda k: round(sum(s["timings_ms"].get(k, 0.0) for s in report["seeds"]) / 1000, 1)  # noqa: E731
+    wall = sum(s["wall_s"] for s in report["seeds"])
+    attempts = [h for c in cands for h in c["rejected_attempts"]]
+    decisions = Counter(c["decision"] for c in cands)
+    return {
+        "candidates": n,
+        "decisions": dict(decisions),
+        "pass_rate": _rate(decisions["PASS"], n),
+        "review_rate": _rate(decisions["REVIEW"], n),
+        "reject_rate": _rate(decisions["REJECT"], n),
+        "question_validity_rate": _rate(sum(c["ps8_passed"] for c in cands), n),
+        "grounding_verdicts": dict(Counter(c["ps2_verdict"] for c in cands)),
+        "grounding_valid_rate": _rate(sum(c["ps2_verdict"] in {"trustworthy", "partially_reliable"} for c in cands), n),
+        "answer_status": dict(Counter(a["status"] for a in answers)),
+        "answer_by_method": {m: dict(Counter(a["status"] for a in answers if a["method"] == m))
+                             for m in sorted({a["method"] for a in answers})},
+        "answer_verified_rate": _rate(sum(a["status"] == "PASS" for a in answers), n),
+        "regeneration_rate": _rate(sum(c["attempts"] > 1 for c in cands), n),
+        "regeneration_attempts": len(attempts),
+        "answer_repairs": sum(h.get("action") == "repair answer" for h in attempts),
+        "answer_failures_seen": sum(h.get("answer_status") == "FAIL" for h in attempts),
+        # Premise validation: questions that call their own material wrong.
+        "premise_status_final": dict(Counter((a.get("premise") or {}).get("status") for a in answers
+                                             if a.get("premise"))),
+        "false_premise_detections": (
+            sum(h.get("premise_status") == "FALSE" for h in attempts)
+            + sum((a.get("premise") or {}).get("status") == "FALSE" for a in answers)
+        ),
+        "premise_regenerations": sum(h.get("action") == "regenerate question (false premise)" for h in attempts),
+        "premise_regenerations_ending_in_pass": sum(
+            c["decision"] == "PASS" and any(h.get("action") == "regenerate question (false premise)"
+                                            for h in c["rejected_attempts"]) for c in cands),
+        "semantic_drift_failures_final": sum(
+            any(r.startswith("learning objective changed") for r in c["ps8_reasons"]) for c in cands),
+        "execution": {
+            "checks": len(executed),
+            "tests_run": sum(a["tests_run"] for a in executed),
+            "tests_passed": sum(a["tests_passed"] for a in executed),
+            "tests_failed": sum(a["tests_failed"] for a in executed),
+            "execution_failures": sum(a["execution_failures"] for a in executed),
+            "timeouts": sum(a["timeouts"] for a in executed),
+            "supplied_test_cases_checked": sum(a["supplied_test_cases_checked"] for a in executed),
+            "supplied_test_cases_wrong": sum(a["supplied_test_cases_wrong"] for a in executed),
+        },
+        "time_s": {
+            "job_wall": round(wall, 1),
+            "per_candidate": round(wall / n, 1) if n else None,
+            "candidates_per_min": round(n / (wall / 60), 2) if wall else None,
+            "generation": stage("ps8.generation"),
+            "regeneration": stage("ps8.regeneration"),
+            "ps8_validation": stage("ps8.structural_validation"),
+            "ps2_verification": stage("ps2.verification"),
+            "answer_validation": stage("answer.validation"),
+            "premise_validation": stage("premise.validation"),
+            "answer_execution_in_sandbox": stage("answer.execution"),
+            "answer_repair": stage("answer.repair"),
+        },
+    }
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--label", required=True, help="name for this run, e.g. baseline / contract")
@@ -114,8 +195,17 @@ def main() -> int:
     p.add_argument("--only", nargs="*", help="run only these seed keys")
     p.add_argument("--set", choices=sorted(SEED_SETS), default="main", help="which seed set to run")
     p.add_argument("--no-regen", action="store_true", help="first attempts only: measures the prompt, not the retry loop")
+    p.add_argument("--answers", choices=["on", "off"], default=None,
+                   help="answer verification on/off (default: the configured setting)")
     p.add_argument("--out", default=str(ROOT / "docs" / "drift_eval"))
     args = p.parse_args()
+
+    from app.core.ollama_client import ollama
+    status = ollama.status()
+    if not (status.reachable and status.model_available):
+        # An unreachable model would yield an empty report that looks like a result.
+        print(f"Ollama not usable ({status.detail}); nothing was run.", file=sys.stderr)
+        return 2
 
     from app.ps2 import engine as ps2_engine
     ps2_engine.verify_text("Warm-up sentence for the embedding model.")
@@ -128,17 +218,24 @@ def main() -> int:
         "model": settings.ollama_model, "count": args.count,
         "max_regeneration_attempts": settings.max_regeneration_attempts,
         "regeneration": not args.no_regen, "seed_set": args.set, "seeds": [],
+        "answer_verification": (settings.answer_verification_enabled if args.answers is None
+                                else args.answers == "on"),
     }
+    answers = None if args.answers is None else args.answers == "on"
     for key, area, text in SEED_SETS[args.set]:
         if args.only and key not in args.only:
             continue
         print(f"== {key}: {text}", flush=True)
-        res = run_seed(key, area, text, args.count, regenerate=not args.no_regen)
+        res = run_seed(key, area, text, args.count, regenerate=not args.no_regen, answers=answers)
         report["seeds"].append(res)
         for c in res["candidates"]:
-            print(f"   [{c['decision']:6}] {c['strategy']:14} {str(c['method']):10} a={c['attempts']}  {c['question'][:110]}", flush=True)
+            a = c["answer"] or {}
+            ans = f"{a.get('status', '-')}:{a.get('tests_passed', 0)}/{a.get('tests_run', 0)}" if a else "-"
+            print(f"   [{c['decision']:6}] {c['strategy']:14} {str(c['method']):10} a={c['attempts']} ans={ans:16} {c['question'][:90]}", flush=True)
         path.write_text(json.dumps(report, indent=2))  # saved after every seed
     report["finished_at"] = datetime.now(timezone.utc).isoformat()
+    report["aggregate"] = aggregate(report)
+    print(json.dumps(report["aggregate"], indent=2))
     path.write_text(json.dumps(report, indent=2))
     print(f"wrote {path}")
     return 0

@@ -1,6 +1,23 @@
 # One-command startup:  docker compose up --build
 # Prerequisite: Ollama running on the host with the model pulled (see README).
 services:
+  # Builds the answer-execution sandbox image (amypo-sandbox:1) and runs one self-test
+  # job in it with the same lockdown the backend applies, then exits. The backend
+  # starts a fresh, throwaway container from this image for every answer it checks.
+  sandbox:
+    build: ./sandbox
+    image: amypo-sandbox:1
+    # A one-line SymPy job: "is 1 + 1 equal to 2?" (base64 JSON, as the backend sends).
+    command: ["eyJtb2RlIjogIm1hdGgiLCAicHJvZ3JhbSI6ICJBTlNXRVIgPSAxICsgMSIsICJjYW5kaWRhdGUiOiBbIjIiXX0="]
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64
+
   backend:
     build: .
     ports:
@@ -9,11 +26,22 @@ services:
       AMYPO_OLLAMA_HOST: http://host.docker.internal:11434
       # Match the host's OLLAMA_NUM_PARALLEL; leave at 1 if Ollama runs without it.
       AMYPO_GENERATION_CONCURRENCY: ${AMYPO_GENERATION_CONCURRENCY:-1}
+      # Set to false to run without executing answers (code answers then go to REVIEW).
+      AMYPO_SANDBOX_ENABLED: ${AMYPO_SANDBOX_ENABLED:-true}
     extra_hosts:
       # Makes host.docker.internal resolve on Linux too (built in on macOS/Windows).
       - "host.docker.internal:host-gateway"
     volumes:
       - ./data:/app/data
+      # The backend starts sandbox containers through the Docker Engine API. SECURITY:
+      # this socket gives the BACKEND control of Docker; generated code never sees it.
+      # Each sandbox container has no network, no mounts, no environment, no
+      # capabilities, a read-only root and a non-root user (backend/app/answers/sandbox.py).
+      # Remove this line (or set AMYPO_SANDBOX_ENABLED=false) to keep Docker out of reach.
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      sandbox:
+        condition: service_completed_successfully
 
   frontend:
     build: ./frontend

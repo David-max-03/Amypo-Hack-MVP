@@ -678,6 +678,95 @@ paths:
                 $ref: '#/components/schemas/HTTPValidationError'
 components:
   schemas:
+    AnswerValidation:
+      properties:
+        status:
+          type: string
+          enum:
+          - PASS
+          - FAIL
+          - UNVERIFIABLE
+          - SKIPPED
+          title: Status
+        method:
+          type: string
+          title: Method
+          default: none
+        language:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Language
+        tests_run:
+          type: integer
+          title: Tests Run
+          default: 0
+        tests_passed:
+          type: integer
+          title: Tests Passed
+          default: 0
+        tests_failed:
+          type: integer
+          title: Tests Failed
+          default: 0
+        execution_failures:
+          type: integer
+          title: Execution Failures
+          default: 0
+        timeouts:
+          type: integer
+          title: Timeouts
+          default: 0
+        execution_time_ms:
+          type: number
+          title: Execution Time Ms
+          default: 0.0
+        reference_agreement:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reference Agreement
+        supplied_test_cases_checked:
+          type: integer
+          title: Supplied Test Cases Checked
+          default: 0
+        supplied_test_cases_wrong:
+          type: integer
+          title: Supplied Test Cases Wrong
+          default: 0
+        question_answer_consistent:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Question Answer Consistent
+        failure_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Failure Reason
+        evidence:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Evidence
+        premise:
+          anyOf:
+          - $ref: '#/components/schemas/PremiseValidation'
+          - type: 'null'
+      type: object
+      required:
+      - status
+      title: AnswerValidation
+      description: "Is the generated answer correct? Separate from PS8 (the question)\
+        \ and PS2 (claims).\n\nstatus:\n  PASS          verified - executed against\
+        \ an independent reference and agreed,\n                or (explanations)\
+        \ every checkable statement confirmed by the corpus\n  FAIL          shown\
+        \ wrong - disagrees with independent references, does not run,\n         \
+        \       lists wrong expected outputs, or does not address the question\n \
+        \ UNVERIFIABLE  could not be checked objectively (no executor for the language,\
+        \ no\n                usable reference, nothing checkable) - never treated\
+        \ as a pass\n  SKIPPED       not run (Demo Mode, or the question already failed)"
     Candidate:
       properties:
         id:
@@ -1221,6 +1310,10 @@ components:
           additionalProperties: true
           type: object
           title: Config
+        answer_verification:
+          additionalProperties: true
+          type: object
+          title: Answer Verification
       type: object
       required:
       - status
@@ -1301,6 +1394,10 @@ components:
           anyOf:
           - $ref: '#/components/schemas/ReliabilityVerification'
           - type: 'null'
+        answer_validation:
+          anyOf:
+          - $ref: '#/components/schemas/AnswerValidation'
+          - type: 'null'
         status:
           type: string
           enum:
@@ -1362,6 +1459,28 @@ components:
         flagged_span_count:
           type: integer
           title: Flagged Span Count
+        answer_status_counts:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Answer Status Counts
+        answer_tests_run:
+          type: integer
+          title: Answer Tests Run
+          default: 0
+        answer_tests_passed:
+          type: integer
+          title: Answer Tests Passed
+          default: 0
+        answer_repairs:
+          type: integer
+          title: Answer Repairs
+          default: 0
+        premise_status_counts:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Premise Status Counts
       type: object
       required:
       - requested
@@ -1374,6 +1493,66 @@ components:
       - mean_reliability_score
       - flagged_span_count
       title: PipelineSummary
+    PremiseValidation:
+      properties:
+        status:
+          type: string
+          enum:
+          - 'TRUE'
+          - 'FALSE'
+          - UNVERIFIABLE
+          - NOT_APPLICABLE
+          title: Status
+        claim:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Claim
+        artifact_kind:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Artifact Kind
+        method:
+          type: string
+          title: Method
+          default: none
+        tests_run:
+          type: integer
+          title: Tests Run
+          default: 0
+        tests_passed:
+          type: integer
+          title: Tests Passed
+          default: 0
+        execution_time_ms:
+          type: number
+          title: Execution Time Ms
+          default: 0.0
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+        evidence:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Evidence
+      type: object
+      required:
+      - status
+      title: PremiseValidation
+      description: "Is the question's own premise true? (\"This code has a bug - find\
+        \ it.\")\n\nA question that claims the material it gives is wrong is only\
+        \ valid if the\nmaterial really is wrong. This is checked by running that\
+        \ material against the\nsame independent reference the answer is checked against.\n\
+        \nstatus:\n  TRUE            the claimed defect is real: the material fails\
+        \ the reference\n  FALSE           the material is correct - the question's\
+        \ premise is false\n  UNVERIFIABLE    a defect is claimed but could not be\
+        \ checked (no material in the\n                  question, not executable,\
+        \ or references disagree)\n  NOT_APPLICABLE  the question claims no defect"
     ReliabilityVerification:
       properties:
         reliability_score:

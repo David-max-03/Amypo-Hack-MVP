@@ -49,6 +49,24 @@ def _metrics(results: list[dict], timings: dict[str, float], total_ms: float) ->
         "review_rate": rate(by_decision["REVIEW"]),
         "reject_rate": rate(by_decision["REJECT"]),
         "regeneration_rate": rate(sum(1 for r in results if int(r.get("attempts", 1)) > 1)),
+        # Answer verification (additive): how many answers were verified, and its cost.
+        "answer_validation_ms": round(timings.get("answer.validation", 0.0), 1),
+        "answer_execution_ms": round(timings.get("answer.execution", 0.0), 1),
+        "answer_repair_ms": round(timings.get("answer.repair", 0.0), 1),
+        "answer_status": {
+            s: sum(1 for r in results if (r.get("answer_validation") or {}).get("status") == s)
+            for s in ("PASS", "FAIL", "UNVERIFIABLE", "SKIPPED")
+        },
+        "answer_verified_rate": rate(
+            sum(1 for r in results if (r.get("answer_validation") or {}).get("status") == "PASS")
+        ),
+        "answer_tests_run": sum(int((r.get("answer_validation") or {}).get("tests_run", 0)) for r in results),
+        "answer_tests_passed": sum(int((r.get("answer_validation") or {}).get("tests_passed", 0)) for r in results),
+        "premise_validation_ms": round(timings.get("premise.validation", 0.0), 1),
+        "premise_status": {
+            s: sum(1 for r in results if ((r.get("answer_validation") or {}).get("premise") or {}).get("status") == s)
+            for s in ("TRUE", "FALSE", "UNVERIFIABLE")
+        },
     }
 
 

@@ -88,6 +88,29 @@ class Settings(BaseSettings):
     entailment_min_similarity: float = 0.50
 
     # ------------------------------------------------------------------
+    # Answer validation (execution in an isolated sandbox)
+    # ------------------------------------------------------------------
+    answer_verification_enabled: bool = True
+    sandbox_enabled: bool = True
+    sandbox_image: str = "amypo-sandbox:1"
+    # Empty = find the Docker socket (DOCKER_HOST, /var/run/docker.sock, Colima, Docker Desktop).
+    sandbox_docker_socket: str = ""
+    sandbox_memory_mb: int = 256
+    sandbox_cpus: float = 1.0
+    sandbox_timeout_s: float = 60.0
+    # The model that writes independent references; empty = the generation model.
+    reference_model: str = ""
+    # The model asked for a second opinion when the answer and the first reference
+    # disagree; empty = the generation model at a different temperature.
+    reference_tiebreak_model: str = ""
+    reference_temperature: float = 0.2
+    # Fewer usable test inputs than this and an answer is not called verified.
+    answer_min_tests: int = 3
+    # How many times a candidate whose question passed but whose answer failed may
+    # have its answer repaired, within the regeneration budget.
+    max_answer_repairs: int = 2
+
+    # ------------------------------------------------------------------
     # PS8 structural validation thresholds
     # ------------------------------------------------------------------
     # Cosine similarity at or above this against any known question => duplicate.

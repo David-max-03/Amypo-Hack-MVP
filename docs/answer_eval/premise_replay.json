@@ -1,0 +1,138 @@
+{
+  "summary": {
+    "claims_detected": 9,
+    "premise": {
+      "UNVERIFIABLE": 5,
+      "FALSE": 4
+    },
+    "pass_before": 5,
+    "pass_after": 0,
+    "changed": [
+      "M49: PASS -> REJECT (regenerate question) (FALSE)",
+      "H04: PASS -> REVIEW (UNVERIFIABLE)",
+      "H09: PASS -> REVIEW (UNVERIFIABLE)",
+      "H19: PASS -> REJECT (regenerate question) (FALSE)",
+      "H49: PASS -> REJECT (regenerate question) (FALSE)"
+    ],
+    "premise_ms_mean": 4896.3
+  },
+  "rows": [
+    {
+      "id": "M14",
+      "seed": "data_structures",
+      "strategy": "structure",
+      "kind": "python",
+      "claim": "implementation is flawed",
+      "premise": "UNVERIFIABLE",
+      "reason": "the question claims its material is wrong but does not contain it",
+      "before": "REVIEW",
+      "after": "REVIEW",
+      "premise_ms": 0.2,
+      "question": "You are given a stack that supports push, pop, and retrieving the minimum element in constant time. However, the stack's implementation is flawed. Your task is to identify the error and correct it. Below is the flawed implementation of the stack. Your goal is to fix it so that it correctly supports "
+    },
+    {
+      "id": "M19",
+      "seed": "database",
+      "strategy": "structure",
+      "kind": "sql",
+      "claim": "Identify the issue",
+      "premise": "FALSE",
+      "reason": "the query the question calls wrong passes all 3 checks against an independent reference - it contains no error",
+      "before": "REVIEW",
+      "after": "REVIEW",
+      "premise_ms": 13614.2,
+      "question": "A database contains a table named `employees` with a column `email`. The task is to identify all email addresses that are used by more than one employee. However, a student has written the following SQL query, which does not produce the desired results. Identify the issue and provide a corrected ver"
+    },
+    {
+      "id": "M34",
+      "seed": "ai_ml",
+      "strategy": "structure",
+      "kind": "explanation",
+      "claim": "error in the code",
+      "premise": "UNVERIFIABLE",
+      "reason": "the question claims its material is wrong, and that kind of material cannot be checked objectively",
+      "before": "REVIEW",
+      "after": "REVIEW",
+      "premise_ms": 0.2,
+      "question": "Consider the following Python code for classifying a new data point using the k-nearest neighbors algorithm. The code aims to classify a point based on the majority class among its k nearest neighbors from a training dataset. However, there is an error in the code. Identify and correct the error, an"
+    },
+    {
+      "id": "M49",
+      "seed": "mathematics",
+      "strategy": "structure",
+      "kind": "math",
+      "claim": "errors in the following partial solution",
+      "premise": "FALSE",
+      "reason": "the result the question calls wrong (12x^2 - 2) equals an independent calculation - there is no error to find",
+      "before": "PASS",
+      "after": "REJECT (regenerate question)",
+      "premise_ms": 7113.9,
+      "question": "Given the function g(x) = 4x^3 - 2x + 6, calculate its derivative and explain any errors in the following partial solution: \\( g'(x) = 12x^2 - 2 \\)."
+    },
+    {
+      "id": "H04",
+      "seed": "programming",
+      "strategy": "structure",
+      "kind": "python",
+      "claim": "error in the function",
+      "premise": "UNVERIFIABLE",
+      "reason": "the question claims its material is wrong but does not contain it",
+      "before": "PASS",
+      "after": "REVIEW",
+      "premise_ms": 0.2,
+      "question": "You are given the following recursive function to calculate the factorial of a non-negative integer. However, it does not work correctly for the input 0. Find and correct the error in the function to ensure it works correctly for all non-negative integers, including 0."
+    },
+    {
+      "id": "H09",
+      "seed": "algorithms",
+      "strategy": "structure",
+      "kind": "python",
+      "claim": "function currently contains a logical error",
+      "premise": "UNVERIFIABLE",
+      "reason": "the question claims its material is wrong but does not contain it",
+      "before": "PASS",
+      "after": "REVIEW",
+      "premise_ms": 0.1,
+      "question": "You are provided with a Python function that attempts to implement merge sort for an array of integers using a recursive approach. The function currently contains a logical error that prevents it from correctly sorting the array. Your task is to identify the bug, correct it, and complete the `merge_"
+    },
+    {
+      "id": "H19",
+      "seed": "database",
+      "strategy": "structure",
+      "kind": "sql",
+      "claim": "query does not work",
+      "premise": "FALSE",
+      "reason": "the query the question calls wrong passes all 3 checks against an independent reference - it contains no error",
+      "before": "PASS",
+      "after": "REJECT (regenerate question)",
+      "premise_ms": 15579.2,
+      "question": "The following SQL query is intended to find the second highest salary in the `employees` table. However, the query does not work as expected. Identify and correct the error in the query. \n\n```sql\nSELECT MAX(salary) AS second_highest_salary FROM employees WHERE salary < (SELECT MAX(salary) FROM emplo"
+    },
+    {
+      "id": "H39",
+      "seed": "web_development",
+      "strategy": "structure",
+      "kind": "other:HTML/CSS",
+      "claim": "identify the error",
+      "premise": "UNVERIFIABLE",
+      "reason": "the question claims its material is wrong, and that kind of material cannot be checked objectively",
+      "before": "REVIEW",
+      "after": "REVIEW",
+      "premise_ms": 0.2,
+      "question": "Given the following HTML and CSS code that attempts to center a div horizontally and vertically, identify the error and correct it to achieve the desired effect:\n\n```html\n<div class='container'>\n  <div class='centered'>\n    Centered Content\n  </div>\n</div>\n```\n\n```css\n.container {\n  display: flex;\n "
+    },
+    {
+      "id": "H49",
+      "seed": "mathematics",
+      "strategy": "structure",
+      "kind": "math",
+      "claim": "solution is incorrect",
+      "premise": "FALSE",
+      "reason": "the result the question calls wrong (2, 3) equals an independent calculation - there is no error to find",
+      "before": "PASS",
+      "after": "REJECT (regenerate question)",
+      "premise_ms": 7758.8,
+      "question": "A student attempts to solve the quadratic equation x^2 - 5x + 6 = 0 using the factoring method. The student factors the quadratic as (x - 2)(x - 3) and concludes that the solutions are x = 2 and x = 3. However, this solution is incorrect. Identify the error in the student's work and provide the corr"
+    }
+  ]
+}

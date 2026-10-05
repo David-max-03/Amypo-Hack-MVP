@@ -8,6 +8,7 @@ from ..config import settings
 from ..core import storage
 from ..core.embeddings import embeddings
 from ..core.entailment import entailment
+from ..answers.sandbox import sandbox
 from ..core.ollama_client import ollama
 from ..ps2.source_verification import corpus
 from ..schemas import HealthResponse
@@ -26,6 +27,7 @@ def health() -> HealthResponse:
     """
     ollama_status = ollama.status()
     corpus_stats = corpus.stats()
+    sandbox_ok, sandbox_detail = sandbox.status()
 
     embedding_info = {
         "backend": embeddings.backend,
@@ -61,6 +63,15 @@ def health() -> HealthResponse:
         },
         embeddings=embedding_info,
         corpus=corpus_stats,
+        answer_verification={
+            "enabled": settings.answer_verification_enabled,
+            "sandbox_available": sandbox_ok,
+            "sandbox_detail": sandbox_detail,
+            "sandbox_image": settings.sandbox_image,
+            "executable": ["Python", "SQL (SQLite)", "Mathematics (SymPy)"],
+            "grounded": ["Explanations (PS2 reference corpus)"],
+            "unverifiable": ["Java", "C/C++", "JavaScript", "HTML/CSS"],
+        },
         storage={
             "data_dir": str(settings.data_dir),
             "accepted_questions": len(storage.load_question_bank()),

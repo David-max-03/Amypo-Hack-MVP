@@ -199,11 +199,74 @@ class ReliabilityVerification(BaseModel):
 # ======================================================================
 # Decision engine
 # ======================================================================
+class PremiseValidation(BaseModel):
+    """Is the question's own premise true? ("This code has a bug - find it.")
+
+    A question that claims the material it gives is wrong is only valid if the
+    material really is wrong. This is checked by running that material against the
+    same independent reference the answer is checked against.
+
+    status:
+      TRUE            the claimed defect is real: the material fails the reference
+      FALSE           the material is correct - the question's premise is false
+      UNVERIFIABLE    a defect is claimed but could not be checked (no material in the
+                      question, not executable, or references disagree)
+      NOT_APPLICABLE  the question claims no defect
+    """
+
+    status: Literal["TRUE", "FALSE", "UNVERIFIABLE", "NOT_APPLICABLE"]
+    claim: str | None = None  # the text that makes the claim, e.g. "find the error"
+    artifact_kind: str | None = None  # python | sql | math
+    method: str = "none"
+    tests_run: int = 0
+    tests_passed: int = 0
+    execution_time_ms: float = 0.0
+    reason: str | None = None
+    evidence: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class AnswerValidation(BaseModel):
+    """Is the generated answer correct? Separate from PS8 (the question) and PS2 (claims).
+
+    status:
+      PASS          verified - executed against an independent reference and agreed,
+                    or (explanations) every checkable statement confirmed by the corpus
+      FAIL          shown wrong - disagrees with independent references, does not run,
+                    lists wrong expected outputs, or does not address the question
+      UNVERIFIABLE  could not be checked objectively (no executor for the language, no
+                    usable reference, nothing checkable) - never treated as a pass
+      SKIPPED       not run (Demo Mode, or the question already failed)
+    """
+
+    status: Literal["PASS", "FAIL", "UNVERIFIABLE", "SKIPPED"]
+    method: str = "none"  # execution | sql | math | grounding | none
+    language: str | None = None
+    tests_run: int = 0
+    tests_passed: int = 0
+    tests_failed: int = 0
+    execution_failures: int = 0
+    timeouts: int = 0
+    execution_time_ms: float = 0.0
+    # How the expected results were established, e.g. "independent reference" or
+    # "tie-break: second reference agreed with the first".
+    reference_agreement: str | None = None
+    # The generator's own listed test cases, checked against execution where they
+    # could be read as values.
+    supplied_test_cases_checked: int = 0
+    supplied_test_cases_wrong: int = 0
+    question_answer_consistent: bool | None = None
+    failure_reason: str | None = None
+    evidence: list[dict[str, Any]] = Field(default_factory=list)
+    # The question's premise, for questions that claim their material is wrong.
+    premise: PremiseValidation | None = None
+
+
 class DecisionResult(BaseModel):
     decision: Decision
     reasons: list[str] = Field(default_factory=list)
     structural_validation: StructuralValidation | None = None
     reliability_verification: ReliabilityVerification | None = None
+    answer_validation: AnswerValidation | None = None
 
 
 class PipelineCandidate(BaseModel):
@@ -214,6 +277,7 @@ class PipelineCandidate(BaseModel):
     decision_reasons: list[str] = Field(default_factory=list)
     structural_validation: StructuralValidation | None = None
     reliability_verification: ReliabilityVerification | None = None
+    answer_validation: AnswerValidation | None = None
     status: Literal[
         "generated", "validated", "verified", "accepted", "rejected", "review"
     ] = "generated"
@@ -341,6 +405,14 @@ class PipelineSummary(BaseModel):
     regeneration_attempts: int
     mean_reliability_score: float
     flagged_span_count: int
+    # Answer validation, per final candidate: PASS / FAIL / UNVERIFIABLE / SKIPPED counts.
+    answer_status_counts: dict[str, int] = Field(default_factory=dict)
+    answer_tests_run: int = 0
+    answer_tests_passed: int = 0
+    answer_repairs: int = 0
+    # Premise validation per final candidate: TRUE / FALSE / UNVERIFIABLE counts
+    # (questions without a defect claim are not counted).
+    premise_status_counts: dict[str, int] = Field(default_factory=dict)
 
 
 class GenerateAndVerifyResponse(BaseModel):
@@ -391,3 +463,5 @@ class HealthResponse(BaseModel):
     corpus: dict[str, Any]
     storage: dict[str, Any]
     config: dict[str, Any]
+    # Additive: is the answer-execution sandbox usable, and which answers can be checked.
+    answer_verification: dict[str, Any] = Field(default_factory=dict)

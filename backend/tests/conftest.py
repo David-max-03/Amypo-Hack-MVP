@@ -43,6 +43,21 @@ RECURSIVE_SOLUTION = (
 )
 
 
+@pytest.fixture(autouse=True)
+def _answer_verification_off_by_default(request, monkeypatch):
+    """Tests written before answer verification fake the model with scripted outputs
+    that cannot also serve as independent references, so answer verification is off
+    for them. Tests about it opt in with @pytest.mark.answer_verification."""
+    if request.node.get_closest_marker("answer_verification") is None:
+        monkeypatch.setattr(settings, "answer_verification_enabled", False)
+    if request.node.get_closest_marker("sandbox") is not None:
+        from backend.app.answers.sandbox import sandbox
+
+        ok, detail = sandbox.status(refresh=True)
+        if not ok:
+            pytest.skip(f"execution sandbox unavailable: {detail}")
+
+
 @pytest.fixture
 def temp_data_dir(monkeypatch):
     """Point storage at a throwaway directory seeded with the real corpus."""

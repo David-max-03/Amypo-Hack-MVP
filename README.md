@@ -84,6 +84,13 @@ AMYPO_GENERATION_CONCURRENCY=4 docker compose up --build
 #   UI:  http://localhost:5173     API: http://localhost:8000/docs
 ```
 
+Compose also builds `amypo-sandbox:1`, the image answers are executed in (see
+[Is the answer right?](#is-the-answer-right)), runs one self-test job in it, and gives the
+backend the Docker socket so it can start a throwaway sandbox container per answer. The
+socket gives the **backend** control of Docker; generated code never sees it. Set
+`AMYPO_SANDBOX_ENABLED=false` (or remove the socket mount) to run without executing answers:
+executable answers are then UNVERIFIABLE and go to REVIEW, never to PASS.
+
 Ollama deliberately runs **on the host**, not in a container. Running a 7B model under Docker on
 macOS loses GPU (Metal) acceleration. The backend reaches it at `host.docker.internal:11434`.
 
@@ -239,7 +246,8 @@ be overridden with an `AMYPO_*` environment variable. See [`.env.example`](.env.
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest        # 509 backend tests, no generation model needed (generation is faked)
+docker build -t amypo-sandbox:1 sandbox   # once, for the answer-execution tests (they skip without it)
+.venv/bin/python -m pytest        # 669 backend tests, no generation model needed (generation is faked)
 cd frontend && npm test           # 18 UI tests (vitest + Testing Library, backend mocked)
 ```
 
@@ -287,6 +295,74 @@ almost every candidate to REVIEW. It now separates what a question says into:
 Measured on real generations, PASS went from 1 of 50 to 22 of 50 on the main seeds and from
 5 of 50 to 19 of 50 on held-out seeds. On a labelled set, 1 of 22 wrong statements passes.
 Details and limits: [`docs/drift_eval/REVIEW_FIX_RESULTS.md`](docs/drift_eval/REVIEW_FIX_RESULTS.md).
+
+---
+
+## Is the answer right?
+
+PS8 checks the question and PS2 checks its statements against the corpus. Neither runs the
+answer. A question can pass both while its answer key is wrong, for example an `is_prime`
+that returns `True` for 1. The answer validator (`backend/app/answers/`) runs after PS8
+has passed the question and PS2 has found nothing actively wrong:
+
+| Answer | How it is checked | Result |
+|---|---|---|
+| Python code | run, with an independent reference, on the same inputs in the sandbox; class answers are driven operation by operation | PASS / FAIL / UNVERIFIABLE |
+| SQL | the answer's query and a reference query run on the same in-memory SQLite datasets | PASS / FAIL / UNVERIFIABLE |
+| Mathematics | the stated result is compared with an independent SymPy calculation (`simplify(a - b) == 0`) | PASS / FAIL / UNVERIFIABLE |
+| Explanation | every statement in the answer must be confirmed by PS2's corpus evidence; any contradiction fails | PASS / FAIL / UNVERIFIABLE |
+| Java, C/C++, JavaScript, HTML/CSS | not executed in this version | UNVERIFIABLE |
+
+**Where expected outputs come from.** Not from the generator. A separate model call sees
+only the question (and, for code, the signature to match) and writes its own solution plus
+test inputs, never outputs. Expected outputs are what that reference returns when executed.
+If the answer and the reference disagree, a second reference written at a different
+temperature decides. The answer FAILs only when both references agree with each other and
+not with it. If the second reference agrees with the answer, the answer PASSes. Otherwise the
+answer is UNVERIFIABLE. The generator's own listed test cases are also checked, and a wrong
+expected output is a FAIL.
+
+**Premise.** A "find the error" question is only valid if its material really is wrong.
+The material the question gives (code, a query, or a result it attributes to someone) is
+checked against the same reference as the answer. If the material is correct, the premise
+is false: the question is rejected and regenerated, and it never PASSes. If the claim
+cannot be checked, the question goes to REVIEW. See `backend/app/answers/premise.py`.
+
+**Decision.** Answer FAIL → REJECT. If the question itself passed, only the answer is
+repaired: the question is kept word for word, and the repair prompt carries the executed
+evidence ("fails 2 of 10 inputs; input [0]: expected false, the answer produced true").
+UNVERIFIABLE turns a would-be PASS into REVIEW. Demo Mode records answers as SKIPPED, so
+its REJECT → regeneration → PASS story does not depend on Docker.
+
+**Isolation.** Generated code never runs on the host or in the backend container. Each check
+gets a new container from `amypo-sandbox:1` with:
+
+- no network, no mounts and an empty environment;
+- all capabilities dropped, `no-new-privileges`, and user 10001;
+- a read-only root and a 16 MB `noexec` `/tmp`;
+- 256 MB of memory, 1 CPU and at most 64 processes.
+
+Inside it, each run is a separate `python -I` process with CPU, memory, file-size and
+open-file limits, plus a 4 s per-input timeout. The container is deleted afterwards. SQL
+runs in in-memory SQLite inside the same sandbox and never touches any other database.
+
+**Measured** on 10 seeds × 5 candidates per set, with the real model, before and after
+(details: [`docs/answer_eval/RESULTS.md`](docs/answer_eval/RESULTS.md)):
+
+- Of the 50 candidates the pipeline PASSed **without** answer checking, 26 answers are
+  verified correct, 18 cannot be verified (HTML, explanations the corpus cannot
+  confirm), and 6 fail. Of those 6, 2 are real defects, 3 are debatable and 1 was a
+  checker bug, since fixed.
+- **With** answer checking, every PASS carries a verified answer. That is 30 PASS in
+  100 candidates (main 13, held-out 17), compared with 50 in 100 without checking. The
+  difference is mostly explanations the corpus cannot fully confirm, which now go to
+  REVIEW.
+- Execution: 195 of 206 test inputs passed and 3 failed; the other 8 were unsettled
+  disagreements, left UNVERIFIABLE. There were 0 timeouts. 9 answers were repaired with
+  the question kept.
+- Cost: 9–11 s per candidate, almost all of it the independent reference's model call;
+  sandbox execution is under 2 s. Throughput fell from 1.31–1.62 to 0.92–1.04
+  candidates per minute.
 
 ---
 
@@ -491,10 +567,12 @@ backend/app/
                 generation engine, candidate builder, validation/
   ps2/          response analyzer, source verification, contradiction,
                 hallucination detector, reliability scoring
+  answers/      answer validation: sandbox driver, independent references, validators
   decision/     PASS / REVIEW / REJECT engine
   core/         Ollama client, embeddings, storage, timing
   config.py     every threshold and setting (AMYPO_* env overrides)
 backend/tests/  pytest suite
+sandbox/        the answer-execution image (Dockerfile + runner.py)
 frontend/       React + Vite UI
 data/           reference corpus, demo fixtures, JSON stores
 docs/           architecture diagram, model card, one-page summary

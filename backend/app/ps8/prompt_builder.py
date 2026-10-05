@@ -271,6 +271,16 @@ def failure_instructions(
         )
     if failed("answer key describes a solution", "answer key is too short", "missing answer key"):
         fixes.append(_answer_key_clause(seed))
+    if failed("false premise"):
+        fixes.append(
+            "The previous question claimed that the code, query or calculation it gives "
+            "contains an error, but independent validation found no error - the question's "
+            "premise was false. Regenerate the QUESTION, not just the answer. "
+            f"{keep} Keep the same strategy ({plan.strategy_label}) and difficulty. If the "
+            "question asks the learner to find or fix a defect, the material you give MUST "
+            "contain that defect for real - make it produce a wrong result on a concrete "
+            "input - and the answer key must name the defect and correct it."
+        )
     if failed("solution method") and plan.method:
         fixes.append(plan.method_instruction)
 
@@ -336,3 +346,32 @@ WHAT YOU MUST DO DIFFERENTLY:
 {fix_block}
 
 Write a NEW question that fixes every problem above. Return ONLY the JSON object."""
+
+
+def build_answer_repair_prompt(seed: SeedMetadata, candidate, failure: str, evidence: list[dict]) -> str:
+    """Ask for a corrected answer to a question that already passed.
+
+    The question passed PS8 and is kept word for word: only the answer is rewritten,
+    so the seed contract, objective, strategy and difficulty are untouched by
+    construction. The failing evidence is the executed result, not an opinion.
+    """
+    failing = [e for e in evidence if not e.get("passed")][:5]
+    lines = "\n".join(
+        f"- input {e.get('input')}: expected {e.get('expected')}, the answer produced {e.get('actual')}"
+        + (f" ({e['note']})" if e.get("note") else "")
+        for e in failing
+    )
+    return (
+        "The QUESTION below is correct and must not change. Its ANSWER KEY was checked "
+        "and is wrong.\n\n"
+        f"QUESTION:\n{candidate.question}\n\n"
+        f"WRONG ANSWER KEY:\n{candidate.answer_key}\n\n"
+        f"WHAT WENT WRONG: {failure}\n"
+        + (f"FAILING CHECKS:\n{lines}\n" if lines else "")
+        + "\nWrite a corrected answer key for exactly this question. "
+        + _answer_key_clause(seed)
+        + " Keep the same function, class or query name and parameters as the wrong "
+        "answer key. Recompute every test case's expected_output by tracing the "
+        "corrected answer.\n\nReturn JSON only:\n"
+        '{"answer_key": "...", "test_cases": [{"input": "...", "expected_output": "..."}]}'
+    )
