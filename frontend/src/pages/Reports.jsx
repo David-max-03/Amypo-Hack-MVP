@@ -4,12 +4,13 @@ import { AttemptTimeline, DecisionBadge, EvidenceTable, RegenerationDetail } fro
 import Icon from '../components/Icon.jsx';
 import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
 import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
-import ValidationReport, { GateGrid, gateChecks, tally } from '../components/ValidationReport.jsx';
+import ValidationReport, { GateGrid, VerificationPanel, gateChecks } from '../components/ValidationReport.jsx';
 import { areaLabel, areaOf, matchesFilters, useAppData } from '../state/AppData.jsx';
+import { answerView, decisionSummary, premiseView } from '../verification.js';
 
 const TIMES = [['', 'All time'], ['1', 'Last hour'], ['24', 'Last 24 hours'], ['168', 'Last 7 days']];
 const STAT = {
-  PASS: { icon: 'check-circle', note: 'Passed both gates' },
+  PASS: { icon: 'check-circle', note: 'Passed every recorded check' },
   REVIEW: { icon: 'alert', note: 'Needs human inspection' },
   REJECT: { icon: 'x-circle', note: 'Discarded after retries' },
 };
@@ -29,17 +30,10 @@ export function timeAgo(iso, now = Date.now()) {
 
 const short = (s, n = 48) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-function gateSummary(r, ps8, ps2) {
-  const a = tally(ps8); const b = tally(ps2);
-  if (!r.structural_validation) return ['na', 'Checks not recorded'];
-  if (a.passed < a.total) return ['REJECT', r.attempts > 1 ? 'PS8 failed · retried' : 'PS8 failed'];
-  if (b.total && b.passed < b.total) return [r.decision === 'PASS' ? 'PASS' : 'REVIEW', r.decision === 'PASS' ? 'Passed with minor PS2 flags' : 'PS2 review flagged'];
-  return ['PASS', 'All gates satisfied'];
-}
-
 function ReportCard({ r, taxonomy }) {
   const { ps8, ps2 } = gateChecks(r.structural_validation, r.reliability_verification);
-  const [tone, label] = gateSummary(r, ps8, ps2);
+  // The tone is the backend's decision; the label names the recorded check behind it.
+  const [tone, label] = decisionSummary(r);
   // The backend prefixes its reasons with the decision; the box already says which it is.
   const reasons = (r.decision_reasons || []).map((x) => x.replace(/^(REVIEW|REJECT|PASS):\s*/, ''));
   const history = r.regeneration_history || [];
@@ -77,12 +71,16 @@ function ReportCard({ r, taxonomy }) {
 
         <div className="gate-box">
           <div className="gate-box-head">
-            <span><Icon name="reports" size={16} />PS8 &amp; PS2 gate validation</span>
+            <span><Icon name="reports" size={16} />Verification gates</span>
             <span className={`gate-summary ${tone}`}>{label}</span>
           </div>
           <div className="gate-pair flat">
             <GateGrid engine="ps8" title="Structural checks" checks={ps8} />
             <GateGrid engine="ps2" title="Grounding checks" checks={ps2} />
+          </div>
+          <div className="gate-pair flat verify-pair">
+            <VerificationPanel engine="prem" tag="PREMISE" title="Question premise" testId="gate-premise" view={premiseView(r.answer_validation)} />
+            <VerificationPanel engine="ans" tag="ANSWER" title="Answer verification" testId="gate-answer" view={answerView(r.answer_validation)} />
           </div>
         </div>
 

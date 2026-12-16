@@ -1,0 +1,2766 @@
+{
+ "pass_answer_verified": {
+  "candidate": {
+   "id": "q_679bb20074",
+   "question": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number. Write the function is_prime(n) and return True or False.",
+   "answer_key": "def is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))",
+   "domain": "programming",
+   "topic": "Prime",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement prime.",
+   "test_cases": [],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 0,
+   "regenerated": false,
+   "parse_warnings": []
+  },
+  "decision": "PASS",
+  "decision_reasons": [
+   "PASS: structural validation passed and reliability 0.75 >= 0.70 (verdict 'trustworthy')",
+   "Answer verified: passed 10/10 executed tests"
+  ],
+  "structural_validation": {
+   "concept_preserved": true,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": true,
+   "passed": true,
+   "semantic_similarity": 0.7103,
+   "lexical_similarity": 0.1333,
+   "concept_overlap": 1.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to check whether a number is prime.",
+   "nearest_match_source": "seed question",
+   "reasons": [],
+   "checks": {
+    "concept": {
+     "preserved": true,
+     "keyword_overlap": 1.0,
+     "semantic_similarity_to_objective": 0.823
+    },
+    "contract": {
+     "required_elements": [
+      "prime"
+     ],
+     "named_elements": [],
+     "structure_anchor": null,
+     "matches": {
+      "prime": "present"
+     },
+     "missing": []
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": true,
+     "evidence": "10 new content words (83% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.7103,
+     "max_lexical_similarity": 0.1333,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.7103,
+     "lexical_similarity_to_seed": 0.1333
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.75,
+   "confidence_score": 0.3,
+   "hallucination_probability": 0.0,
+   "verdict": "trustworthy",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.4663,
+     "keyword_grounding": 0.3,
+     "source_id": "mathd-001",
+     "source_title": "Prime numbers",
+     "source_text": "A prime number is an integer greater than 1 that has no positive divisors other than 1 and itself. An integer greater than 1 that is not prime is called composite."
+    },
+    {
+     "claim": "Write the function is_prime(n) and return True or False.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.6083,
+     "keyword_grounding": 0.0,
+     "source_id": "alg-007",
+     "source_title": "Primality testing by trial division",
+     "source_text": "A prime number is a natural number greater than 1 whose only positive divisors are 1 and itself. Trial division tests whether n is prime by trying divisors from 2 up to the square root of n, and runs in O(sqrt(n)) time. The numbers 0 and 1 are not prime, and 2 is the only even prime number."
+    }
+   ],
+   "claims": [
+    {
+     "text": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "claim_type": "setup",
+     "start": 0,
+     "end": 103
+    },
+    {
+     "text": "Write the function is_prime(n) and return True or False.",
+     "claim_type": "instruction",
+     "start": 104,
+     "end": 160
+    }
+   ],
+   "signals": {
+    "source_grounding": 0.5,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.5,
+    "non_contradiction": 1.0,
+    "answer_completeness": 1.0,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "no independently checkable factual claims were found, so source grounding was scored neutrally",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Accept: the response met every reliability threshold."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.32,
+    "ps2.source_verification": 704.05,
+    "ps2.contradiction_detection": 2.46,
+    "ps2.hallucination_detection": 0.1,
+    "ps2.reliability_scoring": 0.09,
+    "total_ms": 707.29
+   }
+  },
+  "answer_validation": {
+   "status": "PASS",
+   "method": "execution",
+   "language": "Python",
+   "tests_run": 10,
+   "tests_passed": 10,
+   "tests_failed": 0,
+   "execution_failures": 0,
+   "timeouts": 0,
+   "execution_time_ms": 451.4,
+   "reference_agreement": "independent reference",
+   "supplied_test_cases_checked": 0,
+   "supplied_test_cases_wrong": 0,
+   "question_answer_consistent": true,
+   "failure_reason": null,
+   "evidence": [
+    {
+     "input": "[0]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[1]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[2]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[3]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[4]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[9]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[17]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[25]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[97]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[7919]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    }
+   ],
+   "premise": null
+  },
+  "status": "accepted",
+  "attempts": 1,
+  "regeneration_history": [],
+  "subject_area": null
+ },
+ "answer_fail_reject": {
+  "candidate": {
+   "id": "q_21e7863755",
+   "question": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number. Write the function is_prime(n) and return True or False.",
+   "answer_key": "def is_prime(n):\n    for d in range(2, n):\n        if n % d == 0:\n            return False\n    return True",
+   "domain": "programming",
+   "topic": "Prime",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement prime.",
+   "test_cases": [],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 0,
+   "regenerated": false,
+   "parse_warnings": []
+  },
+  "decision": "REJECT",
+  "decision_reasons": [
+   "PASS: structural validation passed and reliability 0.74 >= 0.70 (verdict 'partially_reliable')",
+   "Answer validation failed: the answer fails 2 of 10 executed test inputs"
+  ],
+  "structural_validation": {
+   "concept_preserved": true,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": true,
+   "passed": true,
+   "semantic_similarity": 0.7103,
+   "lexical_similarity": 0.1333,
+   "concept_overlap": 1.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to check whether a number is prime.",
+   "nearest_match_source": "seed question",
+   "reasons": [],
+   "checks": {
+    "concept": {
+     "preserved": true,
+     "keyword_overlap": 1.0,
+     "semantic_similarity_to_objective": 0.823
+    },
+    "contract": {
+     "required_elements": [
+      "prime"
+     ],
+     "named_elements": [],
+     "structure_anchor": null,
+     "matches": {
+      "prime": "present"
+     },
+     "missing": []
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": true,
+     "evidence": "10 new content words (83% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.7103,
+     "max_lexical_similarity": 0.1333,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.7103,
+     "lexical_similarity_to_seed": 0.1333
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.7425,
+   "confidence_score": 0.3,
+   "hallucination_probability": 0.0,
+   "verdict": "partially_reliable",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.4663,
+     "keyword_grounding": 0.3,
+     "source_id": "mathd-001",
+     "source_title": "Prime numbers",
+     "source_text": "A prime number is an integer greater than 1 that has no positive divisors other than 1 and itself. An integer greater than 1 that is not prime is called composite."
+    },
+    {
+     "claim": "Write the function is_prime(n) and return True or False.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.6083,
+     "keyword_grounding": 0.0,
+     "source_id": "alg-007",
+     "source_title": "Primality testing by trial division",
+     "source_text": "A prime number is a natural number greater than 1 whose only positive divisors are 1 and itself. Trial division tests whether n is prime by trying divisors from 2 up to the square root of n, and runs in O(sqrt(n)) time. The numbers 0 and 1 are not prime, and 2 is the only even prime number."
+    }
+   ],
+   "claims": [
+    {
+     "text": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "claim_type": "setup",
+     "start": 0,
+     "end": 103
+    },
+    {
+     "text": "Write the function is_prime(n) and return True or False.",
+     "claim_type": "instruction",
+     "start": 104,
+     "end": 160
+    }
+   ],
+   "signals": {
+    "source_grounding": 0.5,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.5,
+    "non_contradiction": 1.0,
+    "answer_completeness": 0.85,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "no independently checkable factual claims were found, so source grounding was scored neutrally",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Route to human review before publishing."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.13,
+    "ps2.source_verification": 6.63,
+    "ps2.contradiction_detection": 0.04,
+    "ps2.hallucination_detection": 0.04,
+    "ps2.reliability_scoring": 0.02,
+    "total_ms": 6.9
+   }
+  },
+  "answer_validation": {
+   "status": "FAIL",
+   "method": "execution",
+   "language": "Python",
+   "tests_run": 10,
+   "tests_passed": 8,
+   "tests_failed": 2,
+   "execution_failures": 0,
+   "timeouts": 0,
+   "execution_time_ms": 387.5,
+   "reference_agreement": "two independent references agree with each other and not with the answer",
+   "supplied_test_cases_checked": 0,
+   "supplied_test_cases_wrong": 0,
+   "question_answer_consistent": null,
+   "failure_reason": "the answer fails 2 of 10 executed test inputs",
+   "evidence": [
+    {
+     "input": "[0]",
+     "expected": "false",
+     "actual": "true",
+     "passed": false
+    },
+    {
+     "input": "[1]",
+     "expected": "false",
+     "actual": "true",
+     "passed": false
+    },
+    {
+     "input": "[2]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[3]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[4]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[9]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[17]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[25]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[97]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[7919]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    }
+   ],
+   "premise": null
+  },
+  "status": "rejected",
+  "attempts": 1,
+  "regeneration_history": [],
+  "subject_area": null
+ },
+ "answer_repair_then_pass": {
+  "candidate": {
+   "id": "q_9994e5a9da",
+   "question": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number. Write the function is_prime(n) and return True or False.",
+   "answer_key": "def is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))",
+   "domain": "programming",
+   "topic": "Prime",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement prime.",
+   "test_cases": [
+    {
+     "input": "9",
+     "expected_output": "False"
+    }
+   ],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 1,
+   "regenerated": true,
+   "parse_warnings": []
+  },
+  "decision": "PASS",
+  "decision_reasons": [
+   "PASS: structural validation passed and reliability 0.75 >= 0.70 (verdict 'trustworthy')",
+   "Answer verified: passed 10/10 executed tests"
+  ],
+  "structural_validation": {
+   "concept_preserved": true,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": true,
+   "passed": true,
+   "semantic_similarity": 0.7103,
+   "lexical_similarity": 0.1333,
+   "concept_overlap": 1.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to check whether a number is prime.",
+   "nearest_match_source": "seed question",
+   "reasons": [],
+   "checks": {
+    "concept": {
+     "preserved": true,
+     "keyword_overlap": 1.0,
+     "semantic_similarity_to_objective": 0.823
+    },
+    "contract": {
+     "required_elements": [
+      "prime"
+     ],
+     "named_elements": [],
+     "structure_anchor": null,
+     "matches": {
+      "prime": "present"
+     },
+     "missing": []
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": true,
+     "evidence": "10 new content words (83% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.7103,
+     "max_lexical_similarity": 0.1333,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.7103,
+     "lexical_similarity_to_seed": 0.1333
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.75,
+   "confidence_score": 0.3,
+   "hallucination_probability": 0.0,
+   "verdict": "trustworthy",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.4663,
+     "keyword_grounding": 0.3,
+     "source_id": "mathd-001",
+     "source_title": "Prime numbers",
+     "source_text": "A prime number is an integer greater than 1 that has no positive divisors other than 1 and itself. An integer greater than 1 that is not prime is called composite."
+    },
+    {
+     "claim": "Write the function is_prime(n) and return True or False.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.6083,
+     "keyword_grounding": 0.0,
+     "source_id": "alg-007",
+     "source_title": "Primality testing by trial division",
+     "source_text": "A prime number is a natural number greater than 1 whose only positive divisors are 1 and itself. Trial division tests whether n is prime by trying divisors from 2 up to the square root of n, and runs in O(sqrt(n)) time. The numbers 0 and 1 are not prime, and 2 is the only even prime number."
+    }
+   ],
+   "claims": [
+    {
+     "text": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "claim_type": "setup",
+     "start": 0,
+     "end": 103
+    },
+    {
+     "text": "Write the function is_prime(n) and return True or False.",
+     "claim_type": "instruction",
+     "start": 104,
+     "end": 160
+    }
+   ],
+   "signals": {
+    "source_grounding": 0.5,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.5,
+    "non_contradiction": 1.0,
+    "answer_completeness": 1.0,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "no independently checkable factual claims were found, so source grounding was scored neutrally",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Accept: the response met every reliability threshold."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.12,
+    "ps2.source_verification": 6.83,
+    "ps2.contradiction_detection": 0.03,
+    "ps2.hallucination_detection": 0.04,
+    "ps2.reliability_scoring": 0.02,
+    "total_ms": 7.08
+   }
+  },
+  "answer_validation": {
+   "status": "PASS",
+   "method": "execution",
+   "language": "Python",
+   "tests_run": 10,
+   "tests_passed": 10,
+   "tests_failed": 0,
+   "execution_failures": 0,
+   "timeouts": 0,
+   "execution_time_ms": 366.4,
+   "reference_agreement": "independent reference",
+   "supplied_test_cases_checked": 1,
+   "supplied_test_cases_wrong": 0,
+   "question_answer_consistent": true,
+   "failure_reason": null,
+   "evidence": [
+    {
+     "input": "[0]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[1]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[2]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[3]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[4]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[9]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[17]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[25]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[97]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[7919]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    }
+   ],
+   "premise": null
+  },
+  "status": "accepted",
+  "attempts": 2,
+  "regeneration_history": [
+   {
+    "attempt": 1,
+    "rejected_question": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number. Write the function is_prime(n) and return True or False.",
+    "decision": "REJECT",
+    "structural_reasons": [],
+    "reliability_reasons": [
+     "no independently checkable factual claims were found, so source grounding was scored neutrally",
+     "estimated hallucination probability 0.00"
+    ],
+    "flagged_spans": [],
+    "structural_passed": true,
+    "reliability_score": 0.7425,
+    "verdict": "partially_reliable",
+    "answer_status": "FAIL",
+    "answer_failure": "the answer fails 2 of 10 executed test inputs",
+    "answer_tests": "8/10",
+    "premise_status": null,
+    "action": "repair answer"
+   }
+  ],
+  "subject_area": null
+ },
+ "answer_unverifiable_review": {
+  "candidate": {
+   "id": "q_17caf28a95",
+   "question": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number. In Java, write isPrime(int n) and return True or False.",
+   "answer_key": "public class Keys {\n  public static boolean isPrime(int n) {\n    if (n < 2) return false;\n    for (int d = 2; d * d <= n; d++) if (n % d == 0) return false;\n    return true;\n  }\n}",
+   "domain": "programming",
+   "topic": "Prime",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement prime.",
+   "test_cases": [],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 0,
+   "regenerated": false,
+   "parse_warnings": []
+  },
+  "decision": "REVIEW",
+  "decision_reasons": [
+   "PASS: structural validation passed and reliability 0.75 >= 0.70 (verdict 'trustworthy')",
+   "REVIEW: the question passed, but its answer could not be verified (answers in Java cannot be executed in this version)"
+  ],
+  "structural_validation": {
+   "concept_preserved": true,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": true,
+   "passed": true,
+   "semantic_similarity": 0.5319,
+   "lexical_similarity": 0.1176,
+   "concept_overlap": 1.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to check whether a number is prime.",
+   "nearest_match_source": "seed question",
+   "reasons": [],
+   "checks": {
+    "concept": {
+     "preserved": true,
+     "keyword_overlap": 1.0,
+     "semantic_similarity_to_objective": 0.7022
+    },
+    "contract": {
+     "required_elements": [
+      "prime"
+     ],
+     "named_elements": [],
+     "structure_anchor": null,
+     "matches": {
+      "prime": "present"
+     },
+     "missing": []
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": true,
+     "evidence": "12 new content words (86% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.5319,
+     "max_lexical_similarity": 0.1176,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.5319,
+     "lexical_similarity_to_seed": 0.1176
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.75,
+   "confidence_score": 0.3,
+   "hallucination_probability": 0.0,
+   "verdict": "trustworthy",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.4663,
+     "keyword_grounding": 0.3,
+     "source_id": "mathd-001",
+     "source_title": "Prime numbers",
+     "source_text": "A prime number is an integer greater than 1 that has no positive divisors other than 1 and itself. An integer greater than 1 that is not prime is called composite."
+    },
+    {
+     "claim": "In Java, write isPrime(int n) and return True or False.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.5315,
+     "keyword_grounding": 0.0,
+     "source_id": "alg-007",
+     "source_title": "Primality testing by trial division",
+     "source_text": "A prime number is a natural number greater than 1 whose only positive divisors are 1 and itself. Trial division tests whether n is prime by trying divisors from 2 up to the square root of n, and runs in O(sqrt(n)) time. The numbers 0 and 1 are not prime, and 2 is the only even prime number."
+    }
+   ],
+   "claims": [
+    {
+     "text": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "claim_type": "setup",
+     "start": 0,
+     "end": 103
+    },
+    {
+     "text": "In Java, write isPrime(int n) and return True or False.",
+     "claim_type": "setup",
+     "start": 104,
+     "end": 159
+    }
+   ],
+   "signals": {
+    "source_grounding": 0.5,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.5,
+    "non_contradiction": 1.0,
+    "answer_completeness": 1.0,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "no independently checkable factual claims were found, so source grounding was scored neutrally",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Accept: the response met every reliability threshold."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.14,
+    "ps2.source_verification": 12.24,
+    "ps2.contradiction_detection": 0.04,
+    "ps2.hallucination_detection": 0.05,
+    "ps2.reliability_scoring": 0.02,
+    "total_ms": 12.56
+   }
+  },
+  "answer_validation": {
+   "status": "UNVERIFIABLE",
+   "method": "none",
+   "language": "Java",
+   "tests_run": 0,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "execution_failures": 0,
+   "timeouts": 0,
+   "execution_time_ms": 0.2,
+   "reference_agreement": null,
+   "supplied_test_cases_checked": 0,
+   "supplied_test_cases_wrong": 0,
+   "question_answer_consistent": true,
+   "failure_reason": "answers in Java cannot be executed in this version",
+   "evidence": [],
+   "premise": null
+  },
+  "status": "review",
+  "attempts": 1,
+  "regeneration_history": [],
+  "subject_area": null
+ },
+ "premise_true_pass": {
+  "candidate": {
+   "id": "q_b847d78b14",
+   "question": "A cryptography startup checks key candidates with the routine below, but the team believes it contains a bug. Find and fix the error in the function is_prime(n), which must return True when n is a prime number.\n```python\ndef is_prime(n):\n    return n % 2 == 1\n```",
+   "answer_key": "def is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))",
+   "domain": "programming",
+   "topic": "Prime",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement prime.",
+   "test_cases": [],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 0,
+   "regenerated": false,
+   "parse_warnings": []
+  },
+  "decision": "PASS",
+  "decision_reasons": [
+   "PASS: structural validation passed and reliability 0.75 >= 0.70 (verdict 'trustworthy')",
+   "Answer verified: passed 10/10 executed tests"
+  ],
+  "structural_validation": {
+   "concept_preserved": true,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": true,
+   "passed": true,
+   "semantic_similarity": 0.5397,
+   "lexical_similarity": 0.08,
+   "concept_overlap": 1.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to check whether a number is prime.",
+   "nearest_match_source": "seed question",
+   "reasons": [],
+   "checks": {
+    "concept": {
+     "preserved": true,
+     "keyword_overlap": 1.0,
+     "semantic_similarity_to_objective": 0.6668
+    },
+    "contract": {
+     "required_elements": [
+      "prime"
+     ],
+     "named_elements": [],
+     "structure_anchor": null,
+     "matches": {
+      "prime": "present"
+     },
+     "missing": []
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": true,
+     "evidence": "19 new content words (86% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.5397,
+     "max_lexical_similarity": 0.08,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.5397,
+     "lexical_similarity_to_seed": 0.08
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.75,
+   "confidence_score": 0.3,
+   "hallucination_probability": 0.0,
+   "verdict": "trustworthy",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "A cryptography startup checks key candidates with the routine below, but the team believes it contains a bug.",
+     "supported": false,
+     "status": "unsupported",
+     "similarity": 0.1754,
+     "keyword_grounding": 0.0909,
+     "source_id": "se-001",
+     "source_title": "Unit testing",
+     "source_text": "Unit testing checks the smallest testable parts of a program, such as a single function or class, in isolation from the rest of the system. Dependencies are often replaced by mocks or stubs, so unit tests are fast and pinpoint the faulty unit."
+    },
+    {
+     "claim": "Find and fix the error in the function is_prime(n), which must return True when n is a prime number.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.5716,
+     "keyword_grounding": 0.2,
+     "source_id": "alg-007",
+     "source_title": "Primality testing by trial division",
+     "source_text": "A prime number is a natural number greater than 1 whose only positive divisors are 1 and itself. Trial division tests whether n is prime by trying divisors from 2 up to the square root of n, and runs in O(sqrt(n)) time. The numbers 0 and 1 are not prime, and 2 is the only even prime number."
+    }
+   ],
+   "claims": [
+    {
+     "text": "A cryptography startup checks key candidates with the routine below, but the team believes it contains a bug.",
+     "claim_type": "setup",
+     "start": 0,
+     "end": 109
+    },
+    {
+     "text": "Find and fix the error in the function is_prime(n), which must return True when n is a prime number.",
+     "claim_type": "instruction",
+     "start": 110,
+     "end": 210
+    }
+   ],
+   "signals": {
+    "source_grounding": 0.5,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.5,
+    "non_contradiction": 1.0,
+    "answer_completeness": 1.0,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "no independently checkable factual claims were found, so source grounding was scored neutrally",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Accept: the response met every reliability threshold."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.17,
+    "ps2.source_verification": 18.43,
+    "ps2.contradiction_detection": 0.05,
+    "ps2.hallucination_detection": 0.05,
+    "ps2.reliability_scoring": 0.02,
+    "total_ms": 18.77
+   }
+  },
+  "answer_validation": {
+   "status": "PASS",
+   "method": "execution",
+   "language": "Python",
+   "tests_run": 10,
+   "tests_passed": 10,
+   "tests_failed": 0,
+   "execution_failures": 0,
+   "timeouts": 0,
+   "execution_time_ms": 365.7,
+   "reference_agreement": "independent reference",
+   "supplied_test_cases_checked": 0,
+   "supplied_test_cases_wrong": 0,
+   "question_answer_consistent": true,
+   "failure_reason": null,
+   "evidence": [
+    {
+     "input": "[0]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[1]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[2]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[3]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[4]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[9]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[17]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[25]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[97]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[7919]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    }
+   ],
+   "premise": {
+    "status": "TRUE",
+    "claim": "error in the function",
+    "artifact_kind": "python",
+    "method": "execution",
+    "tests_run": 10,
+    "tests_passed": 6,
+    "execution_time_ms": 660.5,
+    "reason": "the code is indeed wrong: the answer fails 4 of 10 executed test inputs",
+    "evidence": [
+     {
+      "input": "[0]",
+      "expected": "false",
+      "actual": "false",
+      "passed": true
+     },
+     {
+      "input": "[1]",
+      "expected": "false",
+      "actual": "true",
+      "passed": false
+     },
+     {
+      "input": "[2]",
+      "expected": "true",
+      "actual": "false",
+      "passed": false
+     },
+     {
+      "input": "[3]",
+      "expected": "true",
+      "actual": "true",
+      "passed": true
+     },
+     {
+      "input": "[4]",
+      "expected": "false",
+      "actual": "false",
+      "passed": true
+     },
+     {
+      "input": "[9]",
+      "expected": "false",
+      "actual": "true",
+      "passed": false
+     }
+    ]
+   }
+  },
+  "status": "accepted",
+  "attempts": 1,
+  "regeneration_history": [],
+  "subject_area": null
+ },
+ "premise_false_then_regenerated_pass": {
+  "candidate": {
+   "id": "q_5420951fa2",
+   "question": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number. Write the function is_prime(n) and return True or False.",
+   "answer_key": "def is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))",
+   "domain": "programming",
+   "topic": "Prime",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement prime.",
+   "test_cases": [],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 1,
+   "regenerated": true,
+   "parse_warnings": []
+  },
+  "decision": "PASS",
+  "decision_reasons": [
+   "PASS: structural validation passed and reliability 0.75 >= 0.70 (verdict 'trustworthy')",
+   "Answer verified: passed 10/10 executed tests"
+  ],
+  "structural_validation": {
+   "concept_preserved": true,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": true,
+   "passed": true,
+   "semantic_similarity": 0.7103,
+   "lexical_similarity": 0.1333,
+   "concept_overlap": 1.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to check whether a number is prime.",
+   "nearest_match_source": "seed question",
+   "reasons": [],
+   "checks": {
+    "concept": {
+     "preserved": true,
+     "keyword_overlap": 1.0,
+     "semantic_similarity_to_objective": 0.823
+    },
+    "contract": {
+     "required_elements": [
+      "prime"
+     ],
+     "named_elements": [],
+     "structure_anchor": null,
+     "matches": {
+      "prime": "present"
+     },
+     "missing": []
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": true,
+     "evidence": "10 new content words (83% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.7103,
+     "max_lexical_similarity": 0.1333,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.7103,
+     "lexical_similarity_to_seed": 0.1333
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.75,
+   "confidence_score": 0.3,
+   "hallucination_probability": 0.0,
+   "verdict": "trustworthy",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.4663,
+     "keyword_grounding": 0.3,
+     "source_id": "mathd-001",
+     "source_title": "Prime numbers",
+     "source_text": "A prime number is an integer greater than 1 that has no positive divisors other than 1 and itself. An integer greater than 1 that is not prime is called composite."
+    },
+    {
+     "claim": "Write the function is_prime(n) and return True or False.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.6083,
+     "keyword_grounding": 0.0,
+     "source_id": "alg-007",
+     "source_title": "Primality testing by trial division",
+     "source_text": "A prime number is a natural number greater than 1 whose only positive divisors are 1 and itself. Trial division tests whether n is prime by trying divisors from 2 up to the square root of n, and runs in O(sqrt(n)) time. The numbers 0 and 1 are not prime, and 2 is the only even prime number."
+    }
+   ],
+   "claims": [
+    {
+     "text": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "claim_type": "setup",
+     "start": 0,
+     "end": 103
+    },
+    {
+     "text": "Write the function is_prime(n) and return True or False.",
+     "claim_type": "instruction",
+     "start": 104,
+     "end": 160
+    }
+   ],
+   "signals": {
+    "source_grounding": 0.5,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.5,
+    "non_contradiction": 1.0,
+    "answer_completeness": 1.0,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "no independently checkable factual claims were found, so source grounding was scored neutrally",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Accept: the response met every reliability threshold."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.14,
+    "ps2.source_verification": 6.61,
+    "ps2.contradiction_detection": 0.04,
+    "ps2.hallucination_detection": 0.04,
+    "ps2.reliability_scoring": 0.02,
+    "total_ms": 6.9
+   }
+  },
+  "answer_validation": {
+   "status": "PASS",
+   "method": "execution",
+   "language": "Python",
+   "tests_run": 10,
+   "tests_passed": 10,
+   "tests_failed": 0,
+   "execution_failures": 0,
+   "timeouts": 0,
+   "execution_time_ms": 371.6,
+   "reference_agreement": "independent reference",
+   "supplied_test_cases_checked": 0,
+   "supplied_test_cases_wrong": 0,
+   "question_answer_consistent": true,
+   "failure_reason": null,
+   "evidence": [
+    {
+     "input": "[0]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[1]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[2]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[3]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[4]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[9]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[17]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[25]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[97]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[7919]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    }
+   ],
+   "premise": null
+  },
+  "status": "accepted",
+  "attempts": 2,
+  "regeneration_history": [
+   {
+    "attempt": 1,
+    "rejected_question": "A cryptography startup checks key candidates with the routine below, but the team believes it contains a bug. Find and fix the error in the function is_prime(n), which must return True when n is a prime number.\n```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))\n```",
+    "decision": "REJECT",
+    "structural_reasons": [
+     "false premise: the code the question calls wrong passes all 10 checks against an independent reference - it contains no error"
+    ],
+    "reliability_reasons": [
+     "no independently checkable factual claims were found, so source grounding was scored neutrally",
+     "estimated hallucination probability 0.00"
+    ],
+    "flagged_spans": [],
+    "structural_passed": true,
+    "reliability_score": 0.75,
+    "verdict": "trustworthy",
+    "answer_status": "SKIPPED",
+    "answer_failure": "the question's premise is false: the code the question calls wrong passes all 10 checks against an independent reference - it contains no error",
+    "answer_tests": null,
+    "premise_status": "FALSE",
+    "action": "regenerate question (false premise)"
+   }
+  ],
+  "subject_area": null
+ },
+ "premise_false_at_cap_review": {
+  "candidate": {
+   "id": "q_aa5a961d24",
+   "question": "A cryptography startup checks key candidates with the routine below, but the team believes it contains a bug. Find and fix the error in the function is_prime(n), which must return True when n is a prime number.\n```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))\n```",
+   "answer_key": "def is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))",
+   "domain": "programming",
+   "topic": "Prime",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement prime.",
+   "test_cases": [],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 2,
+   "regenerated": true,
+   "parse_warnings": []
+  },
+  "decision": "REVIEW",
+  "decision_reasons": [
+   "PASS: structural validation passed and reliability 0.75 >= 0.70 (verdict 'trustworthy')",
+   "Question premise is false: the code the question calls wrong passes all 10 checks against an independent reference - it contains no error",
+   "REVIEW: reached the maximum of 2 regeneration attempts without passing both gates - routed to human review instead of being discarded"
+  ],
+  "structural_validation": {
+   "concept_preserved": true,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": true,
+   "passed": true,
+   "semantic_similarity": 0.6039,
+   "lexical_similarity": 0.069,
+   "concept_overlap": 1.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to check whether a number is prime.",
+   "nearest_match_source": "seed question",
+   "reasons": [],
+   "checks": {
+    "concept": {
+     "preserved": true,
+     "keyword_overlap": 1.0,
+     "semantic_similarity_to_objective": 0.6865
+    },
+    "contract": {
+     "required_elements": [
+      "prime"
+     ],
+     "named_elements": [],
+     "structure_anchor": null,
+     "matches": {
+      "prime": "present"
+     },
+     "missing": []
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": true,
+     "evidence": "23 new content words (88% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.6039,
+     "max_lexical_similarity": 0.069,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.6039,
+     "lexical_similarity_to_seed": 0.069
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.75,
+   "confidence_score": 0.3,
+   "hallucination_probability": 0.0,
+   "verdict": "trustworthy",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "A cryptography startup checks key candidates with the routine below, but the team believes it contains a bug.",
+     "supported": false,
+     "status": "unsupported",
+     "similarity": 0.1754,
+     "keyword_grounding": 0.0909,
+     "source_id": "se-001",
+     "source_title": "Unit testing",
+     "source_text": "Unit testing checks the smallest testable parts of a program, such as a single function or class, in isolation from the rest of the system. Dependencies are often replaced by mocks or stubs, so unit tests are fast and pinpoint the faulty unit."
+    },
+    {
+     "claim": "Find and fix the error in the function is_prime(n), which must return True when n is a prime number.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.5716,
+     "keyword_grounding": 0.2,
+     "source_id": "alg-007",
+     "source_title": "Primality testing by trial division",
+     "source_text": "A prime number is a natural number greater than 1 whose only positive divisors are 1 and itself. Trial division tests whether n is prime by trying divisors from 2 up to the square root of n, and runs in O(sqrt(n)) time. The numbers 0 and 1 are not prime, and 2 is the only even prime number."
+    }
+   ],
+   "claims": [
+    {
+     "text": "A cryptography startup checks key candidates with the routine below, but the team believes it contains a bug.",
+     "claim_type": "setup",
+     "start": 0,
+     "end": 109
+    },
+    {
+     "text": "Find and fix the error in the function is_prime(n), which must return True when n is a prime number.",
+     "claim_type": "instruction",
+     "start": 110,
+     "end": 210
+    }
+   ],
+   "signals": {
+    "source_grounding": 0.5,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.5,
+    "non_contradiction": 1.0,
+    "answer_completeness": 1.0,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "no independently checkable factual claims were found, so source grounding was scored neutrally",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Accept: the response met every reliability threshold."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.16,
+    "ps2.source_verification": 7.15,
+    "ps2.contradiction_detection": 0.04,
+    "ps2.hallucination_detection": 0.05,
+    "ps2.reliability_scoring": 0.02,
+    "total_ms": 7.47
+   }
+  },
+  "answer_validation": {
+   "status": "SKIPPED",
+   "method": "premise",
+   "language": null,
+   "tests_run": 0,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "execution_failures": 0,
+   "timeouts": 0,
+   "execution_time_ms": 0.0,
+   "reference_agreement": null,
+   "supplied_test_cases_checked": 0,
+   "supplied_test_cases_wrong": 0,
+   "question_answer_consistent": null,
+   "failure_reason": "the question's premise is false: the code the question calls wrong passes all 10 checks against an independent reference - it contains no error",
+   "evidence": [],
+   "premise": {
+    "status": "FALSE",
+    "claim": "error in the function",
+    "artifact_kind": "python",
+    "method": "execution",
+    "tests_run": 10,
+    "tests_passed": 10,
+    "execution_time_ms": 365.3,
+    "reason": "the code the question calls wrong passes all 10 checks against an independent reference - it contains no error",
+    "evidence": [
+     {
+      "input": "[0]",
+      "expected": "false",
+      "actual": "false",
+      "passed": true
+     },
+     {
+      "input": "[1]",
+      "expected": "false",
+      "actual": "false",
+      "passed": true
+     },
+     {
+      "input": "[2]",
+      "expected": "true",
+      "actual": "true",
+      "passed": true
+     },
+     {
+      "input": "[3]",
+      "expected": "true",
+      "actual": "true",
+      "passed": true
+     },
+     {
+      "input": "[4]",
+      "expected": "false",
+      "actual": "false",
+      "passed": true
+     },
+     {
+      "input": "[9]",
+      "expected": "false",
+      "actual": "false",
+      "passed": true
+     }
+    ]
+   }
+  },
+  "status": "review",
+  "attempts": 3,
+  "regeneration_history": [
+   {
+    "attempt": 1,
+    "rejected_question": "A cryptography startup checks key candidates with the routine below, but the team believes it contains a bug. Find and fix the error in the function is_prime(n), which must return True when n is a prime number.\n```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))\n```",
+    "decision": "REJECT",
+    "structural_reasons": [
+     "false premise: the code the question calls wrong passes all 10 checks against an independent reference - it contains no error"
+    ],
+    "reliability_reasons": [
+     "no independently checkable factual claims were found, so source grounding was scored neutrally",
+     "estimated hallucination probability 0.00"
+    ],
+    "flagged_spans": [],
+    "structural_passed": true,
+    "reliability_score": 0.75,
+    "verdict": "trustworthy",
+    "answer_status": "SKIPPED",
+    "answer_failure": "the question's premise is false: the code the question calls wrong passes all 10 checks against an independent reference - it contains no error",
+    "answer_tests": null,
+    "premise_status": "FALSE",
+    "action": "regenerate question (false premise)"
+   },
+   {
+    "attempt": 2,
+    "rejected_question": "A cryptography startup checks key candidates with the routine below, but the team believes it contains a bug. Find and fix the error in the function is_prime(n), which must return True when n is a prime number.\n```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))\n```",
+    "decision": "REJECT",
+    "structural_reasons": [
+     "false premise: the code the question calls wrong passes all 10 checks against an independent reference - it contains no error"
+    ],
+    "reliability_reasons": [
+     "no independently checkable factual claims were found, so source grounding was scored neutrally",
+     "estimated hallucination probability 0.00"
+    ],
+    "flagged_spans": [],
+    "structural_passed": true,
+    "reliability_score": 0.75,
+    "verdict": "trustworthy",
+    "answer_status": "SKIPPED",
+    "answer_failure": "the question's premise is false: the code the question calls wrong passes all 10 checks against an independent reference - it contains no error",
+    "answer_tests": null,
+    "premise_status": "FALSE",
+    "action": "regenerate question (false premise)"
+   }
+  ],
+  "subject_area": null
+ },
+ "premise_unverifiable_review": {
+  "candidate": {
+   "id": "q_e56b7d592f",
+   "question": "A cryptography startup's function is_prime(n) does not work for some inputs. Find and fix the error in the function so it returns True exactly when n is a prime number.",
+   "answer_key": "def is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))",
+   "domain": "programming",
+   "topic": "Prime",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement prime.",
+   "test_cases": [],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 0,
+   "regenerated": false,
+   "parse_warnings": []
+  },
+  "decision": "REVIEW",
+  "decision_reasons": [
+   "PASS: structural validation passed and reliability 0.75 >= 0.70 (verdict 'trustworthy')",
+   "REVIEW: the question claims its material is wrong, and that could not be verified (the question claims its material is wrong but does not contain it)"
+  ],
+  "structural_validation": {
+   "concept_preserved": true,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": true,
+   "passed": true,
+   "semantic_similarity": 0.5859,
+   "lexical_similarity": 0.125,
+   "concept_overlap": 1.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to check whether a number is prime.",
+   "nearest_match_source": "seed question",
+   "reasons": [],
+   "checks": {
+    "concept": {
+     "preserved": true,
+     "keyword_overlap": 1.0,
+     "semantic_similarity_to_objective": 0.7428
+    },
+    "contract": {
+     "required_elements": [
+      "prime"
+     ],
+     "named_elements": [],
+     "structure_anchor": null,
+     "matches": {
+      "prime": "present"
+     },
+     "missing": []
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": true,
+     "evidence": "11 new content words (85% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.5859,
+     "max_lexical_similarity": 0.125,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.5859,
+     "lexical_similarity_to_seed": 0.125
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.75,
+   "confidence_score": 0.3,
+   "hallucination_probability": 0.0,
+   "verdict": "trustworthy",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "A cryptography startup's function is_prime(n) does not work for some inputs.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.4246,
+     "keyword_grounding": 0.0,
+     "source_id": "alg-007",
+     "source_title": "Primality testing by trial division",
+     "source_text": "A prime number is a natural number greater than 1 whose only positive divisors are 1 and itself. Trial division tests whether n is prime by trying divisors from 2 up to the square root of n, and runs in O(sqrt(n)) time. The numbers 0 and 1 are not prime, and 2 is the only even prime number."
+    },
+    {
+     "claim": "Find and fix the error in the function so it returns True exactly when n is a prime number.",
+     "supported": true,
+     "status": "supported",
+     "similarity": 0.5593,
+     "keyword_grounding": 0.25,
+     "source_id": "alg-007",
+     "source_title": "Primality testing by trial division",
+     "source_text": "A prime number is a natural number greater than 1 whose only positive divisors are 1 and itself. Trial division tests whether n is prime by trying divisors from 2 up to the square root of n, and runs in O(sqrt(n)) time. The numbers 0 and 1 are not prime, and 2 is the only even prime number."
+    }
+   ],
+   "claims": [
+    {
+     "text": "A cryptography startup's function is_prime(n) does not work for some inputs.",
+     "claim_type": "setup",
+     "start": 0,
+     "end": 76
+    },
+    {
+     "text": "Find and fix the error in the function so it returns True exactly when n is a prime number.",
+     "claim_type": "instruction",
+     "start": 77,
+     "end": 168
+    }
+   ],
+   "signals": {
+    "source_grounding": 0.5,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.5,
+    "non_contradiction": 1.0,
+    "answer_completeness": 1.0,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "no independently checkable factual claims were found, so source grounding was scored neutrally",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Accept: the response met every reliability threshold."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.13,
+    "ps2.source_verification": 18.58,
+    "ps2.contradiction_detection": 0.04,
+    "ps2.hallucination_detection": 0.04,
+    "ps2.reliability_scoring": 0.02,
+    "total_ms": 18.88
+   }
+  },
+  "answer_validation": {
+   "status": "PASS",
+   "method": "execution",
+   "language": "Python",
+   "tests_run": 10,
+   "tests_passed": 10,
+   "tests_failed": 0,
+   "execution_failures": 0,
+   "timeouts": 0,
+   "execution_time_ms": 359.8,
+   "reference_agreement": "independent reference",
+   "supplied_test_cases_checked": 0,
+   "supplied_test_cases_wrong": 0,
+   "question_answer_consistent": true,
+   "failure_reason": null,
+   "evidence": [
+    {
+     "input": "[0]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[1]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[2]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[3]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[4]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[9]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[17]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[25]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[97]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[7919]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    }
+   ],
+   "premise": {
+    "status": "UNVERIFIABLE",
+    "claim": "function is_prime(n) does not work",
+    "artifact_kind": "python",
+    "method": "none",
+    "tests_run": 0,
+    "tests_passed": 0,
+    "execution_time_ms": 0.0,
+    "reason": "the question claims its material is wrong but does not contain it",
+    "evidence": []
+   }
+  },
+  "status": "review",
+  "attempts": 1,
+  "regeneration_history": [],
+  "subject_area": null
+ },
+ "skipped_question_failed": {
+  "candidate": {
+   "id": "q_460a45108e",
+   "question": "Write a Python function that returns the factorial of n.",
+   "answer_key": "def factorial(n):\n    out = 1\n    for i in range(2, n + 1):\n        out *= i\n    return out",
+   "domain": "programming",
+   "topic": "Prime",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement prime.",
+   "test_cases": [],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 0,
+   "regenerated": false,
+   "parse_warnings": []
+  },
+  "decision": "REJECT",
+  "decision_reasons": [
+   "PS8 structural failure: learning objective changed: the seed is about prime, but the question no longer mentions prime - it assesses something else",
+   "PS8 structural failure: strategy not followed: a scenario variation must place the task in a new real-world setting, but the question adds only 2 new content words (100% of the question)"
+  ],
+  "structural_validation": {
+   "concept_preserved": false,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": false,
+   "passed": false,
+   "semantic_similarity": 0.419,
+   "lexical_similarity": 0.0,
+   "concept_overlap": 0.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to check whether a number is prime.",
+   "nearest_match_source": "seed question",
+   "reasons": [
+    "learning objective changed: the seed is about prime, but the question no longer mentions prime - it assesses something else",
+    "strategy not followed: a scenario variation must place the task in a new real-world setting, but the question adds only 2 new content words (100% of the question)"
+   ],
+   "checks": {
+    "concept": {
+     "preserved": false,
+     "keyword_overlap": 0.0,
+     "semantic_similarity_to_objective": 0.7157
+    },
+    "contract": {
+     "required_elements": [
+      "prime"
+     ],
+     "named_elements": [],
+     "structure_anchor": null,
+     "matches": {
+      "prime": "missing"
+     },
+     "missing": [
+      "prime"
+     ]
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": false,
+     "evidence": "2 new content words (100% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.419,
+     "max_lexical_similarity": 0.0,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.419,
+     "lexical_similarity_to_seed": 0.0
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.7425,
+   "confidence_score": 0.3,
+   "hallucination_probability": 0.0,
+   "verdict": "partially_reliable",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "Write a Python function that returns the factorial of n.",
+     "supported": true,
+     "status": "supported",
+     "similarity": 0.7455,
+     "keyword_grounding": 0.5,
+     "source_id": "alg-008",
+     "source_title": "Factorial",
+     "source_text": "The factorial of a non-negative integer n, written n!, is the product of all positive integers up to n, and 0! is defined as 1. The factorial can be computed with a loop or recursively using n! = n * (n-1)!, and either way takes O(n) time."
+    }
+   ],
+   "claims": [
+    {
+     "text": "Write a Python function that returns the factorial of n.",
+     "claim_type": "instruction",
+     "start": 0,
+     "end": 56
+    }
+   ],
+   "signals": {
+    "source_grounding": 0.5,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.5,
+    "non_contradiction": 1.0,
+    "answer_completeness": 0.85,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "no independently checkable factual claims were found, so source grounding was scored neutrally",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Route to human review before publishing."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.06,
+    "ps2.source_verification": 3.3,
+    "ps2.contradiction_detection": 0.15,
+    "ps2.hallucination_detection": 0.03,
+    "ps2.reliability_scoring": 0.02,
+    "total_ms": 3.6
+   }
+  },
+  "answer_validation": {
+   "status": "SKIPPED",
+   "method": "none",
+   "language": null,
+   "tests_run": 0,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "execution_failures": 0,
+   "timeouts": 0,
+   "execution_time_ms": 0.0,
+   "reference_agreement": null,
+   "supplied_test_cases_checked": 0,
+   "supplied_test_cases_wrong": 0,
+   "question_answer_consistent": null,
+   "failure_reason": "the question failed validation, so its answer was not checked",
+   "evidence": [],
+   "premise": null
+  },
+  "status": "rejected",
+  "attempts": 1,
+  "regeneration_history": [],
+  "subject_area": null
+ },
+ "premise_not_applicable_pass": {
+  "candidate": {
+   "id": "q_679bb20074",
+   "question": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number. Write the function is_prime(n) and return True or False.",
+   "answer_key": "def is_prime(n):\n    if n < 2:\n        return False\n    return all(n % d for d in range(2, int(n ** 0.5) + 1))",
+   "domain": "programming",
+   "topic": "Prime",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement prime.",
+   "test_cases": [],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 0,
+   "regenerated": false,
+   "parse_warnings": []
+  },
+  "decision": "PASS",
+  "decision_reasons": [
+   "PASS: structural validation passed and reliability 0.75 >= 0.70 (verdict 'trustworthy')",
+   "Answer verified: passed 10/10 executed tests"
+  ],
+  "structural_validation": {
+   "concept_preserved": true,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": true,
+   "passed": true,
+   "semantic_similarity": 0.7103,
+   "lexical_similarity": 0.1333,
+   "concept_overlap": 1.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to check whether a number is prime.",
+   "nearest_match_source": "seed question",
+   "reasons": [],
+   "checks": {
+    "concept": {
+     "preserved": true,
+     "keyword_overlap": 1.0,
+     "semantic_similarity_to_objective": 0.823
+    },
+    "contract": {
+     "required_elements": [
+      "prime"
+     ],
+     "named_elements": [],
+     "structure_anchor": null,
+     "matches": {
+      "prime": "present"
+     },
+     "missing": []
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": true,
+     "evidence": "10 new content words (83% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.7103,
+     "max_lexical_similarity": 0.1333,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.7103,
+     "lexical_similarity_to_seed": 0.1333
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.75,
+   "confidence_score": 0.3,
+   "hallucination_probability": 0.0,
+   "verdict": "trustworthy",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.4663,
+     "keyword_grounding": 0.3,
+     "source_id": "mathd-001",
+     "source_title": "Prime numbers",
+     "source_text": "A prime number is an integer greater than 1 that has no positive divisors other than 1 and itself. An integer greater than 1 that is not prime is called composite."
+    },
+    {
+     "claim": "Write the function is_prime(n) and return True or False.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.6083,
+     "keyword_grounding": 0.0,
+     "source_id": "alg-007",
+     "source_title": "Primality testing by trial division",
+     "source_text": "A prime number is a natural number greater than 1 whose only positive divisors are 1 and itself. Trial division tests whether n is prime by trying divisors from 2 up to the square root of n, and runs in O(sqrt(n)) time. The numbers 0 and 1 are not prime, and 2 is the only even prime number."
+    }
+   ],
+   "claims": [
+    {
+     "text": "A cryptography startup needs a routine that decides if a given integer key candidate is a prime number.",
+     "claim_type": "setup",
+     "start": 0,
+     "end": 103
+    },
+    {
+     "text": "Write the function is_prime(n) and return True or False.",
+     "claim_type": "instruction",
+     "start": 104,
+     "end": 160
+    }
+   ],
+   "signals": {
+    "source_grounding": 0.5,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.5,
+    "non_contradiction": 1.0,
+    "answer_completeness": 1.0,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "no independently checkable factual claims were found, so source grounding was scored neutrally",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Accept: the response met every reliability threshold."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.32,
+    "ps2.source_verification": 704.05,
+    "ps2.contradiction_detection": 2.46,
+    "ps2.hallucination_detection": 0.1,
+    "ps2.reliability_scoring": 0.09,
+    "total_ms": 707.29
+   }
+  },
+  "answer_validation": {
+   "status": "PASS",
+   "method": "execution",
+   "language": "Python",
+   "tests_run": 10,
+   "tests_passed": 10,
+   "tests_failed": 0,
+   "execution_failures": 0,
+   "timeouts": 0,
+   "execution_time_ms": 451.4,
+   "reference_agreement": "independent reference",
+   "supplied_test_cases_checked": 0,
+   "supplied_test_cases_wrong": 0,
+   "question_answer_consistent": true,
+   "failure_reason": null,
+   "evidence": [
+    {
+     "input": "[0]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[1]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[2]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[3]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[4]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[9]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[17]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[25]",
+     "expected": "false",
+     "actual": "false",
+     "passed": true
+    },
+    {
+     "input": "[97]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    },
+    {
+     "input": "[7919]",
+     "expected": "true",
+     "actual": "true",
+     "passed": true
+    }
+   ],
+   "premise": {
+    "status": "NOT_APPLICABLE",
+    "claim": null,
+    "artifact_kind": null,
+    "method": "none",
+    "tests_run": 0,
+    "tests_passed": 0,
+    "execution_time_ms": 0.0,
+    "reason": null,
+    "evidence": []
+   }
+  },
+  "status": "accepted",
+  "attempts": 1,
+  "regeneration_history": [],
+  "subject_area": null,
+  "_synthetic": "premise NOT_APPLICABLE derived from pass_answer_verified (validator emits premise=null)"
+ },
+ "demo_not_checked": {
+  "candidate": {
+   "id": "q_ad13df701b",
+   "question": "You are building a music streaming app that stores each playlist as a singly linked list of song nodes. Write an iterative function that reverses the playlist in place so the last song plays first, and return the new head of the reversed list.",
+   "answer_key": "def reverse_playlist(head):\n    prev = None\n    current = head\n    while current:\n        nxt = current.next\n        current.next = prev\n        prev = current\n        current = nxt\n    return prev\n\nReversing a singly linked list iteratively uses three pointers and runs in O(n) time with O(1) extra space.",
+   "domain": "programming",
+   "topic": "Singly Linked List",
+   "subtopic": null,
+   "difficulty": "medium",
+   "difficulty_score": 0.55,
+   "question_type": "coding",
+   "learning_objective": "The learner should be able to implement singly linked list.",
+   "test_cases": [
+    {
+     "input": "A -> B -> C",
+     "expected_output": "C -> B -> A"
+    },
+    {
+     "input": "empty list",
+     "expected_output": "None"
+    }
+   ],
+   "variation_strategy": "scenario",
+   "strategy_label": "Scenario Variation",
+   "solution_method": "iterative",
+   "attempt": 1,
+   "regenerated": true,
+   "parse_warnings": []
+  },
+  "decision": "PASS",
+  "decision_reasons": [
+   "PASS: structural validation passed and reliability 0.99 >= 0.70 (verdict 'trustworthy')"
+  ],
+  "structural_validation": {
+   "concept_preserved": true,
+   "difficulty_match": true,
+   "is_duplicate": false,
+   "meaningful_variation": true,
+   "strategy_followed": true,
+   "passed": true,
+   "semantic_similarity": 0.6796,
+   "lexical_similarity": 0.1364,
+   "concept_overlap": 1.0,
+   "difficulty_delta": 0.08,
+   "nearest_match": "Write a function to reverse a singly linked list.",
+   "nearest_match_source": "seed question",
+   "reasons": [],
+   "checks": {
+    "concept": {
+     "preserved": true,
+     "keyword_overlap": 1.0,
+     "semantic_similarity_to_objective": 0.7244
+    },
+    "contract": {
+     "required_elements": [
+      "reverse",
+      "linked"
+     ],
+     "named_elements": [],
+     "structure_anchor": "linked list",
+     "matches": {
+      "reverse": "present",
+      "linked": "present"
+     },
+     "missing": []
+    },
+    "strategy": {
+     "id": "scenario",
+     "followed": true,
+     "evidence": "16 new content words (76% of the question)"
+    },
+    "difficulty": {
+     "matched": true,
+     "candidate": "medium",
+     "target": "medium",
+     "delta": 0.08
+    },
+    "duplicate": {
+     "is_duplicate": false,
+     "max_semantic_similarity": 0.6796,
+     "max_lexical_similarity": 0.1364,
+     "nearest_source": "seed question"
+    },
+    "variation": {
+     "meaningful": true,
+     "semantic_similarity_to_seed": 0.6796,
+     "lexical_similarity_to_seed": 0.1364
+    },
+    "answer_key_present": true,
+    "method": {
+     "planned": "iterative",
+     "used_in_answer": true,
+     "required_by_question": true,
+     "changed_from_default": false
+    },
+    "answer_key": {
+     "present": true,
+     "substantive": true,
+     "has_code": true
+    }
+   }
+  },
+  "reliability_verification": {
+   "reliability_score": 0.9905,
+   "confidence_score": 0.6,
+   "hallucination_probability": 0.0,
+   "verdict": "trustworthy",
+   "flagged_spans": [],
+   "evidence": [
+    {
+     "claim": "You are building a music streaming app that stores each playlist as a singly linked list of song nodes.",
+     "supported": false,
+     "status": "unsupported",
+     "similarity": 0.3089,
+     "keyword_grounding": 0.4167,
+     "source_id": "prog-003",
+     "source_title": "Reversing a linked list in groups of k",
+     "source_text": "Reversing a singly linked list in groups of k nodes runs in O(n) time. Each group of k nodes is reversed independently and the group boundaries are re-linked. When fewer than k nodes remain, they are conventionally left in their original order."
+    },
+    {
+     "claim": "Write an iterative function that reverses the playlist in place so the last song plays first, and return the new head of the reversed list.",
+     "supported": false,
+     "status": "partially_supported",
+     "similarity": 0.6231,
+     "keyword_grounding": 0.0833,
+     "source_id": "prog-001",
+     "source_title": "Singly linked list reversal",
+     "source_text": "Reversing a singly linked list iteratively requires three pointers (previous, current, next) and runs in O(n) time with O(1) extra space. Each node's next pointer is redirected to its predecessor while traversing the list once."
+    },
+    {
+     "claim": "Reversing a singly linked list iteratively uses three pointers and runs in O(n) time with O(1) extra space.",
+     "supported": true,
+     "status": "supported",
+     "similarity": 0.9763,
+     "keyword_grounding": 0.9167,
+     "source_id": "prog-001",
+     "source_title": "Singly linked list reversal",
+     "source_text": "Reversing a singly linked list iteratively requires three pointers (previous, current, next) and runs in O(n) time with O(1) extra space. Each node's next pointer is redirected to its predecessor while traversing the list once."
+    }
+   ],
+   "claims": [
+    {
+     "text": "You are building a music streaming app that stores each playlist as a singly linked list of song nodes.",
+     "claim_type": "assumption",
+     "start": 0,
+     "end": 103
+    },
+    {
+     "text": "Write an iterative function that reverses the playlist in place so the last song plays first, and return the new head of the reversed list.",
+     "claim_type": "instruction",
+     "start": 104,
+     "end": 243
+    },
+    {
+     "text": "Reversing a singly linked list iteratively uses three pointers and runs in O(n) time with O(1) extra space.",
+     "claim_type": "factual",
+     "start": 444,
+     "end": 551
+    }
+   ],
+   "signals": {
+    "source_grounding": 1.0,
+    "non_hallucination": 1.0,
+    "factual_consistency": 0.9525,
+    "non_contradiction": 1.0,
+    "answer_completeness": 1.0,
+    "unsupported": 0.0,
+    "contradiction": 0.0,
+    "fabrication_markers": 0.0,
+    "self_inconsistency": 0.0,
+    "self_consistency_agreement": 1.0
+   },
+   "contradictions": [],
+   "reasons": [
+    "1 of 1 checkable claims were grounded in the local reference corpus (grounding score 1.00)",
+    "estimated hallucination probability 0.00"
+   ],
+   "recommendations": [
+    "Accept: the response met every reliability threshold."
+   ],
+   "embedding_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+   "self_consistency_used": false,
+   "timings_ms": {
+    "ps2.claim_extraction": 0.17,
+    "ps2.source_verification": 718.47,
+    "ps2.contradiction_detection": 0.28,
+    "ps2.hallucination_detection": 0.08,
+    "ps2.reliability_scoring": 0.03,
+    "total_ms": 719.12
+   }
+  },
+  "answer_validation": null,
+  "status": "accepted",
+  "attempts": 2,
+  "regeneration_history": [
+   {
+    "attempt": 1,
+    "rejected_question": "You are building a music streaming app that stores each playlist as a singly linked list of song nodes. Write an iterative function that reverses the playlist in place so the last song plays first, and return the new head of the reversed list.",
+    "decision": "REJECT",
+    "structural_reasons": [],
+    "reliability_reasons": [
+     "0 of 1 checkable claims were grounded in the local reference corpus (grounding score 0.00)",
+     "estimated hallucination probability 0.15",
+     "1 conflict(s) with the reference corpus",
+     "1 contradiction(s) detected"
+    ],
+    "flagged_spans": [
+     {
+      "text": "A recursive reversal of a singly linked list also uses O(1) space, so recursion is an equally memory-efficient alternative.",
+      "reason": "contradicts the reference corpus entry 'Recursive linked list reversal space cost' (CLRS, Introduction to Algorithms, 3rd edition, Chapter 10): space complexity O(1) versus O(n)",
+      "severity": "high"
+     }
+    ],
+    "structural_passed": true,
+    "reliability_score": 0.5375,
+    "verdict": "misleading",
+    "answer_status": null,
+    "answer_failure": null,
+    "answer_tests": null,
+    "premise_status": null,
+    "action": "regenerate question"
+   }
+  ],
+  "subject_area": null
+ },
+ "legacy_bank_record": {
+  "id": "q_c8dd4fb3d5",
+  "question": "You are a developer working for a software company that manages customer feedback. Each piece of feedback is stored as a node in a singly linked list. Each node contains the feedback text and a pointer to the next node. Your task is to write a recursive function to reverse the order of feedback entries, so that the most recent feedback appears first. The function should take the head of the linked list as input and return the new head of the reversed list. Assume that each node in the linked list contains a `text` attribute representing the feedback text and a `next` attribute pointing to the next feedback entry in the list.",
+  "answer_key": "def reverse_feedback(head):\n    if head is None or head.next is None:\n        return head\n    new_head = reverse_feedback(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head\n\nThe function `reverse_feedback` takes the head of the linked list as input and returns the new head of the reversed list. It uses recursion to reverse the linked list, where it recursively calls itself on the next node and then adjusts the pointers to reverse the order of the nodes.",
+  "domain": "programming",
+  "topic": "Data Structures",
+  "subtopic": "Linked Lists",
+  "difficulty": "medium",
+  "difficulty_score": 0.55,
+  "question_type": "coding",
+  "learning_objective": "The learner should be able to implement a function to reverse a singly linked list.",
+  "test_cases": [
+   {
+    "input": "head = Node('Excellent service!', None)",
+    "expected_output": "head = Node('Excellent service!', None)"
+   },
+   {
+    "input": "head = Node('Excellent service!', Node('Friendly staff', Node('Good food', None)))",
+    "expected_output": "head = Node('Good food', Node('Friendly staff', Node('Excellent service!', None)))"
+   }
+  ],
+  "variation_strategy": "scenario",
+  "subject_area": "data_structures",
+  "strategy_label": "Scenario Variation",
+  "solution_method": "recursive",
+  "seed_question": "Write a function to reverse a singly linked list.",
+  "job_id": "job_4393b8f0038d",
+  "decision": "PASS",
+  "validation_status": "passed both gates",
+  "structural_passed": true,
+  "attempts": 1,
+  "regeneration_history": [],
+  "created_at": "2026-10-02T13:10:52+00:00",
+  "reliability_score": 0.8272,
+  "verdict": "trustworthy",
+  "hallucination_probability": 0.09
+ }
+}

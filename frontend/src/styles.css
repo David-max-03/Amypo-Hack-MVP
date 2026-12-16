@@ -34,6 +34,15 @@
   --ps2-text: #064e3b;
   --ps2-soft: #ecfdf5;
   --ps2-border: #a7f3d0;
+  /* Answer verification and question-premise panels (Phase 3 M1.1). */
+  --ans: #047857;
+  --ans-text: #065f46;
+  --ans-soft: #d1fae5;
+  --ans-border: #6ee7b7;
+  --prem: #334155;
+  --prem-text: #1e293b;
+  --prem-soft: #f1f5f9;
+  --prem-border: #cbd5e1;
   --ai: #16A34A;
   --ai-text: #15803D;
   --ai-soft: #DCFCE7;
@@ -1172,3 +1181,33 @@ details.health-menu { margin: 0; }
   .table-foot { justify-content: center; }
   .pager { flex-wrap: wrap; justify-content: center; }
 }
+
+/* ---- Phase 3 M1.1: answer and premise verification panels ---- */
+.engine.ans { background: var(--ans-soft); color: var(--ans-text); border-color: var(--ans-border); }
+.engine.prem { background: var(--prem-soft); color: var(--prem-text); border-color: var(--prem-border); }
+.gate-pair.verify-pair { margin-top: var(--space-3); }
+.vstatus { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; padding: 2px 9px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--prem-soft); color: var(--prem-text); white-space: nowrap; }
+.vstatus.pass { background: var(--pass-soft); color: var(--pass-text); border-color: var(--pass-border); }
+.vstatus.reject { background: var(--reject-soft); color: var(--reject-text); border-color: var(--reject-border); }
+.vstatus.review { background: var(--review-soft); color: var(--review-text); border-color: var(--review-border); }
+.vsummary { margin: 0 0 6px; font-size: 13px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.vreason { margin: 0 0 6px; font-size: 12.5px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.vdetails { margin: 0; display: grid; gap: 3px; font-size: 12.5px; }
+.vdetails > div { display: grid; grid-template-columns: minmax(96px, max-content) minmax(0, 1fr); gap: 10px; }
+.vdetails dt { color: var(--muted); }
+.vdetails dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.vevidence { margin-top: 8px; }
+.vevidence td { overflow-wrap: anywhere; vertical-align: top; }
+.vevidence td.ok { color: var(--pass-text); white-space: nowrap; }
+.vevidence td.bad { color: var(--reject-text); font-weight: 600; }
+.status-pill.legacy { color: var(--prem-text); border-color: var(--border-strong); background: var(--prem-soft); }
+.status-pill.warn { color: var(--review-text); border-color: var(--review-border); background: var(--review-soft); }
+.dot.legacy { background: var(--muted); } .dot.human { background: var(--ps8); }
+.tl-action { font-size: 11.5px; color: var(--muted); font-style: italic; }
+.regen-step { margin-bottom: 12px; }
+.regen-step-head { font-size: 13px; color: var(--muted); }
+.regen-kind { font-weight: 700; color: var(--text); }
+.regen-step.answer_repair .regen-kind { color: var(--ans-text); }
+.regen-cause { margin: 4px 0; font-size: 12.5px; color: var(--text); overflow-wrap: anywhere; }
+.regen-q-label { font-size: 12px; color: var(--muted); margin-top: 4px; }

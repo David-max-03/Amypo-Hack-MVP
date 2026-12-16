@@ -2,8 +2,9 @@ import FlaggedSpans from './FlaggedSpans.jsx';
 import HighlightedText from './HighlightedText.jsx';
 import StageTrace from './StageTrace.jsx';
 import Icon from './Icon.jsx';
-import ValidationReport, { GateGrid, gateChecks } from './ValidationReport.jsx';
+import ValidationReport, { GateGrid, VerificationPanel, gateChecks } from './ValidationReport.jsx';
 import { areaLabel, useAppData } from '../state/AppData.jsx';
+import { answerView, attemptsLabel, historyView, premiseView } from '../verification.js';
 
 const fmt = (v, d = 3) => (typeof v === 'number' ? v.toFixed(d) : '—');
 
@@ -24,6 +25,7 @@ export function AttemptTimeline({ history = [], finalDecision, attempts }) {
         <span key={h.attempt} className="flex" style={{ gap: 6 }}>
           <span>Attempt {h.attempt}</span>
           <span className={`badge ${h.decision}`}>{h.decision}</span>
+          <span className="tl-action">{historyView(h).kind === 'answer_repair' ? 'answer repaired' : 'question regenerated'}</span>
           <span className="arrow" aria-hidden="true">→</span>
         </span>
       ))}
@@ -33,24 +35,33 @@ export function AttemptTimeline({ history = [], finalDecision, attempts }) {
   );
 }
 
-/** Every rejected attempt with its exact reasons, as fed back into the next prompt. */
+/**
+ * Every rejected attempt with its exact reasons, as fed back into the next attempt.
+ * An answer repair keeps the question; a regeneration replaces it - the backend
+ * records which (`action`), and that is what is shown.
+ */
 export function RegenerationDetail({ history = [] }) {
   if (!history.length) return null;
   return (
     <div className="regen">
-      <h4>Regeneration — the exact rejection reasons were fed back into the next prompt</h4>
-      {history.map((h) => (
-        <div key={h.attempt} style={{ marginBottom: 10 }}>
-          <div style={{ fontSize: 13, color: 'var(--muted)' }}>
-            Attempt {h.attempt} → <b>{h.decision}</b>. Rejected question:
+      <h4>Regeneration — the exact reasons were fed back into the next attempt</h4>
+      {history.map((h) => {
+        const v = historyView(h);
+        return (
+          <div key={h.attempt} className={`regen-step ${v.kind}`} data-testid="regen-step" data-kind={v.kind}>
+            <div className="regen-step-head">
+              Attempt {h.attempt} → <b>{h.decision}</b> · <span className="regen-kind">{v.title}</span>
+            </div>
+            {v.cause && <p className="regen-cause">{v.cause}</p>}
+            <div className="regen-q-label">{v.questionLabel}:</div>
+            <div className="old">{h.rejected_question}</div>
+            <ul className="reasons">
+              {[...(h.structural_reasons || []), ...(h.reliability_reasons || [])]
+                .map((r, j) => <li key={j}>{r}</li>)}
+            </ul>
           </div>
-          <div className="old">{h.rejected_question}</div>
-          <ul className="reasons">
-            {[...(h.structural_reasons || []), ...(h.reliability_reasons || [])]
-              .map((r, j) => <li key={j}>{r}</li>)}
-          </ul>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -126,11 +137,14 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
             <span className="qid mono">#{c.id}</span>
             <DecisionBadge decision={decision} />
             {demo && <span className="demo-tag">DEMO</span>}
-            {item.attempts > 1 && (
-              <span className="chip-static repaired" title="Regenerated from the rejection reasons">
-                {decision === 'PASS' ? 'Auto-repaired' : 'Regenerated'} (attempt {item.attempts})
-              </span>
-            )}
+            {item.attempts > 1 && (() => {
+              const retry = attemptsLabel(item.regeneration_history);
+              return (
+                <span className="chip-static repaired" data-testid="attempts-chip" title={retry.title}>
+                  {retry.label} (attempt {item.attempts})
+                </span>
+              );
+            })()}
             <span className="chip-static">{area}</span>
             <span className={`difficulty ${c.difficulty}`}>{cap(c.difficulty)}</span>
           </div>
@@ -177,7 +191,7 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
           )}
           {reasons.length > 0
             ? <ul className="reasons">{reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
-            : <p className="reason-line">Passed PS8 structural validation and PS2 reliability verification.</p>}
+            : <p className="reason-line">No reasons were recorded. The question, premise, answer and PS2 checks are shown below.</p>}
         </div>
       </details>
 
@@ -214,6 +228,12 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
       <div className="gate-pair">
         <GateGrid engine="ps8" title="Structural checks" checks={ps8} />
         <GateGrid engine="ps2" title="Grounding checks" checks={ps2} />
+      </div>
+      <div className="gate-pair verify-pair">
+        <VerificationPanel engine="prem" tag="PREMISE" title="Question premise" testId="gate-premise"
+          view={premiseView(item.answer_validation, { demo })} />
+        <VerificationPanel engine="ans" tag="ANSWER" title="Answer verification" testId="gate-answer"
+          view={answerView(item.answer_validation, { demo })} />
       </div>
 
       <details className="fold">

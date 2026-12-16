@@ -155,7 +155,7 @@ describe('PS2 runs automatically', () => {
     expect(api.verify).not.toHaveBeenCalled();                                // nothing was pasted into the verifier
   });
 
-  it('lists verified candidates on the PS2 Verifier page with their job and candidate id', async () => {
+  it('lists PS2-checked candidates on the PS2 Verifier page with their job and candidate id', async () => {
     const user = userEvent.setup();
     window.localStorage.setItem('amypo.activeJobId', 'job_test');
     api.job.mockResolvedValue(job({ results: [candidate(1, 'PASS')] }));
@@ -167,6 +167,10 @@ describe('PS2 runs automatically', () => {
     expect(detail).toHaveTextContent('#q_1');
     expect(detail).toHaveTextContent('job_test');
     expect(detail).toHaveTextContent('0.920');
+    // A PS2 score is not answer verification: the page never calls these "Verified".
+    const inspector = screen.getByTestId('ps2-inspector');
+    expect(within(inspector).getByRole('heading', { level: 2 })).toHaveTextContent(/^PS2-checked candidates/);
+    expect(inspector).not.toHaveTextContent(/verified candidates|verified so far/i);
   });
 });
 

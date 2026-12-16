@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { DecisionBadge } from '../components/CandidateCard.jsx';
+import { bankVerification } from '../verification.js';
 import Icon from '../components/Icon.jsx';
 import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
 import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
@@ -136,7 +137,7 @@ export default function BankPage({ onGenerate }) {
                 {shown.map((x, i) => {
                   const n = (current - 1) * PAGE_SIZE + i + 1;
                   const isOpen = expanded === x.id;
-                  const human = /human|approved/i.test(x.validation_status || '');
+                  const verified = bankVerification(x);
                   return (
                     <Fragment key={x.id}>
                       <tr data-testid="bank-row" className={isOpen ? 'open' : ''}>
@@ -161,7 +162,7 @@ export default function BankPage({ onGenerate }) {
                           ) : '—'}
                         </td>
                         <td data-label="Decision"><DecisionBadge decision={x.decision} /></td>
-                        <td className="col-status" data-label="Validation status"><span className={`status-pill ${human ? 'human' : 'ok'}`}><i className="dot ok" />{human ? 'Approved by reviewer' : 'Verified'}</span></td>
+                        <td className="col-status" data-label="Validation status"><span className={`status-pill ${verified.tone}`}><i className={`dot ${verified.tone}`} />{verified.label}</span></td>
                         <td data-label="Details">
                           <button className="icon-btn bordered" aria-expanded={isOpen} aria-controls={`bank-d-${x.id}`}
                             aria-label={`${isOpen ? 'Hide' : 'Show'} details for question ${n}`} onClick={() => setExpanded(isOpen ? null : x.id)}>

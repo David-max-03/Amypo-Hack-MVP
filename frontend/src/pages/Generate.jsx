@@ -195,8 +195,9 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
               <b>DEMO — scripted candidates, real validation.</b> Only the model call is replaced by
               two scripted candidate outputs; the first contains a deliberate factual error. Parsing,
               PS8 structural validation, PS2 verification, the decision and regeneration are the real
-              pipeline, and every score shown is computed live. Demo runs are never saved and are not
-              a measured benchmark result.
+              pipeline, and every score shown is computed live. Answer and premise verification are off
+              in Demo Mode, so they are shown as not checked. Demo runs are never saved and are not a
+              measured benchmark result.
             </div>
             <p className="seed-line"><span className="k">Seed</span>Write a function to reverse a singly linked list. <span className="k sep">Programming (general) · 1 candidate</span></p>
             <div className="form-actions">
@@ -316,7 +317,7 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
         <StateBlock title="No results yet">
           {mode === 'demo'
             ? 'Run the demo scenario to watch a candidate get rejected, regenerated and pass.'
-            : 'Describe a seed question, pick a domain and difficulty, then generate. Each candidate is checked by PS8 and PS2 before it is shown here.'}
+            : 'Describe a seed question, pick a domain and difficulty, then generate. Each candidate is checked by PS8 (question), PS2 (grounding), the question-premise check and answer verification before it is shown here.'}
         </StateBlock>
       )}
     </>

@@ -71,7 +71,7 @@ function Detail({ item, taxonomy }) {
           <span className="tag mono">#{item.candidate_id}</span>
           <span className="tag">{item.source}</span>
           <span className="tag mono" title="generation job">{item.job_id || 'no job id (recorded before runs were tracked)'}</span>
-          <span className="tag" title="verified at">{item.created_at ? new Date(item.created_at).toLocaleString() : 'this session'}</span>
+          <span className="tag" title="checked at">{item.created_at ? new Date(item.created_at).toLocaleString() : 'this session'}</span>
           <span className="tag">{areaLabel(taxonomy, areaOf(item))}</span>
           {item.difficulty && <span className="tag">{item.difficulty}</span>}
           {item.strategy && <span className="tag ps8">{item.strategy}</span>}
@@ -135,14 +135,14 @@ function Inspector() {
   return (
     <div className="panel" data-testid="ps2-inspector">
       <div className="toolbar">
-        <h2>Verified candidates <span className="status-pill">{rows.length} of {items.length}</span></h2>
+        <h2>PS2-checked candidates <span className="status-pill">{rows.length} of {items.length}</span></h2>
         <div className="actions"><button className="ghost" onClick={reload}>Refresh</button></div>
       </div>
       {jobRunning && (
         <div className="notice ok" role="status" data-testid="ps2-live">
           <b>Verifying now</b> — job <span className="mono">{job.job_id}</span> is on
           {job.current?.variation ? ` variation ${job.current.variation} of ${job.requested_count}` : ' its first candidate'}
-          {' '}({job.current_stage.replace(/_/g, ' ')}). {job.generated_count} verified so far; each one appears here as soon as PS2 has scored it.
+          {' '}({job.current_stage.replace(/_/g, ' ')}). {job.generated_count} checked so far; each one appears here as soon as PS2 has scored it.
         </div>
       )}
       <div className="filters">
@@ -163,10 +163,10 @@ function Inspector() {
       </div>
       {error && <div className="error">{error}</div>}
       {!rows.length ? (
-        <div className="empty">No verified candidates match. Run a job on Generate &amp; Verify — every candidate lands here automatically.</div>
+        <div className="empty">No PS2-checked candidates match. Run a job on Generate &amp; Verify — every candidate lands here automatically.</div>
       ) : (
         <div className="inspect">
-          <ul className="inspect-list" aria-label="Verified candidates">
+          <ul className="inspect-list" aria-label="PS2-checked candidates">
             {rows.map((it) => (
               <li key={it.key}>
                 <button className={`inspect-row ${current?.key === it.key ? 'active' : ''}`} onClick={() => setSelected(it.key)}>
