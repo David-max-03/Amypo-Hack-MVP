@@ -9,6 +9,8 @@ import { useToast } from '../components/Toast.jsx';
 import { areaLabel, useAppData } from '../state/AppData.jsx';
 
 const MAX_COUNT = 15;
+// About a minute per candidate on a laptop: 3 is a useful first run, not a 10-minute wait.
+const DEFAULT_COUNT = 3;
 
 /** Seconds since the job started, measured client-side between backend updates. */
 export function useJobElapsed(job, running) {
@@ -114,7 +116,7 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
   const [seed, setSeed] = useState(mine?.seed || 'Write a function to reverse a singly linked list.');
   const [area, setArea] = useState(mine?.subject_area || 'data_structures');
   const [target, setTarget] = useState(mine?.difficulty_shift || '');
-  const [count, setCount] = useState(mine?.requested_count || 10);
+  const [count, setCount] = useState(mine?.requested_count || DEFAULT_COUNT);
   const [regen, setRegen] = useState(true);
   const [mode, setMode] = useState(job?.demo ? 'demo' : 'normal');
   const [presets, setPresets] = useState([]);

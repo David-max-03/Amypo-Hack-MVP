@@ -1,10 +1,11 @@
 /**
  * Live progress of a generate-and-verify run.
  *
- * Driven by GET /api/v1/progress/{job_id}, which the backend updates at every real
- * step it reports: seed parsed, variation generating / regenerating / decided.
- * Nothing here is simulated - PS8 and PS2 run inside the "decided" step, so the
- * live view does not claim a separate "validating now" state it cannot observe.
+ * Driven by the job's `current_stage`, which the backend updates as each real step
+ * starts: seed parsed; per variation and attempt generating, validating (PS8),
+ * verifying (PS2), checking the answer (premise included), then regenerating the
+ * question or repairing the answer; decided. Nothing here is simulated, and a stage
+ * this build does not know is shown neutrally rather than guessed at.
  */
 export default function PipelineProgress({ active, elapsed, job }) {
   if (!active) return null;
@@ -12,21 +13,34 @@ export default function PipelineProgress({ active, elapsed, job }) {
   const total = job?.total ?? null;
   const done = job?.done ?? 0;
   const pct = total ? Math.round((done / total) * 100) : 0;
+  const v = job?.variation;
+  const retry = job?.attempt > 1 ? ` · attempt ${job.attempt}` : '';
 
   let line = 'Starting the pipeline…';
   let reason = null;
   if (job?.stage === 'parsing_seed') {
     line = 'Analysing the seed question';
   } else if (job?.stage === 'generating') {
-    line = `Generating variation ${job.variation} of ${total}` +
+    line = `Generating variation ${v} of ${total}` +
       (job.strategy ? ` · ${job.strategy}` : '') + (job.method ? ` · ${job.method}` : '');
+  } else if (job?.stage === 'validating') {
+    line = `Validating variation ${v} · PS8 structure${retry}`;
+  } else if (job?.stage === 'verifying') {
+    line = `Verifying variation ${v} · PS2 grounding${retry}`;
+  } else if (job?.stage === 'checking_answer') {
+    line = `Checking the answer to variation ${v} · premise & answer${retry}`;
+  } else if (job?.stage === 'repairing_answer') {
+    line = `Repairing the answer to variation ${v} · attempt ${job.attempt}`;
+    reason = `Question kept. ${job.reason ? `Previous answer rejected: ${job.reason}` : 'The previous answer was rejected.'}`;
   } else if (job?.stage === 'regenerating') {
-    line = `Regenerating variation ${job.variation} · attempt ${job.attempt}`;
+    line = `Regenerating variation ${v} · attempt ${job.attempt}`;
     reason = job.reason ? `Previous attempt rejected: ${job.reason}` : null;
   } else if (job?.stage === 'decided') {
-    line = `Variation ${job.variation} decided — validating & verifying the next`;
+    line = `Variation ${v} decided` + (total && done < total ? ' — starting the next' : '');
   } else if (job?.stage === 'complete') {
     line = 'Finishing up';
+  } else if (job?.stage && v) {
+    line = `Working on variation ${v}`;
   }
 
   return (

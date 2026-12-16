@@ -70,7 +70,7 @@ describe('generation is application-level', () => {
 
     await user.click(screen.getByTestId('generate-btn'));
     expect(api.startJob).toHaveBeenCalledWith(expect.objectContaining({
-      subject_area: 'data_structures', count: 10, enable_regeneration: true, persist: true,
+      subject_area: 'data_structures', count: 3, enable_regeneration: true, persist: true,   // M2: default 3, not 10
     }));
     await screen.findByTestId('job-indicator');
 

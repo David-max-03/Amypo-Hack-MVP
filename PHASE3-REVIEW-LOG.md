@@ -38,3 +38,16 @@
   - Disposition: ACCEPTED. Added "an action this build does not recognise is never guessed at" (unknown, mixed-with-unknown, null, undefined) and "retries with no recorded history say only Retried, never repaired" (renders attempts = 3 with an empty history). The false-premise action is now asserted too. Mutation check: removing the unknown-action guard fails the new test.
 - Proof after the round-3 fixes: vitest 42 passed / 0 failed; vite build passes; pytest 602 passed, 68 skipped, 0 failed; no backend diff.
 - NOT INDEPENDENTLY INSPECTED: the round-3 fixes themselves (the KNOWN_ACTIONS guard and the two new tests). H-1 remains open (low, user's decision).
+
+# M2 build inspection (claudex-loop, inspect phase)
+- Host/builder: Claude Code (Opus 5.5). Inspector: Codex CLI 0.160.0, requested model gpt-6-luna (the CLI default `gpt-6.1-sol` is not in this account's catalog); the provider reported no observed model. Spec: M2_SPEC.md. Base: 7c6e581 (M1.1). Authorization: implement M2, no commits.
+- Host proof before inspection: pytest 605 passed (602 + 3 new), 68 skipped, 0 failed; vitest 51 passed (42 + 9 new); vite build passes. Mutation checks: reporting a repair as `regenerating`, dropping the `checking_answer` emit, removing the repair label and restoring a default of 10 each fail a test.
+- Deliberate deviation from the audit's "additive only": a repair emits `repairing_answer` instead of `regenerating` (rationale in M2_SPEC.md requirement 1).
+
+## Inspection round 1 — Codex (session 01a27ddf…) — REVISE
+- result: codex-m2-inspect-r1/claudex-4o3ivhgs/result.json (session-local scratchpad, outside the checkout; not committed)
+- Codex found no issue with the progress stages and confirmed that gate and decision flow are preserved.
+- M2-1 (medium): after a finished 10-candidate job, the form still shows 10, because Generate restores `requested_count` from any non-demo job on screen, not only a running one.
+  - Disposition: REJECTED as a code change; ACCEPTED as a spec defect. Restoring settings from the job on screen predates M2 (see the comment above `mine` in Generate.jsx) and covers all four fields: seed, subject area, target difficulty and count. Resetting only the count would pair the old seed with a mismatched count, and changing the restore for every field is outside M2's scope. A fresh form defaults to 3, which is what the audit flagged. The M2_SPEC.md requirement 3 wording ("running or resumed") was inaccurate and now describes the actual behaviour. No code changed after the inspection. This is a product call left open for the user.
+  - User decision: KEEP the existing behaviour. Restoring all four settings is intentional; Generate.jsx is unchanged.
+- Live verification (user-approved): the Demo, one real candidate and the 9-width layout probe all passed with no M2 defect. With Ollama and Docker running, pytest gives 673 passed, 0 skipped, 0 failed. Details are in M2_SPEC.md "Live verification".

@@ -63,8 +63,12 @@ def _evaluate(
     watch: Stopwatch | None = None,
     verify_answers: bool = False,
     client=None,
+    on_stage: Callable[[str], None] | None = None,
 ):
     """Run the gates on one candidate and return (decision, structural, reliability).
+
+    `on_stage`, if given, is told as each gate starts (`validating`, `verifying`,
+    `checking_answer`), so the progress view can say what is actually running.
 
     Answer validation runs only when the question itself passed PS8 and PS2 found
     nothing actively wrong: a question that fails is regenerated whatever its answer,
@@ -76,6 +80,8 @@ def _evaluate(
     The decision is unchanged by this: a PS8 failure is still a REJECT.
     """
     watch = watch or Stopwatch()
+    stage = on_stage or (lambda _name: None)
+    stage("validating")
     with watch.stage("ps8.structural_validation"):
         structural = validate_candidate(
             candidate,
@@ -87,12 +93,14 @@ def _evaluate(
 
     reliability = None
     if verify:
+        stage("verifying")
         with watch.stage("ps2.verification"):
             reliability = ps2_engine.verify_candidate(candidate)
 
     answer = None
     if verify_answers:
         if structural.passed and (reliability is None or reliability.verdict not in {"fabricated", "misleading"}):
+            stage("checking_answer")  # the premise check, when there is one, runs inside this
             with watch.stage("answer.validation"):
                 answer = answer_validator.validate_answer(candidate, seed, reliability, client=client)
             watch.add("answer.execution", answer.execution_time_ms)
@@ -125,9 +133,10 @@ def run_pipeline(
 ) -> tuple[SeedMetadata, list[PipelineCandidate], PipelineSummary, dict[str, float], list[str]]:
     """Execute the full integrated pipeline for one seed question.
 
-    `progress`, if given, receives one event per real step (seed parsed, variation
-    generating / regenerating / decided), so a UI can show true progress instead of
-    a timer.
+    `progress`, if given, receives one event per real step as it starts (seed parsed;
+    per variation and attempt: generating, validating (PS8), verifying (PS2),
+    checking_answer, then regenerating or repairing_answer, and finally decided), so a
+    UI can show true progress instead of a timer.
     """
     watch = Stopwatch()
     warnings: list[str] = []
@@ -174,6 +183,14 @@ def run_pipeline(
             )
             break
         parse_errors: list[str] = []
+
+        def stage_reporter(attempt: int, _item=item) -> Callable[[str], None]:
+            # One gate starting, for this variation and attempt (progress only).
+            return lambda stage: _emit(
+                progress, stage=stage, total=count, done=len(results),
+                variation=_item.index + 1, attempt=attempt,
+            )
+
         _emit(
             progress, stage="generating", total=count, done=len(results),
             variation=item.index + 1, attempt=1,
@@ -213,6 +230,7 @@ def run_pipeline(
                 watch=watch,
                 verify_answers=verify_answers,
                 client=client,
+                on_stage=stage_reporter(1),
             )
 
         history: list[dict] = []
@@ -270,7 +288,8 @@ def run_pipeline(
                 r_reasons = [f"answer failed verification: {answer.failure_reason}"] + r_reasons
 
             _emit(
-                progress, stage="regenerating", total=count, done=len(results),
+                progress, stage="repairing_answer" if answer_only else "regenerating",
+                total=count, done=len(results),
                 variation=item.index + 1, attempt=attempts + 1,
                 reason=(s_reasons + r_reasons + ["no reason recorded"])[0],
             )
@@ -334,6 +353,7 @@ def run_pipeline(
                     watch=watch,
                     verify_answers=verify_answers,
                     client=client,
+                    on_stage=stage_reporter(attempts),
                 )
 
         # Hit the cap and still failing: a human decides, we do not discard silently.
