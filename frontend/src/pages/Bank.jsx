@@ -57,6 +57,7 @@ export default function BankPage({ onGenerate }) {
   useEffect(() => { setPage(1); }, [q, f, tf]);
 
   const all = data?.questions || [];
+  const legacyCount = all.filter((x) => bankVerification(x).tone === 'legacy').length;
   const opts = {
     strategy: uniq(all.map((x) => x.variation_strategy)),
     method: uniq(all.map((x) => x.solution_method)),
@@ -124,6 +125,13 @@ export default function BankPage({ onGenerate }) {
           action={<button className="btn ghost" onClick={clear}>Clear filters</button>} />
       ) : (
         <section className="panel table-card">
+          {legacyCount > 0 && (
+            <p className="legacy-banner" data-testid="legacy-banner">
+              <Icon name="clock" size={16} />
+              <span><b>{legacyCount} of {all.length}</b> question{all.length === 1 ? ' was' : 's were'} saved before answer checks existed.
+                They passed PS8 and PS2, but their answers were never executed. They are marked <i>Legacy</i>.</span>
+            </p>
+          )}
           <div className="table-wrap">
             <table className="bank-table">
               <thead>
@@ -162,7 +170,16 @@ export default function BankPage({ onGenerate }) {
                           ) : '—'}
                         </td>
                         <td data-label="Decision"><DecisionBadge decision={x.decision} /></td>
-                        <td className="col-status" data-label="Validation status"><span className={`status-pill ${verified.tone}`}><i className={`dot ${verified.tone}`} />{verified.label}</span></td>
+                        <td className="col-status" data-label="Validation status">
+                          {verified.tone === 'legacy' ? (
+                            // Explained once in the banner above; each row carries a quiet mark.
+                            <span className="legacy-mark" title={verified.label}>
+                              <span aria-hidden="true">Legacy</span><span className="sr-only">{verified.label}</span>
+                            </span>
+                          ) : (
+                            <span className={`status-pill ${verified.tone}`}><i className={`dot ${verified.tone}`} />{verified.label}</span>
+                          )}
+                        </td>
                         <td data-label="Details">
                           <button className="icon-btn bordered" aria-expanded={isOpen} aria-controls={`bank-d-${x.id}`}
                             aria-label={`${isOpen ? 'Hide' : 'Show'} details for question ${n}`} onClick={() => setExpanded(isOpen ? null : x.id)}>

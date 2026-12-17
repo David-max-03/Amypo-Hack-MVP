@@ -490,6 +490,26 @@ class TestProgressAndPersistence:
         assert job["decisions"][0]["attempts"] == 2  # paraphrase rejected, then regenerated
         assert job["elapsed_s"] >= 0
 
+    def test_progress_names_each_gate_in_order(self, client, monkeypatch):
+        """The UI's pipeline stepper follows these: every attempt announces PS8, then PS2,
+        before its decision, and a regeneration says whether it rewrites the question."""
+        from backend.app.pipeline import run_pipeline
+
+        self._script(monkeypatch, [candidate_json(SEED_TEXT), candidate_json(GOOD_VARIATION)])
+        events: list[dict] = []
+        run_pipeline(SEED_TEXT, "programming", 1, persist=False, progress=events.append)
+        stages = [(e["stage"], e.get("attempt")) for e in events]
+        assert stages == [
+            ("parsing_seed", None),
+            ("generating", 1),
+            ("validating_ps8", 1), ("verifying_ps2", 1),
+            ("regenerating", 2),
+            ("validating_ps8", 2), ("verifying_ps2", 2),
+            ("decided", None),
+        ]
+        regen = next(e for e in events if e["stage"] == "regenerating")
+        assert regen["action"] == "regenerate question" and regen["variation"] == 1
+
     def test_unknown_job_is_404(self, client):
         assert client.get("/api/v1/progress/nope").status_code == 404
 

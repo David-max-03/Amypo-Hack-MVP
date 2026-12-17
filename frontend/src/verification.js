@@ -196,3 +196,47 @@ export function bankVerification(record) {
   if (status) return { label: 'Answer not verified', tone: 'warn' };
   return { label: 'Not answer-verified (legacy)', tone: 'legacy' };
 }
+
+/**
+ * Review Queue triage: why a REVIEW item is waiting, grouped so a reviewer can work
+ * through one kind of problem at a time. Read only from what the backend recorded:
+ * the answer and premise statuses, the PS2 verdict, and the reason strings the
+ * decision engine and PS8 wrote. It labels reasons; it never re-decides anything.
+ * Listed in triage order: the first category an item has is its primary reason.
+ */
+export const REVIEW_CATEGORIES = [
+  { key: 'answer', label: 'Answer unverified', hint: 'The answer could not be executed or confirmed' },
+  { key: 'premise', label: 'Premise unverified', hint: 'A "find the error" premise could not be checked' },
+  { key: 'similar', label: 'Too similar', hint: 'Near-duplicate of the seed, the bank or another variation' },
+  { key: 'offtarget', label: 'Off target', hint: 'Wrong solution method, or drifted from the learning objective' },
+  { key: 'corpus', label: "Corpus can't confirm", hint: 'PS2 found no evidence either way in the reference corpus' },
+  { key: 'borderline', label: 'Borderline score', hint: 'PS2 reliability between the review floor and the pass threshold' },
+  { key: 'retry', label: 'Retry limit reached', hint: 'Still failing after the maximum regeneration attempts' },
+  { key: 'other', label: 'Other', hint: 'A reason this build does not group' },
+];
+
+const REASON_PATTERNS = [
+  ['similar', /similarity too high|paraphrase|duplicate/i],
+  ['offtarget', /method mismatch|method not required|drifted|learning objective|objective changed/i],
+  ['corpus', /'unverifiable'|no evidence either way/i],
+  ['borderline', /between the review floor/i],
+  ['retry', /maximum of \d+ regeneration/i],
+];
+
+export function reviewCategories(item) {
+  const found = new Set();
+  const av = item?.answer_validation;
+  if (av && av.status && av.status !== 'PASS' && av.status !== 'SKIPPED') found.add('answer');
+  if (av?.premise?.status === 'UNVERIFIABLE' || av?.premise?.status === 'FALSE') found.add('premise');
+  // Review-queue items and stored reports record the same facts under different keys.
+  if ((item?.verdict ?? item?.reliability_verification?.verdict) === 'unverifiable') found.add('corpus');
+  const reasons = [
+    ...(item?.review_reasons || []), ...(item?.structural_reasons || []),
+    ...(item?.decision_reasons || []), ...(item?.structural_validation?.reasons || []),
+  ];
+  for (const r of reasons) {
+    for (const [key, re] of REASON_PATTERNS) if (re.test(r)) found.add(key);
+  }
+  if (!found.size) found.add('other');
+  return REVIEW_CATEGORIES.map((c) => c.key).filter((k) => found.has(k));
+}

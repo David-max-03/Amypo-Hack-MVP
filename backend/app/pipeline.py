@@ -63,8 +63,12 @@ def _evaluate(
     watch: Stopwatch | None = None,
     verify_answers: bool = False,
     client=None,
+    on_step=None,
 ):
     """Run the gates on one candidate and return (decision, structural, reliability).
+
+    `on_step`, if given, is called with the name of each gate as it starts
+    (validating_ps8, verifying_ps2, checking_answer). It only reports progress.
 
     Answer validation runs only when the question itself passed PS8 and PS2 found
     nothing actively wrong: a question that fails is regenerated whatever its answer,
@@ -76,6 +80,8 @@ def _evaluate(
     The decision is unchanged by this: a PS8 failure is still a REJECT.
     """
     watch = watch or Stopwatch()
+    step = on_step or (lambda _name: None)
+    step("validating_ps8")
     with watch.stage("ps8.structural_validation"):
         structural = validate_candidate(
             candidate,
@@ -87,12 +93,14 @@ def _evaluate(
 
     reliability = None
     if verify:
+        step("verifying_ps2")
         with watch.stage("ps2.verification"):
             reliability = ps2_engine.verify_candidate(candidate)
 
     answer = None
     if verify_answers:
         if structural.passed and (reliability is None or reliability.verdict not in {"fabricated", "misleading"}):
+            step("checking_answer")
             with watch.stage("answer.validation"):
                 answer = answer_validator.validate_answer(candidate, seed, reliability, client=client)
             watch.add("answer.execution", answer.execution_time_ms)
@@ -213,6 +221,10 @@ def run_pipeline(
                 watch=watch,
                 verify_answers=verify_answers,
                 client=client,
+                on_step=lambda name, _a=1: _emit(
+                    progress, stage=name, total=count, done=len(results),
+                    variation=item.index + 1, attempt=_a,
+                ),
             )
 
         history: list[dict] = []
@@ -273,6 +285,7 @@ def run_pipeline(
                 progress, stage="regenerating", total=count, done=len(results),
                 variation=item.index + 1, attempt=attempts + 1,
                 reason=(s_reasons + r_reasons + ["no reason recorded"])[0],
+                action="repair answer" if answer_only else "regenerate question",
             )
             logger.info(
                 "Regenerating variation %s (attempt %s/%s): %s",
@@ -334,6 +347,10 @@ def run_pipeline(
                     watch=watch,
                     verify_answers=verify_answers,
                     client=client,
+                    on_step=lambda name, _a=attempts: _emit(
+                        progress, stage=name, total=count, done=len(results),
+                        variation=item.index + 1, attempt=_a,
+                    ),
                 )
 
         # Hit the cap and still failing: a human decides, we do not discard silently.

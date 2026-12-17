@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import HealthBar from './components/HealthBar.jsx';
 import Icon from './components/Icon.jsx';
 import { ToastProvider } from './components/Toast.jsx';
@@ -45,7 +45,14 @@ function Shell() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const go = (id) => { setPage(id); setOpen(false); };
+  const mainRef = useRef(null);
+  // Focus moves to the new page, as after a real page load: screen readers start there,
+  // and focus no longer sits in the rail (where a later key press would reopen it).
+  const go = (id) => {
+    setPage(id);
+    setOpen(false);
+    requestAnimationFrame(() => mainRef.current?.focus({ preventScroll: true }));
+  };
 
   const item = ([id, label, icon]) => {
     const count = id === 'bank' ? health?.storage?.accepted_questions
@@ -95,7 +102,7 @@ function Shell() {
       </nav>
       <div className="scrim" onClick={() => setOpen(false)} aria-hidden="true" />
 
-      <main className="content" id="main">
+      <main className="content" id="main" tabIndex={-1} ref={mainRef}>
         {taxonomyError && <div className="error">Could not load the domain / difficulty configuration: {taxonomyError}</div>}
         {page === 'generate' && <GeneratePage onOpenBank={() => go('bank')} onOpenReview={() => go('review')} />}
         {page === 'bank' && <BankPage onGenerate={() => go('generate')} />}
