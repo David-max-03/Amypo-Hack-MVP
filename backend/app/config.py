@@ -92,7 +92,7 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     answer_verification_enabled: bool = True
     sandbox_enabled: bool = True
-    sandbox_image: str = "amypo-sandbox:1"
+    sandbox_image: str = "amypo-sandbox:2"
     # Empty = find the Docker socket (DOCKER_HOST, /var/run/docker.sock, Colima, Docker Desktop).
     sandbox_docker_socket: str = ""
     sandbox_memory_mb: int = 256

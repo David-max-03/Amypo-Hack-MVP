@@ -1,12 +1,12 @@
 # One-command startup:  docker compose up --build
 # Prerequisite: Ollama running on the host with the model pulled (see README).
 services:
-  # Builds the answer-execution sandbox image (amypo-sandbox:1) and runs one self-test
+  # Builds the answer-execution sandbox image (amypo-sandbox:2) and runs one self-test
   # job in it with the same lockdown the backend applies, then exits. The backend
   # starts a fresh, throwaway container from this image for every answer it checks.
   sandbox:
     build: ./sandbox
-    image: amypo-sandbox:1
+    image: amypo-sandbox:2
     # A one-line SymPy job: "is 1 + 1 equal to 2?" (base64 JSON, as the backend sends).
     command: ["eyJtb2RlIjogIm1hdGgiLCAicHJvZ3JhbSI6ICJBTlNXRVIgPSAxICsgMSIsICJjYW5kaWRhdGUiOiBbIjIiXX0="]
     network_mode: none

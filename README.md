@@ -84,7 +84,7 @@ AMYPO_GENERATION_CONCURRENCY=4 docker compose up --build
 #   UI:  http://localhost:5173     API: http://localhost:8000/docs
 ```
 
-Compose also builds `amypo-sandbox:1`, the image answers are executed in (see
+Compose also builds `amypo-sandbox:2`, the image answers are executed in (see
 [Is the answer right?](#is-the-answer-right)), runs one self-test job in it, and gives the
 backend the Docker socket so it can start a throwaway sandbox container per answer. The
 socket gives the **backend** control of Docker; generated code never sees it. Set
@@ -246,7 +246,7 @@ be overridden with an `AMYPO_*` environment variable. See [`.env.example`](.env.
 ## Tests
 
 ```bash
-docker build -t amypo-sandbox:1 sandbox   # once, for the answer-execution tests (they skip without it)
+docker build -t amypo-sandbox:2 sandbox   # once, for the answer-execution tests (they skip without it)
 .venv/bin/python -m pytest        # 669 backend tests, no generation model needed (generation is faked)
 cd frontend && npm test           # 18 UI tests (vitest + Testing Library, backend mocked)
 ```
@@ -335,7 +335,7 @@ UNVERIFIABLE turns a would-be PASS into REVIEW. Demo Mode records answers as SKI
 its REJECT → regeneration → PASS story does not depend on Docker.
 
 **Isolation.** Generated code never runs on the host or in the backend container. Each check
-gets a new container from `amypo-sandbox:1` with:
+gets a new container from `amypo-sandbox:2` with:
 
 - no network, no mounts and an empty environment;
 - all capabilities dropped, `no-new-privileges`, and user 10001;

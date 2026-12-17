@@ -65,7 +65,7 @@ def _child(script: str, payload: dict, timeout: float) -> dict:
 # Python
 # ---------------------------------------------------------------------------
 PY_HARNESS = r'''
-import io, json, math, signal, sys, contextlib, hashlib
+import io, json, math, signal, sys, contextlib, hashlib, inspect
 job = json.loads(sys.stdin.read())
 TIMEOUT = job["case_timeout"]
 
@@ -97,14 +97,50 @@ def norm(v, depth=0):
             return {"__set__": items}
     if isinstance(v, dict):
         return {str(k): norm(x, depth + 1) for k, x in v.items()}
-    if hasattr(v, "next") and (hasattr(v, "val") or hasattr(v, "data") or hasattr(v, "value")):
+    ptr = _pointer_attr(v)
+    if ptr is not None:
         out, seen, node = [], set(), v
         while node is not None and id(node) not in seen and len(out) < 10000:
             seen.add(id(node))
-            out.append(norm(getattr(node, "val", getattr(node, "data", getattr(node, "value", None))), depth + 1))
-            node = node.next
+            out.append(norm(_payload(node, ptr), depth + 1))
+            node = getattr(node, ptr, None)
         return {"__linked_list__": out}
     return repr(v)[:200]
+
+# Linked-list nodes are recognised by STRUCTURE, whatever the class and field names: an
+# object of a user-defined class whose link attribute (one of POINTERS) holds None or an
+# object of the same class. Both implementations are normalised by the same rules.
+POINTERS = ("next", "next_node", "nxt", "link")
+_PAYLOAD = {}  # node class -> the attribute that holds the value (recorded when inputs are built)
+
+def _pointer_attr(v):
+    if v is None or isinstance(v, (type, bool, int, float, str, bytes, list, tuple, dict, set, frozenset)):
+        return None
+    fields = getattr(v, "__dict__", None) or {}
+    slots = getattr(type(v), "__slots__", ()) or ()
+    for p in POINTERS:
+        if p in fields or p in slots:
+            try:
+                nxt = getattr(v, p)
+            except AttributeError:
+                continue
+            if nxt is None or type(nxt) is type(v):
+                return p
+    return None
+
+def _payload(node, ptr):
+    name = _PAYLOAD.get(type(node))
+    if name is not None and hasattr(node, name):
+        return getattr(node, name)
+    for name in ("val", "data", "value"):
+        if hasattr(node, name):
+            return getattr(node, name)
+    fields = {k: x for k, x in (getattr(node, "__dict__", None) or {}).items() if k != ptr}
+    if len(fields) == 1:
+        return next(iter(fields.values()))
+    # Several fields and no way to tell which one is the value: compare all of them.
+    # Stricter than comparing one field, so it can only make an input harder to match.
+    return {k: fields[k] for k in sorted(fields)}
 
 class Timeout(Exception):
     pass
@@ -124,34 +160,84 @@ except BaseException as exc:
     print(json.dumps({"load_error": f"{type(exc).__name__}: {str(exc)[:200]}"}))
     sys.exit(0)
 
+class ListNode:
+    """Used to build inputs when the code defines no node class of its own. It is NOT put
+    into the code's namespace: code that uses a ListNode it never defines fails to run."""
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+class _BuildError(Exception):
+    """The harness could not build an input - never the code's failure."""
+
+def _class_pointer(cls):
+    """The link attribute a node class sets up (next, next_node, ...), or None."""
+    names = set(getattr(cls, "__dataclass_fields__", None) or ())
+    names |= set(getattr(cls, "__slots__", ()) or ())
+    try:
+        code = cls.__init__.__code__
+        names |= set(code.co_names) | set(code.co_varnames)
+    except AttributeError:
+        pass
+    return next((p for p in POINTERS if p in names), None)
+
 def node_class():
-    """The candidate's own node class, if it defines one (a class with a `next`)."""
-    for obj in ns.values():
-        if isinstance(obj, type):
-            try:
-                src = obj.__init__.__code__.co_names + obj.__init__.__code__.co_varnames
-            except AttributeError:
-                continue
-            if "next" in src:
-                return obj
-    class ListNode:
-        def __init__(self, val=0, next=None):
-            self.val, self.next = val, next
+    """The code's own node class (a class it defines whose constructor sets up a link to
+    the next node), else ListNode."""
+    for obj in list(ns.values()):
+        if isinstance(obj, type) and getattr(obj, "__module__", None) == "candidate" and _class_pointer(obj):
+            return obj
     return ListNode
+
+def make_node(cls, value):
+    """One node of `cls` holding `value`, whatever the constructor's signature: the value
+    goes to the first payload parameter, other required fields get None."""
+    ptr = _class_pointer(cls) or "next"
+    attempts = []
+    try:
+        params = [p for p in inspect.signature(cls).parameters.values()
+                  if p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
+    except (TypeError, ValueError):
+        params = []
+    payload = [p for p in params if p.name not in POINTERS]
+    if payload:
+        kwargs = {payload[0].name: value}
+        kwargs.update({p.name: None for p in params[1:] if p.default is p.empty and p.name not in kwargs})
+        attempts.append(lambda: cls(**kwargs))
+    attempts += [lambda: cls(value), lambda: cls()]
+    node, last = None, None
+    for make in attempts:
+        try:
+            node = make()
+            break
+        except Exception as exc:
+            last = exc
+    if node is None:
+        raise last
+    name = _PAYLOAD.get(cls)
+    if name is None:
+        fields = getattr(node, "__dict__", None) or {}
+        held = [k for k, x in fields.items() if k != ptr and x is value]
+        if held:
+            name = held[0]
+        else:
+            name = next((n for n in ("val", "data", "value") if hasattr(node, n)), None)
+            if name is None:
+                raise TypeError(f"could not store a value in a {cls.__name__} node")
+            setattr(node, name, value)
+        _PAYLOAD[cls] = name
+    elif getattr(node, name, None) is not value:
+        setattr(node, name, value)
+    setattr(node, ptr, None)
+    return node
 
 def build(arg):
     if isinstance(arg, dict) and "linked_list" in arg and len(arg) == 1:
         cls = node_class()
+        ptr = _class_pointer(cls) or "next"
         head = None
-        for value in reversed(arg["linked_list"]):
-            try:
-                node = cls(value)
-            except TypeError:
-                node = cls()
-                for name in ("val", "data", "value"):
-                    if hasattr(node, name):
-                        setattr(node, name, value)
-            node.next = head
+        for value in reversed(arg["linked_list"] or []):
+            node = make_node(cls, value)
+            setattr(node, ptr, head)
             head = node
         return head
     if isinstance(arg, list):
@@ -194,7 +280,12 @@ for case in job["cases"]:
                 fn = ns.get(job["entry"])
                 if not callable(fn):
                     raise NameError(f"function {job['entry']!r} is not defined")
-                args = build(case["args"])
+                try:
+                    args = build(case["args"])
+                except Timeout:
+                    raise
+                except Exception as exc:
+                    raise _BuildError(f"{type(exc).__name__}: {str(exc)[:200]}")
                 value = norm(fn(*args))
                 after = norm(args)
         signal.alarm(0)
@@ -202,6 +293,10 @@ for case in job["cases"]:
     except Timeout:
         timeouts += 1
         results.append({"ok": False, "error": "timeout", "timeout": True})
+    except _BuildError as exc:
+        signal.alarm(0)
+        # The input could not be built for this implementation: it says nothing about the code.
+        results.append({"ok": False, "build_error": str(exc), "error": f"input could not be built: {exc}"})
     except BaseException as exc:
         signal.alarm(0)
         results.append({"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:200]}"})

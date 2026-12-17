@@ -1,0 +1,2958 @@
+{
+  "note": "E1.1 regression fixtures: answer keys from the PS8 evaluation campaign with recorded or hand-written references. No model is called by the tests.",
+  "cases": [
+    {
+      "name": "investigation_01_q_2ffef1c286",
+      "source": {
+        "run": "count10_a_eb",
+        "id": "q_2ffef1c286",
+        "investigation_no": 1
+      },
+      "question": "A small company is planning to organize their employee data in a more efficient way. They have a linked list of employee records, and they need a function to reverse the order of the records so that they can quickly access the newest employee data. Write a function to reverse a singly linked list of employee records.",
+      "answer_key": "class Employee:\n    def __init__(self, name, id):\n        self.name = name\n        self.id = id\n        self.next = None\n\ndef reverse_linked_list(head):\n    prev = None\n    current = head\n    while current is not None:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = next_node\n    return prev\n\n# Test cases\ndef test_reverse_linked_list():\n    employee1 = Employee('John Doe', 1)\n    employee2 = Employee('Jane Smith', 2)\n    employee3 = Employee('Alice Johnson', 3)\n    employee1.next = employee2\n    employee2.next = employee3\n    reversed_head = reverse_linked_list(employee1)\n    assert reversed_head.id == 3\n    assert reversed_head.next.id == 2\n    assert reversed_head.next.next.id == 1\n    assert reversed_head.next.next.next is None\ntest_reverse_linked_list()",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3 -> 4 -> 5",
+          "expected_output": "5 -> 4 -> 3 -> 2 -> 1"
+        },
+        {
+          "input": "A -> B -> C",
+          "expected_output": "C -> B -> A"
+        }
+      ],
+      "expected_status": "PASS",
+      "why": "correct reversal; Employee(name, id) node could not be built before",
+      "references": {
+        "first": {
+          "reference_code": "class ListNode:\n    def __init__(self, value=0, next=None):\n        self.value = value\n        self.next = next\n\ndef reverse_linked_list(head):\n    prev = None\n    current = head\n    while current:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = next_node\n    return prev",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  10,
+                  20,
+                  30,
+                  40,
+                  50
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  100,
+                  200,
+                  300,
+                  400,
+                  500,
+                  600,
+                  700,
+                  800,
+                  900
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "def reverse_linked_list(head):\n    if not head or not head.next:\n        return head\n    prev = None\n    current = head\n    while current:\n        next_temp = current.next\n        current.next = prev\n        prev = current\n        current = next_temp\n    return prev\n\nclass ListNode:\n    def __init__(self, value=0, next=None):\n        self.value = value\n        self.next = next\n\ndef linked_list_to_nodes(lst):\n    if not lst:\n        return None\n    head = ListNode(lst[0])\n    current = head\n    for value in lst[1:]:\n        current.next = ListNode(value)\n        current = current.next\n    return head\n\ndef nodes_to_linked_list(head):\n    result = []\n    current = head\n    while current:\n        result.append(current.value)\n        current = current.next\n    return result",
+          "inputs": [
+            [
+              {}
+            ],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  5,
+                  4,
+                  3,
+                  2,
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  10,
+                  20,
+                  30,
+                  40,
+                  50,
+                  60
+                ]
+              }
+            ]
+          ]
+        },
+        "second_source": "recorded model reference (tie-break)"
+      }
+    },
+    {
+      "name": "investigation_02_q_f74c3252b0",
+      "source": {
+        "run": "count10_a_eb",
+        "id": "q_f74c3252b0",
+        "investigation_no": 2
+      },
+      "question": "Given a singly linked list where each node contains an integer, write a function to reverse the list using an auxiliary stack. The function should return the new head of the reversed list.\n\n**Example:**\nInput: 1 -> 2 -> 3 -> 4 -> 5\nOutput: 5 -> 4 -> 3 -> 2 -> 1\n\n**Constraints:**\n- The linked list may have 0 to 1000 nodes.\n- Each node's value is in the range [-1000, 1000].\n\nImplement the function `reverse_list` below, and provide a function to test your implementation with the provided test cases.",
+      "answer_key": "def reverse_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    new_head = None\n    while stack:\n        node = stack.pop()\n        node.next = new_head\n        new_head = node\n    return new_head\n\n# Test function\ndef test_reverse_list():\n    from ListNode import ListNode\n    # Test case 1\n    input_list = ListNode(1, ListNode(2, ListNode(3)))\n    expected_output = ListNode(3, ListNode(2, ListNode(1)))\n    assert reverse_list(input_list) == expected_output, 'Test case 1 failed'\n    # Test case 2\n    input_list = ListNode(4, ListNode(5, ListNode(6, ListNode(7))))\n    expected_output = ListNode(7, ListNode(6, ListNode(5, ListNode(4))))\n    assert reverse_list(input_list) == expected_output, 'Test case 2 failed'\n\nExplanation: The function uses an auxiliary stack to reverse the linked list. It iterates through the list, appending each node to the stack, and then constructs a new list by popping nodes from the stack in reverse order.",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3",
+          "expected_output": "3 -> 2 -> 1"
+        },
+        {
+          "input": "4 -> 5 -> 6 -> 7",
+          "expected_output": "7 -> 6 -> 5 -> 4"
+        }
+      ],
+      "expected_status": "FAIL",
+      "why": "pop-and-prepend stack bug: returns the original order",
+      "references": {
+        "first": {
+          "reference_code": "from typing import Optional\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef reverse_list(head: Optional[ListNode]) -> Optional[ListNode]:\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    if not stack:\n        return None\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head\n\n# Helper function to create a linked list from a list of values\ndef create_linked_list(values):\n    if not values:\n        return None\n    head = ListNode(values[0])\n    current = head\n    for value in values[1:]:\n        current.next = ListNode(value)\n        current = current.next\n    return head\n\n# Helper function to convert a linked list to a list of values\ndef linked_list_to_list(head):\n    result = []\n    current = head\n    while current:\n        result.append(current.val)\n        current = current.next\n    return result",
+          "inputs": [
+            [],
+            [
+              1
+            ],
+            [
+              -1000
+            ],
+            [
+              1000
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              -1000,
+              -999,
+              -998
+            ],
+            [
+              1000,
+              999,
+              998
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "def reverse_list(head):\n    if not head or not head.next:\n        return head\n\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n\n    return new_head\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef create_linked_list(arr):\n    if not arr:\n        return None\n    head = ListNode(arr[0])\n    current = head\n    for val in arr[1:]:\n        current.next = ListNode(val)\n        current = current.next\n    return head\n\ndef convert_to_list(head):\n    result = []\n    current = head\n    while current:\n        result.append(current.val)\n        current = current.next\n    return result",
+          "inputs": [
+            [],
+            [
+              1
+            ],
+            [
+              -1000
+            ],
+            [
+              1000
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              -1000,
+              -500,
+              0,
+              500,
+              1000
+            ],
+            [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          ]
+        },
+        "second_source": "recorded model reference (tie-break)"
+      }
+    },
+    {
+      "name": "investigation_03_q_274ced1ee9",
+      "source": {
+        "run": "count10_a_eb",
+        "id": "q_274ced1ee9",
+        "investigation_no": 3
+      },
+      "question": "A university's database is storing students' records in a linked list. Each node in the list contains a student's ID and name. The university needs a function to reverse the order of the records so that they can quickly access the newest student records. Write a recursive function to reverse a singly linked list of student records.",
+      "answer_key": "def reverse_student_records(head):\n    if not head or not head.next:\n        return head\n    reversed_head = reverse_student_records(head.next)\n    head.next.next = head\n    head.next = None\n    return reversed_head\ndef test_reverse_student_records():\n    # Test case 1\n    student1 = ListNode(1, 'Alice')\n    student2 = ListNode(2, 'Bob')\n    student3 = ListNode(3, 'Charlie')\n    student1.next = student2\n    student2.next = student3\n    reversed_head = reverse_student_records(student1)\n    assert reversed_head.val == 3 and reversed_head.next.val == 2 and reversed_head.next.next.val == 1\n    # Test case 2\n    reversed_head = reverse_student_records(None)\n    assert reversed_head is None",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3",
+          "expected_output": "3 -> 2 -> 1"
+        },
+        {
+          "input": "4 -> 5 -> 6 -> 7",
+          "expected_output": "7 -> 6 -> 5 -> 4"
+        }
+      ],
+      "expected_status": "PASS",
+      "why": "correct; the campaign run produced no reference",
+      "references": {
+        "first": {
+          "reference_code": "class Node:\n    def __init__(self, data=None, next=None):\n        self.data = data\n        self.next = next\n\ndef reverse_student_records(head):\n    if head is None or head.next is None:\n        return head\n    new_head = reverse_student_records(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head\n",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "def reverse_student_records(head):\n    nodes = []\n    node = head\n    while node is not None:\n        nodes.append(node)\n        node = node.next\n    for a, b in zip(nodes[::-1], nodes[::-1][1:] + [None]):\n        a.next = b\n    return nodes[-1] if nodes else None\n",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            ]
+          ]
+        },
+        "second_source": "hand-written canonical reversal (the recorded run made no tie-break call)"
+      }
+    },
+    {
+      "name": "investigation_04_q_2c09d80967",
+      "source": {
+        "run": "count10_a_eb",
+        "id": "q_2c09d80967",
+        "investigation_no": 4
+      },
+      "question": "You are a software developer tasked with reversing the order of tasks in a project management tool. Each task is represented as a node in a singly linked list, where each node contains the task name and its due date. The project manager wants to reverse the order of tasks so that the most recently added task is at the front of the list. Write a recursive function `reverse_task_list` that takes the head of the current list and returns the new head of the reversed list. The original list must not be modified. Instead, create a new list to build the reversed one. Return the new head of the reversed list.",
+      "answer_key": "def reverse_task_list(head):\n    if not head or not head.next:\n        return head\n    new_head = reverse_task_list(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head",
+      "test_cases": [
+        {
+          "input": "{task1, task2, task3}",
+          "expected_output": "{task3, task2, task1}"
+        },
+        {
+          "input": "{task1}",
+          "expected_output": "{task1}"
+        }
+      ],
+      "expected_status": "PASS",
+      "why": "correct recursive reversal; reference's multi-field node could not be built before",
+      "references": {
+        "first": {
+          "reference_code": "def reverse_task_list(head):\n    if not head or not head.next:\n        return head\n    new_head = reverse_task_list(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head\n\nclass TaskNode:\n    def __init__(self, task_name, due_date, next=None):\n        self.task_name = task_name\n        self.due_date = due_date\n        self.next = next\n\n    @staticmethod\n    def from_list(task_list):\n        if not task_list:\n            return None\n        head = TaskNode(task_list[0][0], task_list[0][1])\n        current = head\n        for task in task_list[1:]:\n            current.next = TaskNode(task[0], task[1])\n            current = current.next\n        return head\n\n    def to_list(self):\n        result = []\n        current = self\n        while current:\n            result.append((current.task_name, current.due_date))\n            current = current.next\n        return result",
+          "inputs": [
+            [],
+            [
+              [
+                "Task1",
+                "2023-10-01"
+              ]
+            ],
+            [
+              [
+                "Task1",
+                "2023-10-01"
+              ],
+              [
+                "Task2",
+                "2023-10-02"
+              ]
+            ],
+            [
+              [
+                "Task1",
+                "2023-10-01"
+              ],
+              [
+                "Task2",
+                "2023-10-02"
+              ],
+              [
+                "Task3",
+                "2023-10-03"
+              ]
+            ],
+            [
+              {
+                "linked_list": [
+                  [
+                    "Task1",
+                    "2023-10-01"
+                  ],
+                  [
+                    "Task2",
+                    "2023-10-02"
+                  ],
+                  [
+                    "Task3",
+                    "2023-10-03"
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  [
+                    "Task1",
+                    "2023-10-01"
+                  ],
+                  [
+                    "Task2",
+                    "2023-10-02"
+                  ],
+                  [
+                    "Task3",
+                    "2023-10-03"
+                  ],
+                  [
+                    "Task4",
+                    "2023-10-04"
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  [
+                    "Task1",
+                    "2023-10-01"
+                  ],
+                  [
+                    "Task2",
+                    "2023-10-02"
+                  ],
+                  [
+                    "Task3",
+                    "2023-10-03"
+                  ],
+                  [
+                    "Task4",
+                    "2023-10-04"
+                  ],
+                  [
+                    "Task5",
+                    "2023-10-05"
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  [
+                    "Task1",
+                    "2023-10-01"
+                  ],
+                  [
+                    "Task2",
+                    "2023-10-02"
+                  ],
+                  [
+                    "Task3",
+                    "2023-10-03"
+                  ],
+                  [
+                    "Task4",
+                    "2023-10-04"
+                  ],
+                  [
+                    "Task5",
+                    "2023-10-05"
+                  ],
+                  [
+                    "Task6",
+                    "2023-10-06"
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "def reverse_task_list(head):\n    nodes = []\n    node = head\n    while node is not None:\n        nodes.append(node)\n        node = node.next\n    for a, b in zip(nodes[::-1], nodes[::-1][1:] + [None]):\n        a.next = b\n    return nodes[-1] if nodes else None\n",
+          "inputs": [
+            [],
+            [
+              [
+                "Task1",
+                "2023-10-01"
+              ]
+            ],
+            [
+              [
+                "Task1",
+                "2023-10-01"
+              ],
+              [
+                "Task2",
+                "2023-10-02"
+              ]
+            ],
+            [
+              [
+                "Task1",
+                "2023-10-01"
+              ],
+              [
+                "Task2",
+                "2023-10-02"
+              ],
+              [
+                "Task3",
+                "2023-10-03"
+              ]
+            ],
+            [
+              {
+                "linked_list": [
+                  [
+                    "Task1",
+                    "2023-10-01"
+                  ],
+                  [
+                    "Task2",
+                    "2023-10-02"
+                  ],
+                  [
+                    "Task3",
+                    "2023-10-03"
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  [
+                    "Task1",
+                    "2023-10-01"
+                  ],
+                  [
+                    "Task2",
+                    "2023-10-02"
+                  ],
+                  [
+                    "Task3",
+                    "2023-10-03"
+                  ],
+                  [
+                    "Task4",
+                    "2023-10-04"
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  [
+                    "Task1",
+                    "2023-10-01"
+                  ],
+                  [
+                    "Task2",
+                    "2023-10-02"
+                  ],
+                  [
+                    "Task3",
+                    "2023-10-03"
+                  ],
+                  [
+                    "Task4",
+                    "2023-10-04"
+                  ],
+                  [
+                    "Task5",
+                    "2023-10-05"
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  [
+                    "Task1",
+                    "2023-10-01"
+                  ],
+                  [
+                    "Task2",
+                    "2023-10-02"
+                  ],
+                  [
+                    "Task3",
+                    "2023-10-03"
+                  ],
+                  [
+                    "Task4",
+                    "2023-10-04"
+                  ],
+                  [
+                    "Task5",
+                    "2023-10-05"
+                  ],
+                  [
+                    "Task6",
+                    "2023-10-06"
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "second_source": "hand-written canonical reversal (the recorded run made no tie-break call)"
+      }
+    },
+    {
+      "name": "investigation_05_q_e6143ef8f3",
+      "source": {
+        "run": "count10_a_eb",
+        "id": "q_e6143ef8f3",
+        "investigation_no": 5
+      },
+      "question": "A university library is organizing its books using a linked list where each node represents a book. The library management wants to reverse the order of the books for easier access to new arrivals. Write a function to reverse a singly linked list of book nodes, where each node has attributes for book title and author. The function must use an auxiliary stack to store the nodes during the reversal process.",
+      "answer_key": "def reverse_book_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n\n    new_head = None\n    while stack:\n        node = stack.pop()\n        node.next = new_head\n        new_head = node\n\n    return new_head\nThe function `reverse_book_list` takes the head of the linked list as input and returns the new head of the reversed list. It uses an auxiliary stack to store the nodes during the reversal process.",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3 -> 4 -> 5",
+          "expected_output": "5 -> 4 -> 3 -> 2 -> 1"
+        },
+        {
+          "input": "apple -> banana -> cherry",
+          "expected_output": "cherry -> banana -> apple"
+        }
+      ],
+      "expected_status": "FAIL",
+      "why": "pop-and-prepend stack bug, previously hidden as UNVERIFIABLE",
+      "references": {
+        "first": {
+          "reference_code": "class BookNode:\n    def __init__(self, title, author, next=None):\n        self.title = title\n        self.author = author\n        self.next = next\n\ndef reverse_book_list(head):\n    if not head or not head.next:\n        return head\n\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n\n    return new_head",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4",
+                  "Book5",
+                  "Author5"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4",
+                  "Book5",
+                  "Author5",
+                  "Book6",
+                  "Author6"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4",
+                  "Book5",
+                  "Author5",
+                  "Book6",
+                  "Author6",
+                  "Book7",
+                  "Author7"
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "def reverse_book_list(head):\n    nodes = []\n    node = head\n    while node is not None:\n        nodes.append(node)\n        node = node.next\n    for a, b in zip(nodes[::-1], nodes[::-1][1:] + [None]):\n        a.next = b\n    return nodes[-1] if nodes else None\n",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4",
+                  "Book5",
+                  "Author5"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4",
+                  "Book5",
+                  "Author5",
+                  "Book6",
+                  "Author6"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4",
+                  "Book5",
+                  "Author5",
+                  "Book6",
+                  "Author6",
+                  "Book7",
+                  "Author7"
+                ]
+              }
+            ]
+          ]
+        },
+        "second_source": "hand-written canonical reversal (the recorded run made no tie-break call)"
+      }
+    },
+    {
+      "name": "investigation_06_q_5e7d3d217d",
+      "source": {
+        "run": "count15_a_eb",
+        "id": "q_5e7d3d217d",
+        "investigation_no": 6
+      },
+      "question": "You are working on a legacy system where recursion is limited to a maximum depth of 1000 levels due to stack size restrictions. You need to reverse a singly linked list without using any iterative constructs (like loops). Implement a recursive function to achieve this. The function should handle a linked list of integers and return the reversed list.",
+      "answer_key": "def reverse_linked_list(head):\n    if head is None or head.next is None:\n        return head\n    new_head = reverse_linked_list(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head\n\n# Test cases\ntest_cases = [\n    {\"input\": [1, 2, 3, 4, 5], \"expected_output\": [5, 4, 3, 2, 1]},\n    {\"input\": [10], \"expected_output\": [10]}\n]",
+      "test_cases": [
+        {
+          "input": "1\n2\n3\n4\n5",
+          "expected_output": "5\n4\n3\n2\n1"
+        },
+        {
+          "input": "10",
+          "expected_output": "10"
+        }
+      ],
+      "expected_status": "PASS",
+      "why": "correct; listed test '10' -> '10' was misjudged before",
+      "references": {
+        "first": {
+          "reference_code": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef reverse_linked_list(head):\n    if not head or not head.next:\n        return head\n    new_head = reverse_linked_list(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head",
+          "inputs": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "def reverse_linked_list(head):\n    nodes = []\n    node = head\n    while node is not None:\n        nodes.append(node)\n        node = node.next\n    for a, b in zip(nodes[::-1], nodes[::-1][1:] + [None]):\n        a.next = b\n    return nodes[-1] if nodes else None\n",
+          "inputs": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ]
+        },
+        "second_source": "hand-written canonical reversal (the recorded run made no tie-break call)"
+      }
+    },
+    {
+      "name": "investigation_07_q_b8fc10cab7",
+      "source": {
+        "run": "count15_a_eb",
+        "id": "q_b8fc10cab7",
+        "investigation_no": 7
+      },
+      "question": "You are a software engineer at a financial institution that handles a large number of transaction records. Each transaction is represented as a node in a singly linked list, where each node contains a transaction ID and a pointer to the next node. The transactions need to be processed in reverse order for auditing purposes. You need to write a recursive function to reverse the linked list of transactions.",
+      "answer_key": "def reverse_transactions(transactions):\n    if transactions is None or transactions.next is None:\n        return transactions\n    reversed_list = reverse_transactions(transactions.next)\n    transactions.next.next = transactions\n    transactions.next = None\n    return reversed_list\n\nExplanation: The function recursively reverses the linked list by calling itself on the next node until it reaches the end of the list. Then, it starts reversing the list by changing the pointers to point to the previous node.",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3 -> None",
+          "expected_output": "3 -> 2 -> 1 -> None"
+        },
+        {
+          "input": "4 -> 5 -> 6 -> 7 -> None",
+          "expected_output": "7 -> 6 -> 5 -> 4 -> None"
+        }
+      ],
+      "expected_status": "UNVERIFIABLE",
+      "why": "correct answer, but the RECORDED reference is itself defective: it reads its argument as the {'linked_list': ...} JSON encoding and raises KeyError on real nodes, so only the empty list is usable - correctly UNVERIFIABLE with every excluded input recorded (before E1.1: a spurious FAIL)",
+      "references": {
+        "first": {
+          "reference_code": "def reverse_transactions(transactions):\n    if transactions is None or transactions['linked_list'] is None or len(transactions['linked_list']) == 0:\n        return {'linked_list': None}\n    if len(transactions['linked_list']) == 1:\n        return transactions\n    head = transactions['linked_list'][0]\n    rest = {'linked_list': transactions['linked_list'][1:]}\n    reversed_rest = reverse_transactions(rest)\n    current = reversed_rest['linked_list'][0]\n    while current['next'] is not None:\n        current = current['next']\n    current['next'] = {'transaction_id': head, 'next': None}\n    reversed_rest['linked_list'].insert(0, {'transaction_id': head, 'next': None})\n    return reversed_rest\n\nclass Node:\n    def __init__(self, transaction_id, next=None):\n        self.transaction_id = transaction_id\n        self.next = next\n\ndef linked_list_to_dict(head):\n    if head is None:\n        return {'linked_list': None}\n    return {'linked_list': [{'transaction_id': head.transaction_id, 'next': linked_list_to_dict(head.next)}]}",
+          "inputs": [
+            [
+              {}
+            ],
+            [
+              {
+                "linked_list": []
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "def reverse_transactions(transactions):\n    if transactions is None or transactions['linked_list'] is None or len(transactions['linked_list']) == 0:\n        return {'linked_list': None}\n    elif len(transactions['linked_list']) == 1:\n        return {'linked_list': transactions['linked_list']}\n    else:\n        head = transactions['linked_list'][0]\n        rest = {'linked_list': transactions['linked_list'][1:]}\n        reversed_rest = reverse_transactions(rest)\n        reversed_rest['linked_list'].append(head)\n        return reversed_rest",
+          "inputs": [
+            {
+              "linked_list": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "linked_list": [
+                10
+              ]
+            },
+            {
+              "linked_list": []
+            },
+            {
+              "linked_list": [
+                -5,
+                -3,
+                -1
+              ]
+            },
+            {
+              "linked_list": [
+                100,
+                200,
+                300
+              ]
+            },
+            {
+              "linked_list": [
+                1,
+                2
+              ]
+            },
+            {
+              "linked_list": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "linked_list": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        "second_source": "recorded model reference (tie-break)"
+      }
+    },
+    {
+      "name": "investigation_08_q_6d99be341b",
+      "source": {
+        "run": "count15_a_eb",
+        "id": "q_6d99be341b",
+        "investigation_no": 8
+      },
+      "question": "You are developing a system that requires sorting a list of user data to optimize search performance. Each piece of user data is stored in a node of a singly linked list. To simplify the sorting process, you decide to reverse the linked list before proceeding with sorting. Write a function to reverse a singly linked list using an auxiliary stack. The function should return the head of the reversed linked list.",
+      "answer_key": "def reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    reversed_head = None\n    while stack:\n        node = stack.pop()\n        node.next = reversed_head\n        reversed_head = node\n    return reversed_head\n\n# Test cases\ntest_cases = [\n    ({\"input\": \"1 -> 2 -> 3 -> None\", \"expected_output\": \"3 -> 2 -> 1 -> None\"}),\n    ({\"input\": \"None\", \"expected_output\": \"None\"})\n]",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3 -> None",
+          "expected_output": "3 -> 2 -> 1 -> None"
+        },
+        {
+          "input": "None",
+          "expected_output": "None"
+        }
+      ],
+      "expected_status": "FAIL",
+      "why": "pop-and-prepend stack bug",
+      "references": {
+        "first": {
+          "reference_code": "class ListNode:\n    def __init__(self, value=0, next=None):\n        self.value = value\n        self.next = next\n\ndef reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    if not stack:\n        return None\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  3,
+                  2,
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  3,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  4,
+                  3,
+                  2,
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "def reverse_linked_list(head):\n    if not head or not head.next:\n        return head\n\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n\n    return new_head\n\n# Helper class for linked list nodes\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n# Function to create a linked list from a list of values\ndef create_linked_list(values):\n    if not values:\n        return None\n    head = ListNode(values[0])\n    current = head\n    for value in values[1:]:\n        current.next = ListNode(value)\n        current = current.next\n    return head\n\n# Function to convert a linked list to a list of values\ndef linked_list_to_list(head):\n    values = []\n    current = head\n    while current:\n        values.append(current.val)\n        current = current.next\n    return values",
+          "inputs": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              -5,
+              -4,
+              -3,
+              -2,
+              -1
+            ],
+            [
+              10,
+              20,
+              30,
+              40,
+              50
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              3,
+              3,
+              2,
+              1
+            ],
+            [
+              999,
+              1000,
+              1001,
+              1002,
+              1003
+            ]
+          ]
+        },
+        "second_source": "recorded model reference (tie-break)"
+      }
+    },
+    {
+      "name": "investigation_09_q_8fcccbb2fc",
+      "source": {
+        "run": "count15_a_eb",
+        "id": "q_8fcccbb2fc",
+        "investigation_no": 9
+      },
+      "question": "You are working for a logistics company that needs to track delivery routes in reverse order. Each delivery location is represented as a node in a singly linked list, where each node contains the location ID and a pointer to the next node. The deliveries need to be processed in reverse order for route optimization. Write a function to reverse the linked list of delivery locations using an auxiliary stack. The function should return the head of the reversed linked list. If the input list is empty, the function should return `None`.",
+      "answer_key": "def reverse_delivery_list(head):\n    if not head:\n        return None\n\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n\n    new_head = None\n    while stack:\n        node = stack.pop()\n        node.next = new_head\n        new_head = node\n\n    return new_head\n\n# Test cases\nprint(reverse_delivery_list(None))  # Output: None\nprint(reverse_delivery_list(Node(1, Node(2, Node(3, None)))))  # Output: Node(3, Node(2, Node(1, None)))",
+      "test_cases": [
+        {
+          "input": "None",
+          "expected_output": "None"
+        },
+        {
+          "input": "Node(1, Node(2, Node(3, None)))",
+          "expected_output": "Node(3, Node(2, Node(1, None)))"
+        }
+      ],
+      "expected_status": "FAIL",
+      "why": "pop-and-prepend stack bug",
+      "references": {
+        "first": {
+          "reference_code": "def reverse_delivery_list(head):\n    if not head:\n        return None\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head\n\nclass Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\ndef linked_list_to_nodes(lst):\n    if not lst:\n        return None\n    head = Node(lst[0])\n    current = head\n    for value in lst[1:]:\n        current.next = Node(value)\n        current = current.next\n    return head\n\ndef nodes_to_linked_list(head):\n    if not head:\n        return []\n    lst = [head.value]\n    current = head.next\n    while current:\n        lst.append(current.value)\n        current = current.next\n    return lst",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "def reverse_delivery_list(head):\n    if head is None:\n        return None\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head\n\nclass Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\ndef linked_list_to_nodes(lst):\n    if not lst:\n        return None\n    head = Node(lst[0])\n    current = head\n    for value in lst[1:]:\n        current.next = Node(value)\n        current = current.next\n    return head\n\ndef nodes_to_linked_list(head):\n    result = []\n    current = head\n    while current:\n        result.append(current.value)\n        current = current.next\n    return result",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  100,
+                  200,
+                  300,
+                  400,
+                  500
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  -1,
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ]
+          ]
+        },
+        "second_source": "recorded model reference (tie-break)"
+      }
+    },
+    {
+      "name": "investigation_10_q_f76d548c06",
+      "source": {
+        "run": "count15_a_eb",
+        "id": "q_f76d548c06",
+        "investigation_no": 10
+      },
+      "question": "A computer system needs to process a series of events in reverse chronological order to diagnose a recent anomaly. Each event is represented as a node in a singly linked list, where each node contains an event ID and a pointer to the next node. Implement a function to reverse the linked list without modifying the original input. Return a new linked list that is the reversed version of the input. Example: Given the linked list 3 -> 2 -> 1 -> None, your function should return a new linked list 1 -> 2 -> 3 -> None.",
+      "answer_key": "def reverse_linked_list(head):\n    new_head = None\n    node = head\n    while node:\n        new_head = ListNode(node.val, new_head)\n        node = node.next\n    return new_head\nThe function creates a new linked list by iterating through the original list and prepending each node to the new head of the list.",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3 -> None",
+          "expected_output": "3 -> 2 -> 1 -> None"
+        },
+        {
+          "input": "4 -> 3 -> 2 -> 1 -> None",
+          "expected_output": "1 -> 2 -> 3 -> 4 -> None"
+        }
+      ],
+      "expected_status": "FAIL",
+      "why": "uses ListNode without defining it (D1: no node implementation is assumed)",
+      "references": {
+        "first": {
+          "reference_code": "def reverse_linked_list(head):\n    if not head or not head.next:\n        return head\n    new_head = reverse_linked_list(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef linked_list_to_nodes(lst):\n    if not lst:\n        return None\n    head = ListNode(lst[0])\n    current = head\n    for val in lst[1:]:\n        current.next = ListNode(val)\n        current = current.next\n    return head\n\ndef nodes_to_linked_list(head):\n    if not head:\n        return []\n    result = []\n    current = head\n    while current:\n        result.append(current.val)\n        current = current.next\n    return result",
+          "inputs": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "def reverse_linked_list(head):\n    if not head or not head.next:\n        return head\n    new_head = reverse_linked_list(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef linked_list_to_nodes(lst):\n    if not lst:\n        return None\n    head = ListNode(lst[0])\n    current = head\n    for value in lst[1:]:\n        current.next = ListNode(value)\n        current = current.next\n    return head\n\ndef nodes_to_linked_list(head):\n    if not head:\n        return []\n    result = []\n    current = head\n    while current:\n        result.append(current.val)\n        current = current.next\n    return result",
+          "inputs": [
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              10,
+              3
+            ],
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            [
+              -1,
+              -2,
+              -3,
+              -4
+            ],
+            [
+              1000000
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          ]
+        },
+        "second_source": "recorded model reference (tie-break)"
+      }
+    },
+    {
+      "name": "investigation_11_q_b94ac6ccb6",
+      "source": {
+        "run": "count15_a_eb",
+        "id": "q_b94ac6ccb6",
+        "investigation_no": 11
+      },
+      "question": "You are managing a stack of books on a shelf. Each book is represented as a node in a singly linked list, where each node contains the book's title and a pointer to the next book. You need to write a function to reverse the order of the books on the shelf using an auxiliary stack. The function should return the head of the reversed list. If the stack is empty, the function should return `None`.",
+      "answer_key": "def reverse_books_stack(head):\n    if not head:\n        return None\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head\nThis solution uses an auxiliary stack to reverse the order of the books on the shelf. The function iterates through the original list, pushing each node onto the stack. It then creates a new list by popping nodes from the stack and linking them together in reverse order.",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3 -> None",
+          "expected_output": "3 -> 2 -> 1 -> None"
+        },
+        {
+          "input": "None",
+          "expected_output": "None"
+        }
+      ],
+      "expected_status": "PASS",
+      "why": "correct; reference's custom node fields were not normalised before",
+      "references": {
+        "first": {
+          "reference_code": "def reverse_books_stack(head):\n    if not head:\n        return None\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head\n\nclass Node:\n    def __init__(self, title, next=None):\n        self.title = title\n        self.next = next\n\ndef linked_list_to_nodes(lst):\n    if not lst:\n        return None\n    head = Node(lst[0])\n    current = head\n    for title in lst[1:]:\n        current.next = Node(title)\n        current = current.next\n    return head\n\ndef nodes_to_linked_list(head):\n    lst = []\n    current = head\n    while current:\n        lst.append(current.title)\n        current = current.next\n    return lst",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  "The Great Gatsby"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "1984",
+                  "To Kill a Mockingbird"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Pride and Prejudice",
+                  "Wuthering Heights",
+                  "Moby Dick"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "The Catcher in the Rye",
+                  "The Hobbit",
+                  "The Lord of the Rings",
+                  "The Chronicles of Narnia"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "The Adventures of Huckleberry Finn",
+                  "The Picture of Dorian Gray",
+                  "The Waste Land",
+                  "The Catcher in the Rye",
+                  "The Hobbit"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "The Catcher in the Rye",
+                  "The Hobbit",
+                  "The Lord of the Rings",
+                  "The Chronicles of Narnia",
+                  "The Adventures of Huckleberry Finn",
+                  "The Picture of Dorian Gray",
+                  "The Waste Land"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "The Catcher in the Rye",
+                  "The Hobbit",
+                  "The Lord of the Rings",
+                  "The Chronicles of Narnia",
+                  "The Adventures of Huckleberry Finn",
+                  "The Picture of Dorian Gray",
+                  "The Waste Land",
+                  "The Great Gatsby"
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "from typing import Dict, List, Optional\n\nclass ListNode:\n    def __init__(self, title: str, next_node: Optional['ListNode'] = None):\n        self.title = title\n        self.next_node = next_node\n\ndef reverse_books_stack(head: Optional[ListNode]) -> Optional[ListNode]:\n    if not head or not head.next_node:\n        return head\n\n    stack: List[ListNode] = []\n    current: Optional[ListNode] = head\n\n    # Push all nodes onto the stack\n    while current:\n        stack.append(current)\n        current = current.next_node\n\n    # Pop nodes from the stack to reverse the list\n    new_head = stack.pop()\n    current = new_head\n\n    while stack:\n        current.next_node = stack.pop()\n        current = current.next_node\n    current.next_node = None\n\n    return new_head\n\n# Helper function to create a linked list from a list of titles\ndef create_linked_list(titles: List[str]) -> Optional[ListNode]:\n    if not titles:\n        return None\n    head = ListNode(titles[0])\n    current = head\n    for title in titles[1:]:\n        current.next_node = ListNode(title)\n        current = current.next_node\n    return head\n\n# Helper function to convert a linked list to a list of titles for testing\ndef linked_list_to_list(head: Optional[ListNode]) -> List[str]:\n    result: List[str] = []\n    current = head\n    while current:\n        result.append(current.title)\n        current = current.next_node\n    return result\n\n# Test cases\ninputs = [\n    [],\n    ['Book1'],\n    ['Book1', 'Book2'],\n    ['Book1', 'Book2', 'Book3', 'Book4', 'Book5'],\n    ['Book1', 'Book2', 'Book3', 'Book4', 'Book5', 'Book6', 'Book7', 'Book8', 'Book9', 'Book10'],\n    ['Book10', 'Book9', 'Book8', 'Book7', 'Book6', 'Book5', 'Book4', 'Book3', 'Book2', 'Book1'],\n    ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'],\n    ['M', 'L', 'K', 'J', 'I', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A'],\n]\n\nfor i, input_data in enumerate(inputs):\n    if isinstance(input_data, list):\n        input_data = create_linked_list(input_data)\n    print(f'Test case {i+1}: {input_data}')\n    result = reverse_books_stack(input_data)\n    print(f'Reversed list: {linked_list_to_list(result)}')\n    print()\n",
+          "inputs": [
+            [],
+            [
+              "Book1"
+            ],
+            [
+              "Book1",
+              "Book2"
+            ],
+            [
+              "Book1",
+              "Book2",
+              "Book3",
+              "Book4",
+              "Book5"
+            ],
+            [
+              "Book1",
+              "Book2",
+              "Book3",
+              "Book4",
+              "Book5",
+              "Book6",
+              "Book7",
+              "Book8",
+              "Book9",
+              "Book10"
+            ],
+            [
+              "Book10",
+              "Book9",
+              "Book8",
+              "Book7",
+              "Book6",
+              "Book5",
+              "Book4",
+              "Book3",
+              "Book2",
+              "Book1"
+            ],
+            [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            [
+              "M",
+              "L",
+              "K",
+              "J",
+              "I",
+              "H",
+              "G",
+              "F",
+              "E",
+              "D",
+              "C",
+              "B",
+              "A"
+            ],
+            1
+          ]
+        },
+        "second_source": "recorded model reference (tie-break)"
+      }
+    },
+    {
+      "name": "investigation_12_q_ded73d4c90",
+      "source": {
+        "run": "count15_a_eb",
+        "id": "q_ded73d4c90",
+        "investigation_no": 12
+      },
+      "question": "You are a software developer working on a project that requires processing a sequence of student grades in reverse order. Each grade is represented as a node in a singly linked list, where each node contains a grade value and a pointer to the next node. Your task is to implement an iterative function to reverse the linked list of grades. The function should take the head of the original list as input and return the head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 85 -> 92 -> 78 -> None and 65 -> 90 -> 88 -> 75 -> None.",
+      "answer_key": "def reverse_linked_list(head):\n    prev = None\n    current = head\n    while current is not None:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = next_node\n    return prev",
+      "test_cases": [
+        {
+          "input": "85 -> 92 -> 78 -> None",
+          "expected_output": "78 -> 92 -> 85 -> None"
+        },
+        {
+          "input": "65 -> 90 -> 88 -> 75 -> None",
+          "expected_output": "75 -> 88 -> 90 -> 65 -> None"
+        }
+      ],
+      "expected_status": "PASS",
+      "why": "correct; reference's custom node fields were not normalised before",
+      "references": {
+        "first": {
+          "reference_code": "class ListNode:\n    def __init__(self, grade=0, next=None):\n        self.grade = grade\n        self.next = next\n\ndef reverse_linked_list(head):\n    prev = None\n    current = head\n    while current:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = next_node\n    return prev",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  85
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  85,
+                  92
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  85,
+                  92,
+                  78
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  65,
+                  90,
+                  88,
+                  75
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  100,
+                  95,
+                  90,
+                  85,
+                  80,
+                  75,
+                  70,
+                  65,
+                  60,
+                  55
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  10,
+                  9,
+                  8,
+                  7,
+                  6,
+                  5,
+                  4,
+                  3,
+                  2,
+                  1
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "class ListNode:\n    def __init__(self, grade=0, next=None):\n        self.grade = grade\n        self.next = next\n\ndef reverse_linked_list(head):\n    prev = None\n    current = head\n    while current:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = next_node\n    return prev",
+          "inputs": [
+            [
+              null
+            ],
+            [
+              {
+                "linked_list": [
+                  85
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  85,
+                  92
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  85,
+                  92,
+                  78
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  85,
+                  92,
+                  78,
+                  95
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  85,
+                  92,
+                  78,
+                  95,
+                  88
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  85,
+                  92,
+                  78,
+                  95,
+                  88,
+                  90
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  85,
+                  92,
+                  78,
+                  95,
+                  88,
+                  90,
+                  80
+                ]
+              }
+            ]
+          ]
+        },
+        "second_source": "recorded model reference (tie-break)"
+      }
+    },
+    {
+      "name": "investigation_13_q_92d96ad372",
+      "source": {
+        "run": "count15_a_eb",
+        "id": "q_92d96ad372",
+        "investigation_no": 13
+      },
+      "question": "You are implementing a feature in a document management system that requires reversing the order of documents in a linked list. Each node in the list represents a document, and each document has a unique ID. Write a recursive function to reverse the linked list of documents. The function should return the new head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 1001 -> 1002 -> 1003 -> None and 2001 -> None.",
+      "answer_key": "def reverse_document_list(head):\n    if head is None or head.next is None:\n        return head\n    reversed_head = reverse_document_list(head.next)\n    head.next.next = head\n    head.next = None\n    return reversed_head\n\n# Test cases\ntest_case_1 = Document(1001, Document(1002, Document(1003, None)))\nassert reverse_document_list(test_case_1) == Document(1003, Document(1002, Document(1001, None))), 'Test case 1 failed'\ntest_case_2 = Document(2001, None)\nassert reverse_document_list(test_case_2) == Document(2001, None), 'Test case 2 failed'",
+      "test_cases": [
+        {
+          "input": "1001 -> 1002 -> 1003 -> None",
+          "expected_output": "1003 -> 1002 -> 1001 -> None"
+        },
+        {
+          "input": "2001 -> None",
+          "expected_output": "2001 -> None"
+        }
+      ],
+      "expected_status": "PASS",
+      "why": "correct; reference's custom node fields were not normalised before",
+      "references": {
+        "first": {
+          "reference_code": "def reverse_document_list(head):\n    if head is None or head.next is None:\n        return head\n    new_head = reverse_document_list(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head\n\nclass DocumentNode:\n    def __init__(self, document_id, next=None):\n        self.document_id = document_id\n        self.next = next\n\n    @staticmethod\n    def from_list(doc_ids):\n        if not doc_ids:\n            return None\n        head = DocumentNode(doc_ids[0])\n        current = head\n        for doc_id in doc_ids[1:]:\n            current.next = DocumentNode(doc_id)\n            current = current.next\n        return head\n\n    def to_list(self):\n        result = []\n        current = self\n        while current:\n            result.append(current.document_id)\n            current = current.next\n        return result\n\n    def __repr__(self):\n        return f'DocumentNode({self.document_id}, {self.next})'",
+          "inputs": [
+            [],
+            [
+              1001
+            ],
+            [
+              1001,
+              1002,
+              1003
+            ],
+            [
+              2001
+            ],
+            [
+              1001,
+              1002,
+              1003,
+              1004,
+              1005
+            ],
+            [
+              1001,
+              1002
+            ],
+            [
+              1001,
+              1002,
+              1003,
+              1004,
+              1005,
+              1006,
+              1007,
+              1008,
+              1009,
+              1010
+            ],
+            [
+              1001,
+              1002,
+              1003,
+              1004,
+              1005,
+              1006,
+              1007,
+              1008,
+              1009,
+              1010,
+              1011,
+              1012,
+              1013,
+              1014,
+              1015
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (investigation re-run)",
+        "second": {
+          "reference_code": "class Node:\n    def __init__(self, document_id=None, next=None):\n        self.document_id = document_id\n        self.next = next\n\ndef reverse_document_list(head):\n    if not head or not head.next:\n        return head\n    new_head = reverse_document_list(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head\n\n# Helper function to create linked list from list of document IDs\ndef create_linked_list(doc_ids):\n    if not doc_ids:\n        return None\n    head = Node(doc_ids[0])\n    current = head\n    for doc_id in doc_ids[1:]:\n        current.next = Node(doc_id)\n        current = current.next\n    return head\n\n# Helper function to convert linked list to list of document IDs\ndef linked_list_to_list(head):\n    result = []\n    current = head\n    while current:\n        result.append(current.document_id)\n        current = current.next\n    return result\n",
+          "inputs": [
+            [],
+            [
+              1001
+            ],
+            [
+              1001,
+              1002
+            ],
+            [
+              1001,
+              1002,
+              1003
+            ],
+            [
+              1001,
+              1002,
+              1003,
+              1004
+            ],
+            [
+              1001,
+              1002,
+              1003,
+              1004,
+              1005
+            ],
+            [
+              1001,
+              1002,
+              1003,
+              1004,
+              1005,
+              1006
+            ],
+            [
+              1001,
+              1002,
+              1003,
+              1004,
+              1005,
+              1006,
+              1007
+            ]
+          ]
+        },
+        "second_source": "recorded model reference (tie-break)"
+      }
+    },
+    {
+      "name": "static_scan_q_1f496cdb43",
+      "source": {
+        "run": "count10_b_eb",
+        "id": "q_1f496cdb43"
+      },
+      "question": "A software company is developing a new application that stores user preferences in a linked list. As part of the development, a developer needs to write a function to reverse the linked list to facilitate easier access to the most recently changed preferences. Using an auxiliary stack, write a function to reverse a singly linked list. The function must not modify the original list's nodes in any way. The input list is guaranteed to be non-empty.",
+      "answer_key": "def reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    new_head = None\n    while stack:\n        node = stack.pop()\n        node.next = new_head\n        new_head = node\n    return new_head\n\n# Test cases\nhead = Node(1, None)\nhead.next = Node(2, None)\nhead.next.next = Node(3, None)\nreversed_head = reverse_linked_list(head)\nassert reversed_head.val == 3\nassert reversed_head.next.val == 2\nassert reversed_head.next.next.val == 1",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3 -> 4",
+          "expected_output": "4 -> 3 -> 2 -> 1"
+        },
+        {
+          "input": "5 -> 6 -> 7 -> 8",
+          "expected_output": "8 -> 7 -> 6 -> 5"
+        }
+      ],
+      "expected_status": "FAIL",
+      "why": "pop-and-prepend stack bug found by the static scan",
+      "references": {
+        "first": {
+          "reference_code": "def reverse_linked_list(head):\n    prev, node = None, head\n    while node is not None:\n        node.next, prev, node = prev, node, node.next\n    return prev\n",
+          "inputs": [
+            [
+              {
+                "linked_list": []
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  5,
+                  4,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  -7,
+                  0,
+                  7,
+                  70
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "hand-written canonical reversal (iterative)",
+        "second": {
+          "reference_code": "def reverse_linked_list(head):\n    nodes = []\n    node = head\n    while node is not None:\n        nodes.append(node)\n        node = node.next\n    for a, b in zip(nodes[::-1], nodes[::-1][1:] + [None]):\n        a.next = b\n    return nodes[-1] if nodes else None\n",
+          "inputs": [
+            [
+              {
+                "linked_list": []
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  5,
+                  4,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  -7,
+                  0,
+                  7,
+                  70
+                ]
+              }
+            ]
+          ]
+        },
+        "second_source": "hand-written canonical reversal (collect-and-relink)"
+      }
+    },
+    {
+      "name": "static_scan_q_21bd461d88",
+      "source": {
+        "run": "count10_b_eb",
+        "id": "q_21bd461d88"
+      },
+      "question": "Given a singly linked list representing a sequence of integers, write a function to reverse the list using an auxiliary stack. The function should return the head of the reversed list. Each node in the list has the structure `Node(value)`. For example, the sequence [1, 2, 3, 4] can be represented as a linked list with nodes 1 -> 2 -> 3 -> 4. The input list may have a maximum of 1000 nodes. Each value will be an integer within the range of -1000 to 1000.",
+      "answer_key": "def reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    reversed_head = None\n    while stack:\n        node = stack.pop()\n        node.next = reversed_head\n        reversed_head = node\n    return reversed_head\nThe function uses an auxiliary stack to reverse the linked list by pushing all nodes onto the stack and then popping them off to build the reversed list.",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3 -> 4 -> None",
+          "expected_output": "4 -> 3 -> 2 -> 1 -> None"
+        },
+        {
+          "input": "5 -> 10 -> 15 -> None",
+          "expected_output": "15 -> 10 -> 5 -> None"
+        }
+      ],
+      "expected_status": "FAIL",
+      "why": "pop-and-prepend stack bug found by the static scan",
+      "references": {
+        "first": {
+          "reference_code": "def reverse_linked_list(head):\n    prev, node = None, head\n    while node is not None:\n        node.next, prev, node = prev, node, node.next\n    return prev\n",
+          "inputs": [
+            [
+              {
+                "linked_list": []
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  5,
+                  4,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  -7,
+                  0,
+                  7,
+                  70
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "hand-written canonical reversal (iterative)",
+        "second": {
+          "reference_code": "def reverse_linked_list(head):\n    nodes = []\n    node = head\n    while node is not None:\n        nodes.append(node)\n        node = node.next\n    for a, b in zip(nodes[::-1], nodes[::-1][1:] + [None]):\n        a.next = b\n    return nodes[-1] if nodes else None\n",
+          "inputs": [
+            [
+              {
+                "linked_list": []
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  5,
+                  4,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  -7,
+                  0,
+                  7,
+                  70
+                ]
+              }
+            ]
+          ]
+        },
+        "second_source": "hand-written canonical reversal (collect-and-relink)"
+      }
+    },
+    {
+      "name": "e2e_defect_A_q_40499f2fd0",
+      "source": {
+        "run": "count15_a_eb",
+        "id": "q_40499f2fd0",
+        "found_by": "E1.1 end-to-end"
+      },
+      "question": "You are a developer working on a project that requires reversing a linked list of integers. Each node in the list contains a single integer value and a pointer to the next node. Your task is to implement a recursive function to reverse the linked list. The function should take the head of the original list as input and return the head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 1 -> 2 -> 3 -> None and 4 -> 5 -> None.",
+      "answer_key": "def reverse_linked_list(head):\n    if head is None or head.next is None:\n        return head\n    reversed_head = reverse_linked_list(head.next)\n    head.next.next = head\n    head.next = None\n    return reversed_head\n\n# Test cases\nprint(reverse_linked_list(ListNode(1, ListNode(2, ListNode(3)))).val)  # Output: 3\nprint(reverse_linked_list(ListNode(4, ListNode(5))).val)  # Output: 5",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3 -> None",
+          "expected_output": "3"
+        },
+        {
+          "input": "4 -> 5 -> None",
+          "expected_output": "5"
+        }
+      ],
+      "expected_status": "PASS",
+      "why": "correct recursive reversal whose listed tests give the HEAD's value ('1 -> 2 -> 3 -> None' -> '3'): ambiguous against a 3-node output, so not_checked - never a spurious FAIL (defect A)",
+      "references": {
+        "first": {
+          "reference_code": "def reverse_linked_list(head):\n    prev, node = None, head\n    while node is not None:\n        node.next, prev, node = prev, node, node.next\n    return prev\n",
+          "inputs": [
+            [
+              {
+                "linked_list": []
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  5,
+                  4,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  -7,
+                  0,
+                  7,
+                  70
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "hand-written canonical reversal (iterative)",
+        "second": {
+          "reference_code": "def reverse_linked_list(head):\n    nodes = []\n    node = head\n    while node is not None:\n        nodes.append(node)\n        node = node.next\n    for a, b in zip(nodes[::-1], nodes[::-1][1:] + [None]):\n        a.next = b\n    return nodes[-1] if nodes else None\n",
+          "inputs": [
+            [
+              {
+                "linked_list": []
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  5,
+                  4,
+                  3
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  -7,
+                  0,
+                  7,
+                  70
+                ]
+              }
+            ]
+          ]
+        },
+        "second_source": "hand-written canonical reversal (collect-and-relink)"
+      }
+    },
+    {
+      "name": "e2e_false_pass_q_e6143ef8f3",
+      "source": {
+        "run": "count10_a_eb",
+        "id": "q_e6143ef8f3",
+        "found_by": "E1.1 repeat end-to-end, attempt 1 (answers_v2_20261217T082247Z)"
+      },
+      "question": "A university library is organizing its books using a linked list where each node represents a book. The library management wants to reverse the order of the books for easier access to new arrivals. Write a function to reverse a singly linked list of book nodes, where each node has attributes for book title and author. The function must use an auxiliary stack to store the nodes during the reversal process.",
+      "answer_key": "def reverse_book_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n\n    new_head = None\n    while stack:\n        node = stack.pop()\n        node.next = new_head\n        new_head = node\n\n    return new_head\nThe function `reverse_book_list` takes the head of the linked list as input and returns the new head of the reversed list. It uses an auxiliary stack to store the nodes during the reversal process.",
+      "test_cases": [
+        {
+          "input": "1 -> 2 -> 3 -> 4 -> 5",
+          "expected_output": "5 -> 4 -> 3 -> 2 -> 1"
+        },
+        {
+          "input": "apple -> banana -> cherry",
+          "expected_output": "cherry -> banana -> apple"
+        }
+      ],
+      "expected_status": "UNVERIFIABLE",
+      "why": "known-wrong answer (pop-and-prepend stack bug); the RECORDED tie-break reference has the identical bug and sides with the answer against the correct first reference - this was a false PASS; with Fix C the split references give UNVERIFIABLE, never PASS",
+      "references": {
+        "first": {
+          "reference_code": "class BookNode:\n    def __init__(self, title, author, next_node=None):\n        self.title = title\n        self.author = author\n        self.next_node = next_node\n\ndef reverse_book_list(head):\n    if not head or not head.next_node:\n        return head\n\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next_node\n\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next_node = stack.pop()\n        current = current.next_node\n    current.next_node = None\n\n    return new_head",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4",
+                  "Book5",
+                  "Author5"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4",
+                  "Book5",
+                  "Author5",
+                  "Book6",
+                  "Author6"
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  "Book1",
+                  "Author1",
+                  "Book2",
+                  "Author2",
+                  "Book3",
+                  "Author3",
+                  "Book4",
+                  "Author4",
+                  "Book5",
+                  "Author5",
+                  "Book6",
+                  "Author6",
+                  "Book7",
+                  "Author7"
+                ]
+              }
+            ]
+          ]
+        },
+        "first_source": "recorded model reference (repeat run, attempt 1)",
+        "second": {
+          "reference_code": "def reverse_book_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    new_head = None\n    while stack:\n        node = stack.pop()\n        node.next = new_head\n        new_head = node\n    return new_head\n\nclass BookNode:\n    def __init__(self, title, author, next=None):\n        self.title = title\n        self.author = author\n        self.next = next\n\n# Helper function to create a linked list from a list of dictionaries\ndef create_book_list(nodes):\n    if not nodes:\n        return None\n    head = BookNode(nodes[0]['title'], nodes[0]['author'])\n    current = head\n    for node in nodes[1:]:\n        current.next = BookNode(node['title'], node['author'])\n        current = current.next\n    return head\n\n# Helper function to convert a linked list to a list of dictionaries\ndef to_book_list(head):\n    result = []\n    current = head\n    while current:\n        result.append({'title': current.title, 'author': current.author})\n        current = current.next\n    return result",
+          "inputs": [
+            [],
+            [
+              {
+                "linked_list": [
+                  {
+                    "title": "Book 1",
+                    "author": "Author 1"
+                  },
+                  {
+                    "title": "Book 2",
+                    "author": "Author 2"
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  {
+                    "title": "Book 1",
+                    "author": "Author 1"
+                  },
+                  {
+                    "title": "Book 2",
+                    "author": "Author 2"
+                  },
+                  {
+                    "title": "Book 3",
+                    "author": "Author 3"
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  {
+                    "title": "Book 1",
+                    "author": "Author 1"
+                  },
+                  {
+                    "title": "Book 2",
+                    "author": "Author 2"
+                  },
+                  {
+                    "title": "Book 3",
+                    "author": "Author 3"
+                  },
+                  {
+                    "title": "Book 4",
+                    "author": "Author 4"
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  {
+                    "title": "Book 1",
+                    "author": "Author 1"
+                  },
+                  {
+                    "title": "Book 2",
+                    "author": "Author 2"
+                  },
+                  {
+                    "title": "Book 3",
+                    "author": "Author 3"
+                  },
+                  {
+                    "title": "Book 4",
+                    "author": "Author 4"
+                  },
+                  {
+                    "title": "Book 5",
+                    "author": "Author 5"
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  {
+                    "title": "Book 1",
+                    "author": "Author 1"
+                  },
+                  {
+                    "title": "Book 2",
+                    "author": "Author 2"
+                  },
+                  {
+                    "title": "Book 3",
+                    "author": "Author 3"
+                  },
+                  {
+                    "title": "Book 4",
+                    "author": "Author 4"
+                  },
+                  {
+                    "title": "Book 5",
+                    "author": "Author 5"
+                  },
+                  {
+                    "title": "Book 6",
+                    "author": "Author 6"
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  {
+                    "title": "Book 1",
+                    "author": "Author 1"
+                  },
+                  {
+                    "title": "Book 2",
+                    "author": "Author 2"
+                  },
+                  {
+                    "title": "Book 3",
+                    "author": "Author 3"
+                  },
+                  {
+                    "title": "Book 4",
+                    "author": "Author 4"
+                  },
+                  {
+                    "title": "Book 5",
+                    "author": "Author 5"
+                  },
+                  {
+                    "title": "Book 6",
+                    "author": "Author 6"
+                  },
+                  {
+                    "title": "Book 7",
+                    "author": "Author 7"
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "linked_list": [
+                  {
+                    "title": "Book 1",
+                    "author": "Author 1"
+                  },
+                  {
+                    "title": "Book 2",
+                    "author": "Author 2"
+                  },
+                  {
+                    "title": "Book 3",
+                    "author": "Author 3"
+                  },
+                  {
+                    "title": "Book 4",
+                    "author": "Author 4"
+                  },
+                  {
+                    "title": "Book 5",
+                    "author": "Author 5"
+                  },
+                  {
+                    "title": "Book 6",
+                    "author": "Author 6"
+                  },
+                  {
+                    "title": "Book 7",
+                    "author": "Author 7"
+                  },
+                  {
+                    "title": "Book 8",
+                    "author": "Author 8"
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "second_source": "recorded model tie-break reference (repeat run, attempt 1) - shares the answer's bug"
+      }
+    }
+  ]
+}

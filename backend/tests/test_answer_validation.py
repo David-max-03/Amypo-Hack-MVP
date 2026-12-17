@@ -478,7 +478,10 @@ class TestExecution:
         assert "fails 4 of 10" in r.failure_reason
         assert "two independent references agree" in r.reference_agreement
         wrong = [e for e in r.evidence if not e["passed"]]
-        assert {"input": "[9]", "expected": "false", "actual": "true", "passed": False} in wrong
+        row = next(e for e in wrong if e["input"] == "[9]")
+        assert {k: row[k] for k in ("input", "expected", "actual", "passed", "status")} == \
+            {"input": "[9]", "expected": "false", "actual": "true", "passed": False, "status": "failed"}
+        assert row["second_reference"] == "false"    # the second reference's own output agrees with the first
 
     def test_C_partially_correct_code_fails_on_the_boundary(self):
         # Policy: any failing executed input is a FAIL, never a REVIEW. The partial
@@ -561,11 +564,14 @@ class TestExecution:
         r = self._run(PRIME_Q, PRIME_RIGHT, PRIME_SEED, PRIME_REF, tests=[("7", "True"), ("9", "False")])
         assert r.status == "PASS" and r.supplied_test_cases_checked == 2 and r.supplied_test_cases_wrong == 0
 
-    # ---- Tie-break: the reference can be the wrong one ---------------------
-    def test_a_wrong_first_reference_is_overruled_by_the_second(self):
+    # ---- Tie-break: a second reference can only confirm a FAIL (E1.1 Fix C) --
+    def test_a_second_reference_siding_with_the_answer_never_upgrades_it_to_pass(self):
+        # The first reference is wrong and the second agrees with the (right) answer: the
+        # references are split, so the answer is UNVERIFIABLE - not PASS, and not a FAIL.
         wrong_ref = {**PRIME_REF, "reference_code": "def is_prime(n):\n    return n in (2, 3, 5, 7)"}
         r = self._run(PRIME_Q, PRIME_RIGHT, PRIME_SEED, wrong_ref, second=PRIME_REF)
-        assert r.status == "PASS" and "first reference was wrong" in r.reference_agreement
+        assert r.status == "UNVERIFIABLE" and "references are split" in r.reference_agreement
+        assert "not passed" in r.failure_reason
 
     def test_three_way_disagreement_is_unverifiable(self):
         ref_a = {**PRIME_REF, "reference_code": "def is_prime(n):\n    return n in (2, 3, 5, 7)"}

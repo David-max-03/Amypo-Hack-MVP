@@ -166,8 +166,9 @@ def fit_arguments(item: Any, params: list[str], linked: bool) -> list:
     if len(params) == 1 and isinstance(item, list) and len(item) != 1:
         args = [item]
     # [5] for a list-head parameter is the one-node list, not the number 5.
+    # [None] stays one argument None - the empty list - never a node holding None.
     if (len(params) == 1 and linked and isinstance(item, list) and _LIST_HEAD_PARAM.match(params[0])
-            and all(not isinstance(x, (list, dict)) for x in item)):
+            and all(not isinstance(x, (list, dict)) for x in item) and item != [None]):
         args = [item]
     if params and len(args) > len(params):
         # Never pass values for parameters the caller is not meant to set.
@@ -202,17 +203,42 @@ def _literal(text: str) -> tuple[bool, Any]:
         return False, None
 
 
-def _supplied_cases(candidate: Candidate) -> list[tuple[list, Any]]:
-    """The generator's own test cases that can be read as Python values."""
-    out = []
+_ARROW = re.compile(r"\s*(?:->|→)\s*")
+
+
+def _listed_value(text: str, linked: bool) -> tuple[bool, Any]:
+    """A listed test's input or output as a Python value. For a linked-list question the
+    common notations are read too: "1 -> 2 -> 3 -> None" and one value per line."""
+    ok, value = _literal(text)
+    if ok or not linked:
+        return ok, value
+    raw = (text or "").strip()
+    if "->" in raw or "→" in raw:
+        parts = [p for p in _ARROW.split(raw) if p.strip()]
+    elif "\n" in raw:
+        parts = [p.strip() for p in raw.splitlines() if p.strip()]
+    else:
+        return False, None
+    if parts and parts[-1].strip().lower() in {"none", "null", "nil"}:
+        parts = parts[:-1]
+    if not parts:
+        return False, None
+    return True, [v if ok_v else p.strip() for p in parts for ok_v, v in [_literal(p)]]
+
+
+def _supplied_cases(candidate: Candidate, linked: bool = False) -> tuple[list[tuple[list, Any]], list[str]]:
+    """The generator's own test cases: those readable as Python values, and - so that none
+    disappears without a trace - a description of each one that is not."""
+    out, unreadable = [], []
     for tc in candidate.test_cases:
-        ok_in, value = _literal(tc.input)
-        ok_out, expected = _literal(tc.expected_output)
+        ok_in, value = _listed_value(tc.input, linked)
+        ok_out, expected = _listed_value(tc.expected_output, linked)
         if not (ok_in and ok_out):
+            unreadable.append(f"input {tc.input[:60]!r} -> expected {tc.expected_output[:60]!r}")
             continue
         args = list(value) if isinstance(value, tuple) else [value]
         out.append((args, expected))
-    return out
+    return out, unreadable
 
 
 def _norm(value: Any) -> Any:
@@ -228,12 +254,34 @@ def _norm(value: Any) -> Any:
     return value
 
 
+def _canon(value: Any) -> Any:
+    """One form for a linked list, however a side wrote it: a node chain
+    ({"__linked_list__": [...]}) or the input encoding ({"linked_list": [...]}) - which a
+    reference sometimes returns as its output - with an empty list written as None."""
+    if isinstance(value, dict) and len(value) == 1 and "linked_list" in value:
+        items = value["linked_list"]
+        return {"__linked_list__": items} if items else None
+    return value
+
+
 def _expected_matches(expected: Any, actual: Any, *, unordered: bool) -> bool:
     """Does a listed expected output equal what the code returned?"""
-    if isinstance(actual, dict) and "__linked_list__" in actual:
+    actual, expected = _canon(actual), _canon(expected)
+    if isinstance(expected, dict) and "__linked_list__" in expected:
+        expected = expected["__linked_list__"]
+    linked_out = isinstance(actual, dict) and "__linked_list__" in actual
+    if linked_out:
         actual = actual["__linked_list__"]
+        # A one-node list listed as its bare value ("10" for the list 10): the input
+        # side reads it the same way (fit_arguments), so the output side must too. Only
+        # for a one-node output - a bare value against a longer list is ambiguous and is
+        # never judged here (see _ambiguous_listed).
+        if expected is not None and not isinstance(expected, (list, tuple, dict)) and len(actual) == 1:
+            expected = [expected]
+        # A linked list's order IS its content: never compare it as an unordered collection.
+        unordered = False
     want = _norm(list(expected) if isinstance(expected, tuple) else expected)
-    if want == actual:
+    if want == actual or (actual is None and want == []):
         return True
     if unordered and isinstance(want, list) and isinstance(actual, list) and len(want) == len(actual):
         key = lambda x: json.dumps(x, sort_keys=True)  # noqa: E731
@@ -241,7 +289,37 @@ def _expected_matches(expected: Any, actual: Any, *, unordered: bool) -> bool:
     return False
 
 
+def _ambiguous_listed(expected: Any, actual: Any) -> str | None:
+    """Why a listed expected output cannot be judged against what the code returned, or
+    None. A bare value listed for a linked list of several nodes ("1 -> 2 -> 3" -> "3")
+    may mean the head's value or something else entirely: it is neither right nor wrong."""
+    actual, expected = _canon(actual), _canon(expected)
+    if (isinstance(actual, dict) and "__linked_list__" in actual and len(actual["__linked_list__"]) != 1
+            and expected is not None and not isinstance(expected, (list, tuple, dict))):
+        return (f"the listed output is a single value ({json.dumps(expected, default=str)[:40]}) but the code "
+                f"returns a linked list of {len(actual['__linked_list__'])} nodes, so what it describes is ambiguous")
+    return None
+
+
+def _malformed_linked(args: list, params: list[str]) -> str | None:
+    """Why an input is not a valid linked list for a list-head parameter, or None. Valid:
+    None or {"linked_list": None / [] / [values...]} - the empty list in every spelling,
+    and any node values, including multi-field ones (["Task1", "2023-10-01"]). Anything
+    else - a bare {}, a hand-built {"val": ..., "next": ...}, or a raw list the reader
+    could not turn into nodes - is a malformed reference input: it says nothing about
+    the answer."""
+    for i, a in enumerate(args):
+        if i >= len(params) or not _LIST_HEAD_PARAM.match(params[i]) or a is None:
+            continue
+        if isinstance(a, dict) and set(a) == {"linked_list"} and (a["linked_list"] is None
+                                                                   or isinstance(a["linked_list"], list)):
+            continue
+        return f"argument {params[i]!r} is not a valid linked list: {json.dumps(a, default=str)[:80]}"
+    return None
+
+
 def _same(a: dict, b: dict, *, unordered: bool) -> bool:
+    a, b = {**a, "value": _canon(a.get("value"))}, {**b, "value": _canon(b.get("value"))}
     if a.get("value") == b.get("value"):
         if a.get("value") is None:
             # Nothing returned: compare what the call did instead - the arguments it
@@ -390,6 +468,7 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False) 
     linked = ".next" in code
     getters = pure_getters(code, name) if ops else []
     cases: list[dict] = []
+    malformed: list[tuple[dict, str]] = []
     for item in unflatten(ref["inputs"], len(params))[:12]:
         if ops:
             if isinstance(item, dict) and isinstance(item.get("ops"), list) and isinstance(item.get("args"), list) \
@@ -397,8 +476,24 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False) 
                 cases.append(observe(
                     {"ops": item["ops"], "args": [a if isinstance(a, list) else [a] for a in item["args"]]}, getters))
         else:
-            cases.append({"args": fit_arguments(item, params, linked)})
-    supplied = [] if ops else _supplied_cases(candidate)
+            fitted = fit_arguments(item, params, linked)
+            why = _malformed_linked(fitted, params) if linked else None
+            if why:
+                # Validated BEFORE execution: never run, never counted against the answer.
+                malformed.append(({"args": fitted}, why))
+            else:
+                cases.append({"args": fitted})
+    supplied, unreadable = ([], []) if ops else _supplied_cases(candidate, linked)
+    unusable: list[str] = []
+    kept = []
+    for args, expected in supplied:
+        fitted = fit_arguments(args, params, linked)
+        why = _malformed_linked(fitted, params) if linked else None
+        if why:
+            unusable.append(f"the listed test's input is not a valid linked list ({why})")
+        else:
+            kept.append((args, expected))
+    supplied = kept
     first_supplied = len(cases)
     cases += [{"args": fit_arguments(args, params, linked)} for args, _ in supplied]
 
@@ -427,80 +522,180 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False) 
     unordered = not strict and not _ORDER_WORDS.search(candidate.question) and not ops
     void = void_methods(cases, cand["results"]) if ops else set()
     cuts = {i: _raised_at(r) for i, r in enumerate(refr["results"]) if r.get("ok")} if ops else {}
-    evidence, disputed = [], []
+    # Every reference input and every listed test leaves exactly one evidence row - passed,
+    # failed, excluded or not_checked - so no input can disappear without a trace.
+    evidence, disputed, excluded = [], [], []
+    rows: dict[int, dict] = {}
+    for case, why in malformed:
+        reason = f"malformed reference input, not run: {why}"
+        excluded.append(reason)
+        evidence.append({"input": _show(case), "expected": None, "actual": None, "passed": False,
+                         "status": "excluded", "reason": reason, "note": f"not compared: {reason}"})
     passed = failed = errors = timeouts = 0
     for i, case in enumerate(cases[:first_supplied]):
         c, r = cand["results"][i], refr["results"][i]
-        if not r.get("ok"):
-            continue  # the reference itself failed on this input: the input says nothing
-        if ops:
+        reason = _exclusion(c, r)
+        if reason is None and ops:
             c, r = _ops_view(case, c, void, cuts.get(i)), _ops_view(case, r, void, cuts.get(i))
             if c.get("ok") and not c["value"]:
-                continue  # nothing observable left to compare on this sequence
-            cand["results"][i], refr["results"][i] = c, r
+                reason = "nothing observable left to compare on this sequence"
+            else:
+                cand["results"][i], refr["results"][i] = c, r
+        if reason is not None:
+            excluded.append(reason)
+            evidence.append(_row(case, r, c, "excluded", reason))
+            continue
         if c.get("timeout"):
             timeouts += 1
         if c.get("ok") and _same(c, r, unordered=unordered):
             passed += 1
-            evidence.append({"input": _show(case), "expected": _brief(r), "actual": _brief(c), "passed": True})
+            evidence.append(_row(case, r, c, "passed"))
         else:
             errors += 0 if c.get("ok") else 1
             disputed.append(i)
-            evidence.append({"input": _show(case), "expected": _brief(r), "actual": _brief(c), "passed": False})
+            rows[i] = _row(case, r, c, "failed")
+            evidence.append(rows[i])
 
     agreement = "independent reference"
     if disputed:
         verdict = _tie_break_python(candidate, name, signature, ops, code, cases, disputed, cand, refr, unordered,
                                     client, void, cuts)
         agreement = verdict["note"]
-        if verdict["answer_right"]:
-            passed += len(disputed)
-            for row in evidence:
-                if not row["passed"]:
-                    row["passed"] = True
-                    row["note"] = "the first reference was wrong on this input"
-        elif verdict["answer_wrong"]:
+        for i, shown in verdict.get("second", {}).items():
+            rows[i]["second_reference"] = shown      # the disagreement is kept, output by output
+        if verdict["answer_wrong"]:
             failed = len(disputed)
         else:
+            # A second reference can only CONFIRM a FAIL, never upgrade an answer to PASS. The
+            # references and the answer often come from the same model and can share a bug
+            # (a second reference with the answer's own stack bug once PASSed a wrong answer),
+            # so a reference that sides with the answer against the first one settles nothing.
+            split = verdict["answer_right"]
+            for i in disputed:
+                why = ("the references are split on this input: the first contradicts the answer, the second "
+                       "agrees with it" if split else
+                       f"the two references disagree with each other on this input ({agreement})")
+                rows[i].update(passed=False, status="excluded", reason=why, note=f"not compared: {why}")
             usable = passed + len(disputed)
+            _listed_not_judged(evidence, supplied, unreadable + unusable, cases, first_supplied, cand,
+                               "the answer could not be verified, so its listed tests were not judged")
+            reason = (f"the first reference contradicts the answer on {len(disputed)} of {usable} inputs and a second "
+                      f"reference agrees with the answer; with the references split, the answer is not passed"
+                      if split else
+                      f"the answer and the independent reference disagree on {len(disputed)} of {usable} inputs "
+                      f"and a second reference did not settle it")
             return _result("UNVERIFIABLE", "execution", language="Python", tests_run=usable, tests_passed=passed,
                            tests_failed=0, execution_failures=errors, timeouts=timeouts,
                            execution_time_ms=round(elapsed, 1), reference_agreement=agreement,
-                           failure_reason=(f"the answer and the independent reference disagree on {len(disputed)} of "
-                                           f"{usable} inputs and a second reference did not settle it"),
-                           evidence=evidence[:12])
+                           failure_reason=reason + _excluded_note(excluded), evidence=evidence)
 
     tests_run = passed + failed
     # The generator's listed test cases: are their expected outputs what the code does?
     checked = wrong = 0
     for k, (_args, expected) in enumerate(supplied):
+        case = cases[first_supplied + k]
         c = cand["results"][first_supplied + k]
         r = refr["results"][first_supplied + k]
-        if not (c.get("ok") and r.get("ok") and _same(c, r, unordered=unordered)):
+        shown = json.dumps(_norm(expected), default=str)[:160]
+        why = _exclusion(c, r)
+        if why is None and not (c.get("ok") and _same(c, r, unordered=unordered)):
+            why = ("the answer and the reference disagree on this input, so its listed output was not judged"
+                   if c.get("ok") else f"the answer did not run on this input: {c.get('error', 'no result')}")
+        if why is not None:
+            evidence.append({"input": _show(case), "expected": shown, "actual": _brief(c), "passed": False,
+                             "status": "not_checked", "reason": why, "note": f"listed test not checked: {why}"})
             continue
-        checked += 1
         actual = c.get("value")
         if actual is None and c.get("args_after"):  # an in-place answer: its result is the argument
             actual = c["args_after"][0]
-        if not _expected_matches(expected, actual, unordered=unordered):
+        ambiguous = _ambiguous_listed(expected, actual)
+        if ambiguous:
+            evidence.append({"input": _show(case), "expected": shown, "actual": _brief(c), "passed": False,
+                             "status": "not_checked", "reason": ambiguous, "note": f"listed test not checked: {ambiguous}"})
+            continue
+        checked += 1
+        if _expected_matches(expected, actual, unordered=unordered):
+            evidence.append({"input": _show(case), "expected": shown, "actual": _brief(c), "passed": True,
+                             "status": "passed", "note": "a listed test case: its expected output is right"})
+        else:
             wrong += 1
-            evidence.append({"input": _show(cases[first_supplied + k]), "expected": json.dumps(_norm(expected), default=str)[:160],
-                             "actual": _brief(c), "passed": False, "note": "a listed test case's expected output is wrong"})
+            evidence.append({"input": _show(case), "expected": shown, "actual": _brief(c), "passed": False,
+                             "status": "failed", "note": "a listed test case's expected output is wrong"})
+    for text in unreadable:
+        why = f"the listed test could not be read as values ({text})"
+        evidence.append({"input": text, "expected": None, "actual": None, "passed": False,
+                         "status": "not_checked", "reason": why, "note": f"listed test not checked: {why}"})
+    for why in unusable:
+        evidence.append({"input": None, "expected": None, "actual": None, "passed": False,
+                         "status": "not_checked", "reason": why, "note": f"listed test not checked: {why}"})
 
     common = dict(language="Python", tests_run=tests_run, tests_passed=passed, tests_failed=failed,
                   execution_failures=errors, timeouts=timeouts, execution_time_ms=round(elapsed, 1),
                   reference_agreement=agreement, supplied_test_cases_checked=checked,
-                  supplied_test_cases_wrong=wrong, evidence=evidence[:12])
+                  supplied_test_cases_wrong=wrong, evidence=evidence)
     if failed:
-        return _result("FAIL", "execution", **common,
-                       failure_reason=f"the answer fails {failed} of {tests_run} executed test inputs")
+        return _result("FAIL", "execution", **common, failure_reason=_fail_reason(failed, tests_run, cand, disputed))
     if tests_run < settings.answer_min_tests:
         return _result("UNVERIFIABLE", "execution", **common,
-                       failure_reason=f"only {tests_run} usable test input(s); at least {settings.answer_min_tests} are needed")
+                       failure_reason=(f"only {tests_run} usable test input(s); at least {settings.answer_min_tests} "
+                                       f"are needed" + _excluded_note(excluded)))
     if wrong:
         return _result("FAIL", "execution", **common,
                        failure_reason=f"{wrong} of {checked} listed test cases have a wrong expected output")
     return _result("PASS", "execution", **common)
+
+
+def _exclusion(c: dict, r: dict) -> str | None:
+    """Why an input cannot be used to judge the answer, or None if it can. A reference
+    that cannot run, or an input the harness cannot build, says nothing about the answer."""
+    if r.get("build_error"):
+        return f"the input could not be built for the reference: {r['build_error']}"
+    if not r.get("ok"):
+        return f"the reference could not run on this input: {r.get('error', 'no result')}"
+    if c.get("build_error"):
+        return f"the input could not be built for the answer: {c['build_error']}"
+    return None
+
+
+def _row(case: dict, r: dict, c: dict, status: str, reason: str | None = None) -> dict:
+    row = {"input": _show(case), "expected": _brief(r), "actual": _brief(c), "passed": status == "passed",
+           "status": status}
+    if reason:
+        row.update(reason=reason, note=f"not compared: {reason}")
+    return row
+
+
+def _excluded_note(excluded: list[str]) -> str:
+    return f"; {len(excluded)} input(s) excluded - {excluded[0]}" if excluded else ""
+
+
+def _listed_not_judged(evidence: list, supplied: list, unreadable: list, cases: list, first: int, cand: dict,
+                       why: str) -> None:
+    for k, (_args, expected) in enumerate(supplied):
+        evidence.append({"input": _show(cases[first + k]), "expected": json.dumps(_norm(expected), default=str)[:160],
+                         "actual": _brief(cand["results"][first + k]), "passed": False, "status": "not_checked",
+                         "reason": why, "note": f"listed test not checked: {why}"})
+    for text in unreadable:
+        reason = f"the listed test could not be read as values ({text})"
+        evidence.append({"input": text, "expected": None, "actual": None, "passed": False,
+                         "status": "not_checked", "reason": reason, "note": f"listed test not checked: {reason}"})
+
+
+_UNDEFINED = re.compile(r"NameError: name '(\w+)' is not defined")
+
+
+def _fail_reason(failed: int, tests_run: int, cand: dict, disputed: list[int]) -> str:
+    """Why the answer failed, naming a runtime error in its own code when that is the cause
+    (for example a ListNode it uses but never defines)."""
+    errors = [cand["results"][i].get("error", "") for i in disputed if not cand["results"][i].get("ok")]
+    if errors and len(errors) == len(disputed):
+        names = sorted({m.group(1) for e in errors for m in [_UNDEFINED.search(e)] if m})
+        if names and all(_UNDEFINED.search(e) for e in errors):
+            used = ", ".join(f"`{n}`" for n in names)
+            return (f"the answer uses {used}, which it never defines "
+                    f"(NameError on {failed} of {tests_run} executed test inputs)")
+        return f"the answer raises an error on {failed} of {tests_run} executed test inputs: {errors[0][:160]}"
+    return f"the answer fails {failed} of {tests_run} executed test inputs"
 
 
 def _tie_break_python(candidate, name, signature, ops, code, cases, disputed, cand, refr, unordered, client,
@@ -515,21 +710,25 @@ def _tie_break_python(candidate, name, signature, ops, code, cases, disputed, ca
     if "results" not in out:
         return {"answer_right": False, "answer_wrong": False, "note": "the second reference did not run"}
     with_first = with_answer = 0
+    shown: dict[int, str] = {}
     for k, i in enumerate(disputed):
         s = _ops_view(cases[i], out["results"][k], void, (cuts or {}).get(i)) if ops else out["results"][k]
+        shown[i] = _brief(s)
         if not s.get("ok"):
-            continue
+            continue  # a second reference that cannot run an input casts no vote on it
         if _same(s, refr["results"][i], unordered=unordered):
             with_first += 1
         elif cand["results"][i].get("ok") and _same(s, cand["results"][i], unordered=unordered):
             with_answer += 1
     if with_first == len(disputed):
-        return {"answer_right": False, "answer_wrong": True,
+        return {"answer_right": False, "answer_wrong": True, "second": shown,
                 "note": "two independent references agree with each other and not with the answer"}
     if with_answer == len(disputed):
-        return {"answer_right": True, "answer_wrong": False,
-                "note": "a second reference agreed with the answer; the first reference was wrong"}
-    return {"answer_right": False, "answer_wrong": False, "note": "the references disagree with each other"}
+        # NOT a PASS (see validate_python): the references are split, so nothing is settled.
+        return {"answer_right": True, "answer_wrong": False, "second": shown,
+                "note": "the references are split: a second reference agrees with the answer, the first does not"}
+    return {"answer_right": False, "answer_wrong": False, "second": shown,
+            "note": "the references disagree with each other"}
 
 
 # ----------------------------------------------------------------------
