@@ -2,9 +2,9 @@ import FlaggedSpans from './FlaggedSpans.jsx';
 import HighlightedText from './HighlightedText.jsx';
 import StageTrace from './StageTrace.jsx';
 import Icon from './Icon.jsx';
-import ValidationReport, { GateGrid, VerificationPanel, gateChecks } from './ValidationReport.jsx';
+import ValidationReport, { GateGrid, VerificationPanel, gateChecks, tally } from './ValidationReport.jsx';
 import { areaLabel, useAppData } from '../state/AppData.jsx';
-import { answerView, attemptsLabel, historyView, premiseView } from '../verification.js';
+import { answerView, attemptsLabel, decisionSummary, historyView, premiseView } from '../verification.js';
 
 const fmt = (v, d = 3) => (typeof v === 'number' ? v.toFixed(d) : '—');
 
@@ -102,6 +102,41 @@ export function DecisionBadge({ decision, size = '' }) {
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
+const PS2_TONE = { good: 'pass', mid: 'review', bad: 'reject' };
+const TONE_MARK = { pass: '✓', reject: '✗', review: '!', neutral: '–' };
+
+/**
+ * The card's first read: the backend's decision in one sentence, then one chip per
+ * gate. Every tone comes from a recorded result (PS8 checks, PS2 verdict, premise and
+ * answer statuses); the sentence is decisionSummary(), shared with Reports.
+ */
+export function VerdictStrip({ item, ps8, pv, av }) {
+  const sv = item.structural_validation;
+  const rv = item.reliability_verification;
+  const t = tally(ps8);
+  const [decision, cause] = decisionSummary(item);
+  const after = item.attempts > 1 ? ` · decided on attempt ${item.attempts}` : '';
+  const gates = [
+    { key: 'ps8', tone: sv ? (sv.passed ? 'pass' : 'reject') : 'neutral', label: 'PS8', value: sv ? `${t.passed}/${t.total}` : 'not run', title: 'Structural checks' },
+    { key: 'ps2', tone: rv ? PS2_TONE[verdictTone(rv.verdict)] || 'neutral' : 'neutral', label: 'PS2', value: rv ? `${fmt(rv.reliability_score, 2)} ${rv.verdict.replace(/_/g, ' ')}` : 'not run', title: 'Grounding against the reference corpus' },
+    { key: 'premise', tone: pv.tone, label: 'Premise', value: pv.label, title: pv.summary },
+    { key: 'answer', tone: av.tone, label: 'Answer', value: av.label, title: av.summary },
+  ];
+  return (
+    <div className={`verdict-strip ${decision}`} data-testid="verdict-strip">
+      <p className="verdict-sentence"><Icon name={DECISION_ICON[decision] || 'alert'} size={16} />{cause}{after}</p>
+      <ul className="gate-chips" aria-label="Gate results">
+        {gates.map((g) => (
+          <li key={g.key} className={`gate-chip ${g.tone}`} title={g.title} data-gate={g.key} data-tone={g.tone}>
+            <span className="gate-mark" aria-hidden="true">{TONE_MARK[g.tone]}</span>
+            <b>{g.label}</b> {g.value}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /**
  * One candidate, laid out as the design's evaluation card: identity + decision +
  * reliability up top, the problem statement, why it was decided that way, the
@@ -128,6 +163,8 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
   ])].map((x) => x.replace(/^(REVIEW|REJECT|PASS):\s*/, ''));
   const area = item.subject_area ? areaLabel(taxonomy, item.subject_area) : areaLabel(taxonomy, c.domain);
   const strategy = c.strategy_label || c.variation_strategy;
+  const pv = premiseView(item.answer_validation, { demo });
+  const av = answerView(item.answer_validation, { demo });
 
   return (
     <article className={`cand ${decision}`} data-testid="candidate-card" aria-label={`Candidate ${index + 1}: ${decision}`}>
@@ -167,6 +204,7 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
         </div>
       </header>
 
+      <VerdictStrip item={item} ps8={ps8} pv={pv} av={av} />
       {history.length > 0 && <AttemptTimeline history={history} finalDecision={decision} attempts={item.attempts} />}
 
       <section className="statement">
@@ -225,16 +263,19 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
         </div>
       </section>
 
-      <div className="gate-pair">
-        <GateGrid engine="ps8" title="Structural checks" checks={ps8} />
-        <GateGrid engine="ps2" title="Grounding checks" checks={ps2} />
-      </div>
-      <div className="gate-pair verify-pair">
-        <VerificationPanel engine="prem" tag="PREMISE" title="Question premise" testId="gate-premise"
-          view={premiseView(item.answer_validation, { demo })} />
-        <VerificationPanel engine="ans" tag="ANSWER" title="Answer verification" testId="gate-answer"
-          view={answerView(item.answer_validation, { demo })} />
-      </div>
+      <details className="fold checks" open={decision !== 'PASS'} data-testid="checks-fold">
+        <summary><Icon name="chevron-right" size={16} className="caret" />All checks: PS8, PS2, premise and answer<span className="fold-meta">{tally(ps8).passed}/{tally(ps8).total} structural · {tally(ps2).passed}/{tally(ps2).total} grounding</span></summary>
+        <div className="fold-body">
+          <div className="gate-pair">
+            <GateGrid engine="ps8" title="Structural checks" checks={ps8} />
+            <GateGrid engine="ps2" title="Grounding checks" checks={ps2} />
+          </div>
+          <div className="gate-pair verify-pair">
+            <VerificationPanel engine="prem" tag="PREMISE" title="Question premise" testId="gate-premise" view={pv} />
+            <VerificationPanel engine="ans" tag="ANSWER" title="Answer verification" testId="gate-answer" view={av} />
+          </div>
+        </div>
+      </details>
 
       <details className="fold">
         <summary><Icon name="chevron-right" size={16} className="caret" />View evidence, flagged spans &amp; full validation report<span className="fold-meta">{rv?.evidence?.length ?? 0} claim checks · {spans.length} flagged</span></summary>
@@ -258,7 +299,14 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
           <summary><Icon name="chevron-right" size={16} className="caret" />View regeneration history<span className="fold-meta">{history.length ? `${history.length} rejected attempt${history.length === 1 ? '' : 's'} · final attempt ${item.attempts}` : 'accepted on the first attempt'}</span></summary>
           <div className="fold-body">
             <StageTrace item={item} />
-            <RegenerationDetail history={history} />
+            {history.length > 0 && (
+              // The trace above already gives each attempt's reasons; the full text of the
+              // earlier attempts is one more click away instead of a second copy.
+              <details className="inline-fold attempts-text">
+                <summary><Icon name="chevron-down" size={15} className="caret" />Full text of each earlier attempt</summary>
+                <RegenerationDetail history={history} />
+              </details>
+            )}
           </div>
         </details>
       )}

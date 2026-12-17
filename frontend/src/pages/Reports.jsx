@@ -6,7 +6,7 @@ import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
 import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
 import ValidationReport, { GateGrid, VerificationPanel, gateChecks } from '../components/ValidationReport.jsx';
 import { areaLabel, areaOf, matchesFilters, useAppData } from '../state/AppData.jsx';
-import { answerView, decisionSummary, premiseView } from '../verification.js';
+import { REVIEW_CATEGORIES, answerView, decisionSummary, premiseView, reviewCategories } from '../verification.js';
 
 const TIMES = [['', 'All time'], ['1', 'Last hour'], ['24', 'Last 24 hours'], ['168', 'Last 7 days']];
 const STAT = {
@@ -26,6 +26,46 @@ export function timeAgo(iso, now = Date.now()) {
   if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
   const d = Math.round(h / 24);
   return `${d} day${d === 1 ? '' : 's'} ago`;
+}
+
+/**
+ * Why the REVIEW decisions happened: each REVIEW report counted once, under the first
+ * reason it records (the Review Queue's triage order), so the parts add up to the whole.
+ * Clicking a part filters the list to it.
+ */
+function WhyReview({ reports, active, onPick, narrowed }) {
+  const review = reports.filter((r) => r.decision === 'REVIEW');
+  if (!review.length) return null;
+  const counts = {};
+  for (const r of review) { const k = reviewCategories(r)[0]; counts[k] = (counts[k] || 0) + 1; }
+  const parts = REVIEW_CATEGORIES.filter((c) => counts[c.key]).sort((a, b) => counts[b.key] - counts[a.key]);
+  const pc = (n) => Math.round((100 * n) / review.length);
+  return (
+    <section className="panel why-review" aria-label="Why REVIEW" data-testid="why-review">
+      <div className="why-head">
+        <h2>Why REVIEW?</h2>
+        <span className="hint">{review.length} REVIEW report{review.length === 1 ? '' : 's'}{narrowed ? ' matching the filters' : ' loaded'}, each under its first recorded reason</span>
+        {active && <button className="btn ghost sm" onClick={() => onPick('')}>Show all reasons</button>}
+      </div>
+      <div className="mix-bar" aria-hidden="true">
+        {parts.map((c) => (
+          <span key={c.key} className={`mix-seg cat-${c.key} ${active && active !== c.key ? 'dim' : ''}`}
+            style={{ flexGrow: counts[c.key] }} title={`${c.label}: ${counts[c.key]}`} />
+        ))}
+      </div>
+      <ul className="mix-legend">
+        {parts.map((c) => (
+          <li key={c.key}>
+            <button className={`mix-item ${active === c.key ? 'active' : ''}`} aria-pressed={active === c.key}
+              title={c.hint} onClick={() => onPick(active === c.key ? '' : c.key)}>
+              <i className={`mix-swatch cat-${c.key}`} aria-hidden="true" />
+              {c.label} <b>{counts[c.key]}</b> <span className="mono">{pc(counts[c.key])}%</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 const short = (s, n = 48) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -111,6 +151,8 @@ export default function ReportsPage({ onGenerate }) {
   const [run, setRun] = useState('');
   const [since, setSince] = useState('');
   const [q, setQ] = useState('');
+  const [reason, setReason] = useState('');
+  const [hideLegacy, setHideLegacy] = useState(false);
   const [data, setData] = useState(null);
   const [stats, setStats] = useState(null);
   const [error, setError] = useState(null);
@@ -131,10 +173,12 @@ export default function ReportsPage({ onGenerate }) {
 
   const needle = q.trim().toLowerCase();
   const scoped = [...(data?.reports || [])].reverse().filter((r) =>
-    matchesFilters(r, tf) &&
+    matchesFilters(r, tf) && (!hideLegacy || r.job_id) &&
     (!needle || `${r.candidate_id} ${r.question} ${r.seed_question || ''} ${r.job_id || ''}`.toLowerCase().includes(needle)));
-  const reports = scoped.filter((r) => !decision || r.decision === decision);
-  const narrowed = needle || tf.area || tf.difficulty;
+  const reports = scoped.filter((r) => (!decision || r.decision === decision)
+    && (!reason || (r.decision === 'REVIEW' && reviewCategories(r)[0] === reason)));
+  const narrowed = needle || tf.area || tf.difficulty || hideLegacy;
+  const pickReason = (k) => { setReason(k); if (k) setDecision('REVIEW'); };
   // Tab counts: the backend's numbers, unless a client-side search/domain filter narrows the list.
   const tabCount = (d) => (narrowed ? scoped.filter((r) => !d || r.decision === d).length
     : d ? stats?.decisions?.[d]?.count ?? 0 : stats?.total ?? 0);
@@ -163,7 +207,7 @@ export default function ReportsPage({ onGenerate }) {
       <section className="panel filter-bar reports-filters" aria-label="Filters">
         <div className="segmented tabs" role="group" aria-label="Decision">
           {[['', 'All'], ['PASS', 'Pass'], ['REVIEW', 'Review'], ['REJECT', 'Reject']].map(([d, label]) => (
-            <button key={label} className={decision === d ? 'active' : ''} aria-pressed={decision === d} onClick={() => setDecision(d)}>
+            <button key={label} className={decision === d ? 'active' : ''} aria-pressed={decision === d} onClick={() => { setDecision(d); if (d !== 'REVIEW') setReason(''); }}>
               {label} ({tabCount(d)})
             </button>
           ))}
@@ -193,8 +237,13 @@ export default function ReportsPage({ onGenerate }) {
         </div>
       </section>
       {stats?.reports_without_run > 0 && !run && (
-        <p className="hint below">{stats.reports_without_run} older report{stats.reports_without_run === 1 ? ' was' : 's were'} stored before runs and seeds were recorded; {stats.reports_without_run === 1 ? 'it appears' : 'they appear'} only under "All runs".</p>
+        <p className="hint below">
+          {stats.reports_without_run} older report{stats.reports_without_run === 1 ? ' was' : 's were'} stored before runs and seeds were recorded; {stats.reports_without_run === 1 ? 'it appears' : 'they appear'} only under "All runs".
+          <label className="inline-check"><input type="checkbox" checked={hideLegacy} onChange={(e) => setHideLegacy(e.target.checked)} /> Hide them</label>
+        </p>
       )}
+
+      {data && <WhyReview reports={scoped} active={reason} onPick={pickReason} narrowed={narrowed} />}
 
       {error ? (
         <StateBlock tone="error" title="Could not load reports" action={<button className="btn ghost" onClick={load}>Try again</button>}>{error}</StateBlock>

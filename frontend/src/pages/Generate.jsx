@@ -7,8 +7,11 @@ import PipelineProgress from '../components/PipelineProgress.jsx';
 import { AreaSelect, DifficultySelect } from '../components/TaxonomyFilters.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { areaLabel, useAppData } from '../state/AppData.jsx';
+import { duration, loadMeasurement, measuredFrom, saveMeasurement } from '../estimate.js';
 
 const MAX_COUNT = 15;
+// A small first run: on a laptop CPU one candidate can take several minutes.
+const DEFAULT_COUNT = 3;
 
 /** Seconds since the job started, measured client-side between backend updates. */
 export function useJobElapsed(job, running) {
@@ -114,7 +117,7 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
   const [seed, setSeed] = useState(mine?.seed || 'Write a function to reverse a singly linked list.');
   const [area, setArea] = useState(mine?.subject_area || 'data_structures');
   const [target, setTarget] = useState(mine?.difficulty_shift || '');
-  const [count, setCount] = useState(mine?.requested_count || 10);
+  const [count, setCount] = useState(mine?.requested_count || DEFAULT_COUNT);
   const [regen, setRegen] = useState(true);
   const [mode, setMode] = useState(job?.demo ? 'demo' : 'normal');
   const [presets, setPresets] = useState([]);
@@ -124,6 +127,22 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
   const elapsed = useJobElapsed(job, jobRunning);
 
   useEffect(() => { api.domains().then(setPresets).catch(() => {}); }, []);
+
+  // Time estimate: the last run measured on this machine with the current model.
+  const model = health?.ollama?.model;
+  const [measured, setMeasured] = useState(null);
+  useEffect(() => {
+    if (!model) return;
+    setMeasured(loadMeasurement(model));
+    api.jobs(10).then((r) => {
+      const m = (r?.jobs || []).map(measuredFrom).find(Boolean);
+      if (m) { saveMeasurement(m, model); setMeasured(loadMeasurement(model)); }
+    }).catch(() => {});
+  }, [model]);
+  useEffect(() => {
+    const m = measuredFrom(job);
+    if (m && model) { saveMeasurement(m, model); setMeasured(loadMeasurement(model)); }
+  }, [job?.status, model]); // eslint-disable-line react-hooks/exhaustive-deps
   // After a reload the job arrives a moment after this page mounts: adopt its settings once.
   const [adopted, setAdopted] = useState(mine?.job_id || null);
   useEffect(() => {
@@ -236,6 +255,11 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
                     onChange={(e) => setCount(e.target.value)} onBlur={() => setCount((c) => clamp(parseInt(c, 10)))} />
                   <button type="button" onClick={() => setCount((c) => clamp(Number(c) + 1))} disabled={busy || Number(count) >= MAX_COUNT} aria-label="More candidates"><Icon name="plus" size={16} /></button>
                 </div>
+                <p className="estimate" data-testid="estimate">
+                  {measured
+                    ? <>About <b>{duration(measured.ms * (Number(count) || 1))}</b> · measured {duration(measured.ms)} per candidate with {model} here</>
+                    : 'Time estimate appears after the first run on this machine'}
+                </p>
               </div>
               <div>
                 <span className="label" id="regen-label">Gate recovery</span>
@@ -266,7 +290,10 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
 
         {jobRunning && showJob && (
           <>
-            <PipelineProgress active elapsed={elapsed} job={progressView(job)} />
+            <PipelineProgress active elapsed={elapsed} job={progressView(job)}
+              foot={measured && !job.demo && pending > 0
+                ? `About ${duration(measured.ms * pending)} left for ${pending} candidate${pending === 1 ? '' : 's'}, at the ${duration(measured.ms)} per candidate last measured here.`
+                : undefined} />
             <div className="job-note">
               <span>This job runs on the server. Open any other section — it keeps going, and the header shows its progress.</span>
               {!job.demo && (

@@ -2,6 +2,8 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App.jsx';
+import PipelineProgress from '../components/PipelineProgress.jsx';
+import { duration, loadMeasurement, measuredFrom, saveMeasurement } from '../estimate.js';
 import { api } from '../api.js';
 import { bankRows, candidate, demoJob, health, job, report, taxonomy } from './fixtures.js';
 
@@ -70,7 +72,7 @@ describe('generation is application-level', () => {
 
     await user.click(screen.getByTestId('generate-btn'));
     expect(api.startJob).toHaveBeenCalledWith(expect.objectContaining({
-      subject_area: 'data_structures', count: 10, enable_regeneration: true, persist: true,
+      subject_area: 'data_structures', count: 3, enable_regeneration: true, persist: true,
     }));
     await screen.findByTestId('job-indicator');
 
@@ -341,5 +343,187 @@ describe('Demo Mode', () => {
     expect(card).toHaveTextContent('not saved');
     expect(within(card).queryByRole('button', { name: /Saved to Bank/ })).not.toBeInTheDocument();
     expect(within(card).getAllByTestId('trace-attempt')).toHaveLength(2);
+    const strip = within(card).getByTestId('verdict-strip');                  // the one-line verdict leads the card
+    expect(strip).toHaveTextContent('Passed — answer not verified');
+    expect(strip.querySelector('[data-gate="ps8"]')).toHaveAttribute('data-tone', 'pass');
+    expect(strip.querySelector('[data-gate="answer"]')).toHaveAttribute('data-tone', 'neutral');   // demo: not checked, never "passed"
+    expect(within(card).getByTestId('checks-fold')).not.toHaveAttribute('open');                     // PASS: detail grids folded away
+  });
+});
+
+describe('Review Queue triage', () => {
+  // Reason strings as the backend writes them (copied from real queue records).
+  const CORPUS = "PS2 verdict 'unverifiable': the local reference corpus holds no evidence either way, so this needs human review rather than automatic rejection";
+  const BORDER = 'REVIEW: reliability 0.67 sits between the review floor 0.45 and the pass threshold 0.70';
+  const SIMILAR = 'PS8 structural failure: semantic similarity too high: 0.91 against the seed question (threshold 0.86)';
+  const CAP = 'REVIEW: reached the maximum of 2 regeneration attempts without passing both gates - routed to human review instead of discarding';
+  const item = (id, extra = {}) => ({
+    id, question: `Question ${id} about reversing a linked list.`, answer_key: 'def f(h): ...', domain: 'programming',
+    subject_area: 'data_structures', difficulty: 'medium', strategy_label: 'Scenario Variation', solution_method: 'iterative',
+    attempts: 1, regeneration_history: [], review_reasons: [], structural_reasons: [], flagged_spans: [], evidence: [],
+    reliability_score: 0.6, verdict: 'partially_reliable', hallucination_probability: 0.2, ...extra,
+  });
+  // Stored oldest first; the page lists newest first.
+  const queue = [
+    item('q_c', { review_reasons: [CAP], structural_reasons: [SIMILAR], attempts: 3 }),
+    item('q_b', { review_reasons: [BORDER] }),
+    item('q_a', { review_reasons: [CORPUS], verdict: 'unverifiable',
+      answer_validation: { status: 'UNVERIFIABLE', method: 'execution', failure_reason: 'the execution sandbox is unavailable', premise: null } }),
+  ];
+
+  async function openQueue(items = queue) {
+    api.reviewQueue.mockResolvedValue({ count: items.length, items });
+    const user = userEvent.setup();
+    render(<App pollMs={15} />);
+    await ready();
+    await user.click(nav('Review Queue'));
+    await screen.findByTestId('review-detail');
+    return user;
+  }
+  const chip = (name) => within(screen.getByRole('group', { name: 'Filter by reason' })).getByRole('button', { name: new RegExp(name) });
+
+  it('groups items by reason, with counts, and filters the list by one reason', async () => {
+    const user = await openQueue();
+    expect(chip('All reasons')).toHaveTextContent('3');
+    expect(chip("Corpus can't confirm")).toHaveTextContent('1');
+    expect(chip('Too similar')).toHaveTextContent('1');
+    expect(chip('Retry limit reached')).toHaveTextContent('1');
+    expect(chip('Answer unverified')).toHaveTextContent('1');
+    expect(screen.getAllByTestId('review-item')).toHaveLength(3);
+
+    await user.click(chip('Too similar'));
+    expect(screen.getAllByTestId('review-item')).toHaveLength(1);
+    expect(screen.getByTestId('review-detail')).toHaveTextContent('Question q_c');
+    expect(screen.getByTestId('review-detail')).toHaveTextContent('semantic similarity too high');
+  });
+
+  it('shows one item at a time: answer evidence when recorded, a legacy note when not', async () => {
+    const user = await openQueue();
+    const detail = screen.getByTestId('review-detail');
+    expect(detail).toHaveTextContent('Question q_a');                       // newest first
+    expect(within(detail).getByTestId('review-answer')).toHaveTextContent('the execution sandbox is unavailable');
+    expect(detail).not.toHaveTextContent('legacy');
+
+    await user.click(screen.getAllByTestId('review-item')[1]);
+    expect(screen.getByTestId('review-detail')).toHaveTextContent('Question q_b');
+    expect(screen.getByTestId('review-detail')).toHaveTextContent('Not answer-verified (legacy)');
+  });
+
+  it('J/K move, A approves the selected item and lands on the next; keys typed in the note are text', async () => {
+    api.approveReview.mockResolvedValue({});
+    const user = await openQueue();
+    await user.keyboard('j');
+    expect(screen.getByTestId('review-detail')).toHaveTextContent('Question q_b');
+    expect(screen.getByTestId('review-detail')).toHaveTextContent('2 of 3');
+
+    await user.type(screen.getByLabelText('Reviewer note'), 'fair and clear');
+    expect(api.approveReview).not.toHaveBeenCalled();                       // the "a" and "r" were typed, not shortcuts
+
+    api.reviewQueue.mockResolvedValue({ count: 2, items: [queue[0], queue[2]] });
+    screen.getByLabelText('Reviewer note').blur();
+    await user.keyboard('a');
+    expect(api.approveReview).toHaveBeenCalledWith('q_b', 'fair and clear');
+    await waitFor(() => expect(screen.getByTestId('review-detail')).toHaveTextContent('Question q_c'));
+    expect(screen.getAllByTestId('review-item')).toHaveLength(2);
+  });
+});
+
+describe('Pipeline stepper', () => {
+  const states = () => Object.fromEntries(
+    within(screen.getByTestId('pipeline-steps')).getAllByRole('listitem').map((li) => [li.dataset.step, li.dataset.state]));
+
+  it('lights only the gate the backend says is running, with earlier steps done', () => {
+    render(<PipelineProgress active elapsed={12} job={{ stage: 'verifying_ps2', variation: 2, attempt: 1, total: 3, done: 1 }} />);
+    expect(states()).toEqual({ seed: 'done', generate: 'done', ps8: 'done', ps2: 'now', answer: 'todo', decide: 'todo' });
+    expect(screen.getByTestId('progress')).toHaveTextContent('Variation 2 of 3 · PS2 grounding against the reference corpus');
+  });
+
+  it('names an answer repair as a repair, not a regeneration', () => {
+    render(<PipelineProgress active elapsed={40} job={{ stage: 'regenerating', action: 'repair answer', variation: 1, attempt: 2, total: 1, done: 0 }} />);
+    expect(states().generate).toBe('now');
+    expect(screen.getByTestId('pipeline-steps')).toHaveTextContent('Repair answer');
+    expect(screen.getByTestId('progress')).toHaveTextContent('question kept');
+  });
+
+  it('lights nothing for a stage it does not know', () => {
+    render(<PipelineProgress active elapsed={1} job={{ stage: 'queued' }} />);
+    expect(Object.values(states()).every((s) => s === 'todo')).toBe(true);
+  });
+});
+
+describe('Reports: why REVIEW', () => {
+  const BORDER = 'REVIEW: reliability 0.62 sits between the review floor 0.45 and the pass threshold 0.70';
+  const SIMILAR = 'semantic similarity too high: 0.91 against the seed question (threshold 0.86)';
+  // PS2 said "partially reliable", so the recorded reason, not the verdict, explains each REVIEW.
+  const partial = (r) => ({ ...r, reliability_verification: { ...r.reliability_verification, verdict: 'partially_reliable' } });
+  const reports = [
+    report(1, 'PASS'),
+    partial(report(2, 'REVIEW', { decision_reasons: [BORDER], job_id: null })),
+    partial(report(3, 'REVIEW', { decision_reasons: [BORDER] })),
+    partial(report(4, 'REVIEW', { decision_reasons: [SIMILAR] })),
+  ];
+
+  async function openReports() {
+    api.validationReports.mockResolvedValue({ count: reports.length, reports });
+    api.reportStats.mockResolvedValue(stats(1, 3, 0, { reports_without_run: 1 }));
+    const user = userEvent.setup();
+    render(<App pollMs={15} />);
+    await ready();
+    await user.click(nav('Reports'));
+    await screen.findByTestId('why-review');
+    return user;
+  }
+
+  it('splits the REVIEW reports by first reason, and a part filters the list to it', async () => {
+    const user = await openReports();
+    const why = screen.getByTestId('why-review');
+    expect(why).toHaveTextContent('3 REVIEW reports loaded');
+    const part = (name) => within(why).getByRole('button', { name: new RegExp(name) });
+    expect(part('Borderline score')).toHaveTextContent(/2\s*67%/);
+    expect(part('Too similar')).toHaveTextContent(/1\s*33%/);
+
+    await user.click(part('Too similar'));
+    expect(part('Too similar')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Review \(/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByTestId('report-card')).toHaveLength(1);
+    expect(screen.getByTestId('report-card')).toHaveTextContent('semantic similarity too high');
+  });
+
+  it('can hide reports stored before runs were recorded', async () => {
+    const user = await openReports();
+    expect(screen.getAllByTestId('report-card')).toHaveLength(4);
+    await user.click(screen.getByRole('checkbox', { name: 'Hide them' }));
+    expect(screen.getAllByTestId('report-card')).toHaveLength(3);
+    expect(screen.getByTestId('why-review')).toHaveTextContent('2 REVIEW reports matching the filters');
+  });
+});
+
+describe('Run size and time estimate', () => {
+  const finished = (extra = {}) => ({ job_id: 'job_m', demo: false, status: 'completed', generated_count: 2,
+    completed_at: '2026-12-17T12:00:00Z', metrics: { avg_candidate_ms: 233000 }, ...extra });
+
+  it('defaults to 3 candidates and says no estimate exists before a measured run', async () => {
+    render(<App pollMs={15} />);
+    await ready();
+    expect(screen.getByLabelText('Candidate questions (count)')).toHaveValue(3);
+    expect(screen.getByTestId('estimate')).toHaveTextContent('Time estimate appears after the first run on this machine');
+  });
+
+  it('estimates from the last run measured here, scaled by the count', async () => {
+    api.jobs.mockResolvedValue({ count: 1, jobs: [finished()] });
+    render(<App pollMs={15} />);
+    await ready();
+    await waitFor(() => expect(screen.getByTestId('estimate')).toHaveTextContent('About 12 min'));
+    expect(screen.getByTestId('estimate')).toHaveTextContent('measured 4 min per candidate with qwen2.5-coder:7b');
+  });
+
+  it('never uses a demo, an unfinished job, or another model\'s measurement', () => {
+    expect(measuredFrom(finished({ demo: true }))).toBeNull();
+    expect(measuredFrom(finished({ status: 'running' }))).toBeNull();
+    expect(measuredFrom(finished({ metrics: {} }))).toBeNull();
+    saveMeasurement(measuredFrom(finished()), 'qwen2.5-coder:3b');
+    expect(loadMeasurement('qwen2.5-coder:7b')).toBeNull();
+    expect(loadMeasurement('qwen2.5-coder:3b').ms).toBe(233000);
+    expect([duration(45000), duration(233000), duration(6000000)]).toEqual(['45 s', '4 min', '1 h 40 min']);
   });
 });
