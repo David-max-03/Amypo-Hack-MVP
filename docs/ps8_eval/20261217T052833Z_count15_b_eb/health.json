@@ -1,0 +1,80 @@
+{
+  "status": "ok",
+  "version": "1.0.0",
+  "ollama": {
+    "reachable": true,
+    "host": "http://127.0.0.1:11435",
+    "model": "qwen2.5-coder:7b",
+    "model_available": true,
+    "models_present": [
+      "mistral:7b",
+      "qwen2.5-coder:7b"
+    ],
+    "detail": "ok"
+  },
+  "embeddings": {
+    "backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+    "is_minilm": true,
+    "configured_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "load_error": null,
+    "entailment": {
+      "backend": "cross-encoder/nli-MiniLM2-L6-H768",
+      "available": true,
+      "configured_model": "cross-encoder/nli-MiniLM2-L6-H768",
+      "load_error": null
+    }
+  },
+  "corpus": {
+    "entry_count": 150,
+    "domains": {
+      "programming": 122,
+      "mathematics": 13,
+      "science": 5,
+      "health": 3,
+      "business": 3,
+      "language": 2,
+      "general_knowledge": 2
+    }
+  },
+  "storage": {
+    "data_dir": "/var/folders/qd/77c7_0t55y1f85tm7jx5x3ch0000gn/T/amypo-ps8-eval/runs/20261217T052833Z_count15_b_eb/data",
+    "accepted_questions": 0,
+    "review_queue": 60
+  },
+  "config": {
+    "pass_reliability_min": 0.7,
+    "review_reliability_min": 0.45,
+    "duplicate_semantic_max": 0.86,
+    "duplicate_lexical_max": 0.75,
+    "max_regeneration_attempts": 2,
+    "self_consistency_samples": 0,
+    "ps2_target_latency_s": 10.0,
+    "reliability_weights": {
+      "source_grounding": 0.3,
+      "non_hallucination": 0.3,
+      "factual_consistency": 0.2,
+      "non_contradiction": 0.15,
+      "answer_completeness": 0.05
+    }
+  },
+  "answer_verification": {
+    "enabled": true,
+    "sandbox_available": true,
+    "sandbox_detail": "docker sandbox (amypo-sandbox:1)",
+    "sandbox_image": "amypo-sandbox:1",
+    "executable": [
+      "Python",
+      "SQL (SQLite)",
+      "Mathematics (SymPy)"
+    ],
+    "grounded": [
+      "Explanations (PS2 reference corpus)"
+    ],
+    "unverifiable": [
+      "Java",
+      "C/C++",
+      "JavaScript",
+      "HTML/CSS"
+    ]
+  }
+}

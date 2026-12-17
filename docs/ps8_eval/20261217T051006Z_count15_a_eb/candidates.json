@@ -1,0 +1,438 @@
+[
+  {
+    "idx": 0,
+    "seq": 4,
+    "t_end": 1797484245.5175319,
+    "kind": "first_attempt",
+    "question": "You are given a singly linked list. Implement a function to reverse the list without modifying the original input. Return a new linked list that is the reversed version of the input. Example: Given the linked list 1 -> 2 -> 3 -> None, your function should return a new linked list 3 -> 2 -> 1 -> None.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 1,
+    "seq": 5,
+    "t_end": 1797484253.456481,
+    "kind": "first_attempt",
+    "question": "You are working on a legacy system where recursion is limited to a maximum depth of 1000 levels due to stack size restrictions. You need to reverse a singly linked list without using any iterative constructs (like loops). Implement a recursive function to achieve this. The function should handle a linked list of integers and return the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 2,
+    "seq": 6,
+    "t_end": 1797484256.573142,
+    "kind": "first_attempt",
+    "question": "Given a singly linked list representing a sequence of integers, reverse the list using an auxiliary stack. The linked list is represented as a list of integers where each integer is a node in the list. Reverse the linked list and return the reversed list as a new list of integers. For example, given the list [1, 2, 3, 4], the reversed list should be [4, 3, 2, 1]. Implement this function in Python.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 3,
+    "seq": 7,
+    "t_end": 1797484256.659615,
+    "kind": "first_attempt",
+    "question": "Imagine you are working for a software company that manages a large database of user profiles. Each user profile is represented as a node in a singly linked list, where each node contains a user's ID and a pointer to the next node. Your company's data protection team has requested a feature to reverse the order of user profiles in the database for security reasons. You need to write a function to reverse the linked list of user profiles.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 4,
+    "seq": 8,
+    "t_end": 1797484298.757431,
+    "kind": "first_attempt",
+    "question": "You are a software engineer at a financial institution that handles a large number of transaction records. Each transaction is represented as a node in a singly linked list, where each node contains a transaction ID and a pointer to the next node. The transactions need to be processed in reverse order for auditing purposes. You need to write a recursive function to reverse the linked list of transactions.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 5,
+    "seq": 9,
+    "t_end": 1797484301.4991832,
+    "kind": "first_attempt",
+    "question": "You are developing a system that requires sorting a list of user data to optimize search performance. Each piece of user data is stored in a node of a singly linked list. To simplify the sorting process, you decide to reverse the linked list before proceeding with sorting. Write a function to reverse a singly linked list using an auxiliary stack. The function should return the head of the reversed linked list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 6,
+    "seq": 10,
+    "t_end": 1797484309.0601668,
+    "kind": "first_attempt",
+    "question": "You are given a singly linked list representing a sequence of DNA bases (A, T, C, G). Your task is to write a function that reverses the linked list while preserving the original structure of the list. The function should return a new linked list that is the reverse of the input. Example: Given the linked list A -> T -> C -> G -> None, your function should return a new linked list G -> C -> T -> A -> None.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 7,
+    "seq": 11,
+    "t_end": 1797484310.489887,
+    "kind": "first_attempt",
+    "question": "Implement a function `reverse_linked_list` that takes a singly linked list represented by a head node and reverses the list iteratively. Each node contains an integer value and a pointer to the next node. The function should return the new head of the reversed list. If the input list is empty, the function should return `None`.\n\nExample:\n- Input: 1 -> 2 -> 3 -> 4 -> None\n- Output: 4 -> 3 -> 2 -> 1 -> None\n\nWrite the function and provide test cases to validate its correctness.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 8,
+    "seq": 12,
+    "t_end": 1797484425.8138409,
+    "kind": "first_attempt",
+    "question": "Given a singly linked list, reverse it iteratively. The linked list is represented by a head node where each node contains an integer value and a pointer to the next node. Implement the function `reverse_linked_list` in Python.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 9,
+    "seq": 13,
+    "t_end": 1797484432.049503,
+    "kind": "first_attempt",
+    "question": "You are a developer working on a project that requires reversing a linked list of integers. Each node in the list contains a single integer value and a pointer to the next node. Your task is to implement a recursive function to reverse the linked list. The function should take the head of the original list as input and return the head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 1 -> 2 -> 3 -> None and 4 -> 5 -> None.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 7,
+      "semantic": 0.9147,
+      "lexical": 0.4048
+    }
+  },
+  {
+    "idx": 10,
+    "seq": 14,
+    "t_end": 1797484432.953415,
+    "kind": "first_attempt",
+    "question": "A computer system needs to process a series of events in reverse chronological order to diagnose a recent anomaly. Each event is represented as a node in a singly linked list, where each node contains an event ID and a pointer to the next node. Implement a function to reverse the linked list without modifying the original input. Return a new linked list that is the reversed version of the input. Example: Given the linked list 3 -> 2 -> 1 -> None, your function should return a new linked list 1 -> 2 -> 3 -> None.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 11,
+    "seq": 15,
+    "t_end": 1797484434.564596,
+    "kind": "first_attempt",
+    "question": "You are working for a logistics company that needs to track delivery routes in reverse order. Each delivery location is represented as a node in a singly linked list, where each node contains the location ID and a pointer to the next node. The deliveries need to be processed in reverse order for route optimization. Write a function to reverse the linked list of delivery locations using an auxiliary stack. The function should return the head of the reversed linked list. If the input list is empty, the function should return `None`.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 12,
+    "seq": 16,
+    "t_end": 1797484467.7514398,
+    "kind": "first_attempt",
+    "question": "You are tasked with reversing a singly linked list representing a sequence of integers. Each node in the list contains an integer value and a pointer to the next node. Implement the function `reverse_linked_list` in Python to reverse the linked list iteratively. The function should take the head of the original list as input and return the head of the reversed list. If the input list is empty, the function should return `None`.\n\nExample:\nGiven the linked list 4 -> 2 -> 7 -> 1 -> None, your function should return a new linked list 1 -> 7 -> 2 -> 4 -> None.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 2,
+      "semantic": 0.8853,
+      "lexical": 0.4545
+    }
+  },
+  {
+    "idx": 13,
+    "seq": 17,
+    "t_end": 1797484471.47328,
+    "kind": "first_attempt",
+    "question": "You are managing a stack of books on a shelf. Each book is represented as a node in a singly linked list, where each node contains the book's title and a pointer to the next book. You need to write a function to reverse the order of the books on the shelf using an auxiliary stack. The function should return the head of the reversed list. If the stack is empty, the function should return `None`.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 14,
+    "seq": 18,
+    "t_end": 1797484473.5147111,
+    "kind": "first_attempt",
+    "question": "Given a singly linked list representing a sequence of student scores, write a function to reverse the linked list using recursion. The function should return the head of the reversed linked list. If the input list is empty, the function should return `None`. Test the function with the following cases: 85 -> 92 -> 78 -> None and 65 -> None.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 9,
+      "semantic": 0.891,
+      "lexical": 0.3
+    }
+  },
+  {
+    "idx": 15,
+    "seq": 19,
+    "t_end": 1797484515.052433,
+    "kind": "regeneration",
+    "question": "Given a singly linked list, implement a function to reverse it. The original list must not be modified. Return a new linked list that is the reversed version of the input. Example: Given the linked list 1 -> 2 -> 3 -> None, your function should return a new linked list 3 -> 2 -> 1 -> None.",
+    "partial_parse": false,
+    "parent_question": "You are given a singly linked list. Implement a function to reverse the list without modifying the original input. Return a new linked list that is the reversed version of the input. Example: Given the linked list 1 -> 2 -> 3 -> None, your function should return a new linked list 3 -> 2 -> 1 -> None.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.87 against the seed question (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.87 semantic similarity to the seed reads as a paraphrase (max 0.86)",
+      "[PS8 structural] answer key describes a solution instead of giving one: a coding question needs a complete reference implementation in code"
+    ],
+    "parent_idx": 0,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 0,
+      "semantic": 0.9693,
+      "lexical": 0.75
+    }
+  },
+  {
+    "idx": 16,
+    "seq": 20,
+    "t_end": 1797484530.469368,
+    "kind": "regeneration",
+    "question": "You are tasked with implementing a function to reverse a singly linked list. The linked list is represented by a head node, where each node contains an integer value and a pointer to the next node. You are given a partial implementation of the function, but it contains errors. Your goal is to identify and correct the errors to properly reverse the linked list.",
+    "partial_parse": false,
+    "parent_question": "Given a singly linked list, reverse it iteratively. The linked list is represented by a head node where each node contains an integer value and a pointer to the next node. Implement the function `reverse_linked_list` in Python.",
+    "rejection_reasons": [
+      "[PS8 structural] not a meaningful variation: 0.80 semantic similarity to the seed reads as a paraphrase (max 0.80)"
+    ],
+    "parent_idx": 8,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 17,
+    "seq": 21,
+    "t_end": 1797484542.268918,
+    "kind": "regeneration",
+    "question": "You are given a singly linked list where each node contains an integer value. Your task is to write an iterative function to reverse the order of nodes in the linked list. The function should return the new head of the reversed list. If the input list is empty, the function should return `None`.\n\nExample:\n- Input: 1 -> 2 -> 3 -> 4 -> None\n- Output: 4 -> 3 -> 2 -> 1 -> None\n\nWrite the function and provide test cases to validate its correctness.",
+    "partial_parse": false,
+    "parent_question": "Implement a function `reverse_linked_list` that takes a singly linked list represented by a head node and reverses the list iteratively. Each node contains an integer value and a pointer to the next node. The function should return the new head of the reversed list. If the input list is empty, the function should return `None`.\n\nExample:\n- Input: 1 -> 2 -> 3 -> 4 -> None\n- Output: 4 -> 3 -> 2 -> 1 -> None\n\nWrite the function and provide test cases to validate its correctness.",
+    "rejection_reasons": [
+      "[PS8 structural] not a meaningful variation: 0.81 semantic similarity to the seed reads as a paraphrase (max 0.80)"
+    ],
+    "parent_idx": 7,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 7,
+      "semantic": 0.886,
+      "lexical": 0.6286
+    }
+  },
+  {
+    "idx": 18,
+    "seq": 22,
+    "t_end": 1797484550.153068,
+    "kind": "regeneration",
+    "question": "You are a chef preparing a menu for a special event. Each dish is represented as a node in a singly linked list, where each node contains a dish name and a pointer to the next dish. The chef needs to serve the dishes in reverse order for a unique dining experience. Write a function to reverse the linked list of dishes without altering the original list. Return a new linked list that is the reverse of the input. Example: Given the linked list 'Steak' -> 'Salmon' -> 'Pasta' -> None, your function should return a new linked list 'Pasta' -> 'Salmon' -> 'Steak' -> None.",
+    "partial_parse": false,
+    "parent_question": "You are given a singly linked list representing a sequence of DNA bases (A, T, C, G). Your task is to write a function that reverses the linked list while preserving the original structure of the list. The function should return a new linked list that is the reverse of the input. Example: Given the linked list A -> T -> C -> G -> None, your function should return a new linked list G -> C -> T -> A -> None.",
+    "rejection_reasons": [
+      "[PS8 structural] not a meaningful variation: 0.81 semantic similarity to the seed reads as a paraphrase (max 0.80)",
+      "[PS8 structural] solution method mismatch: planned non-destructive rebuild, but the answer key does not use it"
+    ],
+    "parent_idx": 6,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 19,
+    "seq": 23,
+    "t_end": 1797484583.453841,
+    "kind": "regeneration",
+    "question": "You are a software developer working on a project that requires processing a sequence of student grades in reverse order. Each grade is represented as a node in a singly linked list, where each node contains a grade value and a pointer to the next node. Your task is to implement an iterative function to reverse the linked list of grades. The function should take the head of the original list as input and return the head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 85 -> 92 -> 78 -> None and 65 -> 90 -> 88 -> 75 -> None.",
+    "partial_parse": false,
+    "parent_question": "You are tasked with reversing a singly linked list representing a sequence of integers. Each node in the list contains an integer value and a pointer to the next node. Implement the function `reverse_linked_list` in Python to reverse the linked list iteratively. The function should take the head of the original list as input and return the head of the reversed list. If the input list is empty, the function should return `None`.\n\nExample:\nGiven the linked list 4 -> 2 -> 7 -> 1 -> None, your function should return a new linked list 1 -> 7 -> 2 -> 4 -> None.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.91 against the earlier variation in this run (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.81 semantic similarity to the seed reads as a paraphrase (max 0.80)"
+    ],
+    "parent_idx": 12,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 14,
+      "semantic": 0.8707,
+      "lexical": 0.413
+    }
+  },
+  {
+    "idx": 20,
+    "seq": 24,
+    "t_end": 1797484587.6109881,
+    "kind": "regeneration",
+    "question": "You are a game developer tasked with implementing a feature that reverses the order of game levels in a linked list. Each node in the list represents a level, and each level has a unique identifier. Write a recursive function to reverse the linked list of levels. The function should return the new head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 101 -> 102 -> 103 -> None and 201 -> None.",
+    "partial_parse": false,
+    "parent_question": "Given a singly linked list representing a sequence of student scores, write a function to reverse the linked list using recursion. The function should return the head of the reversed linked list. If the input list is empty, the function should return `None`. Test the function with the following cases: 85 -> 92 -> 78 -> None and 65 -> None.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.89 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 14,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 9,
+      "semantic": 0.8649,
+      "lexical": 0.3478
+    }
+  },
+  {
+    "idx": 21,
+    "seq": 25,
+    "t_end": 1797484647.875505,
+    "kind": "regeneration",
+    "question": "You are managing a queue of customers in a bank. Each customer is represented as a node in a singly linked list, where each node contains a customer's name and a pointer to the next customer. The bank manager needs to process the customers in reverse order for a special service. Write a function to reverse the linked list of customers without altering the original list. Return a new linked list that is the reverse of the input. Example: Given the linked list 'Alice' -> 'Bob' -> 'Charlie' -> None, your function should return a new linked list 'Charlie' -> 'Bob' -> 'Alice' -> None.",
+    "partial_parse": false,
+    "parent_question": "You are a chef preparing a menu for a special event. Each dish is represented as a node in a singly linked list, where each node contains a dish name and a pointer to the next dish. The chef needs to serve the dishes in reverse order for a unique dining experience. Write a function to reverse the linked list of dishes without altering the original list. Return a new linked list that is the reverse of the input. Example: Given the linked list 'Steak' -> 'Salmon' -> 'Pasta' -> None, your function should return a new linked list 'Pasta' -> 'Salmon' -> 'Steak' -> None.",
+    "rejection_reasons": [
+      "[PS8 structural] solution method mismatch: planned non-destructive rebuild, but the answer key does not use it"
+    ],
+    "parent_idx": 18,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 22,
+    "seq": 26,
+    "t_end": 1797484660.3471181,
+    "kind": "regeneration",
+    "question": "You are tasked with reversing a singly linked list. However, you must ensure that the original list remains unchanged. Instead of modifying the existing nodes, you must create a new linked list that contains the elements in reverse order. Implement a function to achieve this. The function should take the head of the original linked list as input and return the head of the reversed linked list. If the input list is empty, the function should return `None`. Test the function with the following cases: 1 -> 2 -> 3 -> None and 4 -> 5 -> None.",
+    "partial_parse": false,
+    "parent_question": "Given a singly linked list, implement a function to reverse it. The original list must not be modified. Return a new linked list that is the reversed version of the input. Example: Given the linked list 1 -> 2 -> 3 -> None, your function should return a new linked list 3 -> 2 -> 1 -> None.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.88 against the seed question (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.88 semantic similarity to the seed reads as a paraphrase (max 0.80)",
+      "[PS8 structural] solution method mismatch: planned non-destructive rebuild, but the answer key does not use it"
+    ],
+    "parent_idx": 15,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 0,
+      "semantic": 0.8813,
+      "lexical": 0.3235
+    }
+  },
+  {
+    "idx": 23,
+    "seq": 27,
+    "t_end": 1797484681.0431092,
+    "kind": "regeneration",
+    "question": "You have been tasked with reversing a singly linked list for a new project at work. The list is represented by a head node, where each node contains an integer value and a pointer to the next node. You are given a partially implemented function to reverse the list, but it contains errors. Your goal is to identify and correct the errors to properly reverse the linked list. Implement an iterative solution using a loop, not recursion.\n\nExample: Given the linked list 3 -> 2 -> 1 -> None, your function should return a new linked list 1 -> 2 -> 3 -> None.",
+    "partial_parse": false,
+    "parent_question": "You are tasked with implementing a function to reverse a singly linked list. The linked list is represented by a head node, where each node contains an integer value and a pointer to the next node. You are given a partial implementation of the function, but it contains errors. Your goal is to identify and correct the errors to properly reverse the linked list.",
+    "rejection_reasons": [
+      "[PS8 structural] not a meaningful variation: 0.81 semantic similarity to the seed reads as a paraphrase (max 0.80)"
+    ],
+    "parent_idx": 16,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 9,
+      "semantic": 0.8731,
+      "lexical": 0.3125
+    }
+  },
+  {
+    "idx": 24,
+    "seq": 28,
+    "t_end": 1797484700.6772711,
+    "kind": "regeneration",
+    "question": "You are developing a software module that processes a sequence of transaction records in reverse chronological order. Each transaction is stored in a node of a singly linked list, where each node contains the transaction ID and a pointer to the next node. Write an iterative function to reverse the linked list of transactions. The function should return the new head of the reversed list. If the input list is empty, the function should return `None`.\n\nExample:\n- Input: 1001 -> 1002 -> 1003 -> None\n- Output: 1003 -> 1002 -> 1001 -> None\n\nWrite the function and provide test cases to validate its correctness.",
+    "partial_parse": true,
+    "parent_question": "You are given a singly linked list where each node contains an integer value. Your task is to write an iterative function to reverse the order of nodes in the linked list. The function should return the new head of the reversed list. If the input list is empty, the function should return `None`.\n\nExample:\n- Input: 1 -> 2 -> 3 -> 4 -> None\n- Output: 4 -> 3 -> 2 -> 1 -> None\n\nWrite the function and provide test cases to validate its correctness.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.88 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 17,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 25,
+    "seq": 29,
+    "t_end": 1797484705.254934,
+    "kind": "regeneration",
+    "question": "You are implementing a feature in a document management system that requires reversing the order of documents in a linked list. Each node in the list represents a document, and each document has a unique ID. Write a recursive function to reverse the linked list of documents. The function should return the new head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 1001 -> 1002 -> 1003 -> None and 2001 -> None.",
+    "partial_parse": false,
+    "parent_question": "You are a game developer tasked with implementing a feature that reverses the order of game levels in a linked list. Each node in the list represents a level, and each level has a unique identifier. Write a recursive function to reverse the linked list of levels. The function should return the new head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 101 -> 102 -> 103 -> None and 201 -> None.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.86 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 20,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  }
+]

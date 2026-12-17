@@ -1,0 +1,193 @@
+{
+  "run_id": "20261217T061017Z_count30_eb",
+  "label": "count30_eb",
+  "git_sha": "22148f6e62b956cc81b3209c45531aa7ba77ac40",
+  "condition": {
+    "bank": "empty",
+    "bank_size": 0,
+    "seed": "Write a function to reverse a singly linked list.",
+    "domain": "programming"
+  },
+  "model": {
+    "name": "qwen2.5-coder:7b",
+    "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+    "ollama_version": "0.35.0",
+    "ollama_env": {
+      "OLLAMA_NUM_PARALLEL": "4"
+    },
+    "generation_temperature": 0.85,
+    "generation_top_p": 0.95,
+    "regeneration_temperature": 0.6,
+    "generation_concurrency": 4,
+    "max_regeneration_attempts": 2
+  },
+  "thresholds": {
+    "duplicate_semantic_max": 0.86,
+    "duplicate_lexical_max": 0.75,
+    "concept_min_overlap": 0.18,
+    "concept_min_semantic": 0.4,
+    "difficulty_tolerance": 0.2
+  },
+  "time": {
+    "wall_s": 972.73,
+    "timings_ms": {
+      "ps8.seed_parsing": 5330.15,
+      "ps8.variation_planning": 0.81,
+      "ps8.generation": 368709.66,
+      "ps8.structural_validation": 1828.82,
+      "ps8.regeneration": 432415.98,
+      "total_ms": 808343.59
+    },
+    "s_per_accepted": 37.41,
+    "stage3_target_60_in_300s_met": null,
+    "generate_calls": 51,
+    "model_total_duration_s": 2865.5,
+    "model_eval_tokens": 17700
+  },
+  "counts": {
+    "requested": 30,
+    "generated_count_api": 30,
+    "accepted": 26,
+    "rejected_final": 4,
+    "regeneration_attempts": 20,
+    "regenerated_accepted": 10,
+    "captured_candidates": 50,
+    "captured_first_attempts": 30,
+    "captured_regenerations": 20,
+    "unparseable_model_outputs": 0,
+    "other_model_calls": 1
+  },
+  "duplicates": {
+    "thresholds": {
+      "semantic_ge": 0.86,
+      "lexical_jaccard_ge": 0.75
+    },
+    "order": "model completion time",
+    "all_candidates": {
+      "n": 50,
+      "duplicates": 20,
+      "rate": 0.4,
+      "of_which_match_own_lineage": 0,
+      "of_which_match_another_candidate": 20
+    },
+    "all_candidates_symmetric": {
+      "n": 50,
+      "in_any_duplicate_pair": 28,
+      "rate": 0.56
+    },
+    "first_attempts_only": {
+      "n": 30,
+      "rate": 0.3333
+    },
+    "returned_by_api": 0.0,
+    "accepted_recomputed": {
+      "n": 26,
+      "rate": 0.0,
+      "matches_api": true
+    },
+    "accepted_strict_margin": {
+      "semantic_ge": 0.8,
+      "lexical_jaccard_ge": 0.75,
+      "rate": 0.3077
+    },
+    "accepted_nearest_neighbour_similarity": {
+      "n": 26,
+      "min": 0.6686,
+      "median": 0.8154,
+      "max": 0.8575,
+      "mean": 0.8006
+    },
+    "candidates_near_duplicate_of_seed": 3,
+    "candidates_near_duplicate_of_stored_bank": 0,
+    "stored_bank_size": 0
+  },
+  "difficulty": {
+    "seed_score": 0.51,
+    "matched": 26,
+    "abs_delta": {
+      "n": 26,
+      "min": 0.04,
+      "median": 0.04,
+      "max": 0.04,
+      "mean": 0.04
+    },
+    "variation_scores": {
+      "n": 26,
+      "min": 0.55,
+      "median": 0.55,
+      "max": 0.55,
+      "mean": 0.55
+    },
+    "distinct_scores": 1,
+    "rejection_reasons_difficulty": 0
+  },
+  "concept": {
+    "preserved": 26,
+    "keyword_overlap": {
+      "n": 26,
+      "min": 0.4,
+      "median": 0.4,
+      "max": 1.0,
+      "mean": 0.4615
+    },
+    "semantic_to_objective": {
+      "n": 26,
+      "min": 0.6002,
+      "median": 0.7093,
+      "max": 0.8937,
+      "mean": 0.7141
+    },
+    "rejection_reasons_concept": 2
+  },
+  "answer_key_availability": {
+    "present_nonempty": 26,
+    "is_code": 26,
+    "substantive": 26,
+    "with_test_cases": 26,
+    "note": "availability and form only; correctness is the separate `answers` measurement"
+  },
+  "validation": {
+    "accepted_checks_passed": {
+      "concept": 26,
+      "difficulty": 26,
+      "not_duplicate": 26,
+      "meaningful_variation": 26,
+      "method_in_answer": 26,
+      "strategy_followed": 14
+    },
+    "rejection_reason_categories": {
+      "duplicate": 22,
+      "paraphrase_of_seed": 5,
+      "solution_method": 5,
+      "concept_or_objective": 2,
+      "answer_key": 2
+    },
+    "rejection_reasons_total": 36
+  },
+  "distribution": {
+    "strategy": {
+      "constraint": 6,
+      "parameter": 6,
+      "representation": 3,
+      "scenario": 6,
+      "structure": 5
+    },
+    "method": {
+      "auxiliary": 7,
+      "iterative": 7,
+      "rebuild": 5,
+      "recursive": 7
+    }
+  },
+  "contract_errors": [],
+  "integrity": {
+    "returned_questions": 38,
+    "missing_from_capture": 0,
+    "missing_examples": [],
+    "production_data_unchanged": true,
+    "work_data_changed_files": [
+      "audit_logs.json",
+      "question_bank.json"
+    ]
+  }
+}

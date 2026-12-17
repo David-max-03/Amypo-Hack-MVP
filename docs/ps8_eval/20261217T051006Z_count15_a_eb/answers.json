@@ -1,0 +1,112 @@
+{
+  "run_id": "20261217T051006Z_count15_a_eb",
+  "measured": "2026-12-17T06:40:12Z",
+  "n": 11,
+  "status_counts": {
+    "PASS": 3,
+    "FAIL": 4,
+    "UNVERIFIABLE": 4
+  },
+  "results": [
+    {
+      "id": "q_b060717e59",
+      "status": "PASS",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 8,
+      "failure_reason": null,
+      "premise": null
+    },
+    {
+      "id": "q_5e7d3d217d",
+      "status": "FAIL",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 8,
+      "failure_reason": "1 of 1 listed test cases have a wrong expected output",
+      "premise": null
+    },
+    {
+      "id": "q_cd241fb308",
+      "status": "PASS",
+      "method": "execution",
+      "tests_run": 6,
+      "tests_passed": 6,
+      "failure_reason": null,
+      "premise": null
+    },
+    {
+      "id": "q_b8fc10cab7",
+      "status": "UNVERIFIABLE",
+      "method": "execution",
+      "tests_run": 1,
+      "tests_passed": 0,
+      "failure_reason": "the answer and the independent reference disagree on 1 of 1 inputs and a second reference did not settle it",
+      "premise": null
+    },
+    {
+      "id": "q_6d99be341b",
+      "status": "FAIL",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 2,
+      "failure_reason": "the answer fails 6 of 8 executed test inputs",
+      "premise": null
+    },
+    {
+      "id": "q_40499f2fd0",
+      "status": "PASS",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 8,
+      "failure_reason": null,
+      "premise": null
+    },
+    {
+      "id": "q_8fcccbb2fc",
+      "status": "FAIL",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 2,
+      "failure_reason": "the answer fails 6 of 8 executed test inputs",
+      "premise": null
+    },
+    {
+      "id": "q_f76d548c06",
+      "status": "FAIL",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 1,
+      "failure_reason": "the answer fails 7 of 8 executed test inputs",
+      "premise": null
+    },
+    {
+      "id": "q_b94ac6ccb6",
+      "status": "UNVERIFIABLE",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 1,
+      "failure_reason": "the answer and the independent reference disagree on 7 of 8 inputs and a second reference did not settle it",
+      "premise": null
+    },
+    {
+      "id": "q_ded73d4c90",
+      "status": "UNVERIFIABLE",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 0,
+      "failure_reason": "the answer and the independent reference disagree on 8 of 8 inputs and a second reference did not settle it",
+      "premise": null
+    },
+    {
+      "id": "q_92d96ad372",
+      "status": "UNVERIFIABLE",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 0,
+      "failure_reason": "the answer and the independent reference disagree on 8 of 8 inputs and a second reference did not settle it",
+      "premise": null
+    }
+  ],
+  "note": "Separate from the generation metrics. reliability=None, so grounding-type checks get no PS2 input."
+}

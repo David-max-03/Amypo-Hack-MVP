@@ -1,0 +1,68 @@
+{
+  "label": "count30_eb",
+  "run_id": "20261217T061017Z_count30_eb",
+  "started": "2026-12-17T06:10:17Z",
+  "git_sha": "22148f6e62b956cc81b3209c45531aa7ba77ac40",
+  "backend_code_clean": true,
+  "seed": "Write a function to reverse a singly linked list.",
+  "domain": "programming",
+  "bank": "empty",
+  "bank_size": 0,
+  "snapshot": "/var/folders/qd/77c7_0t55y1f85tm7jx5x3ch0000gn/T/amypo-ps8-eval/snapshot/22148f6e62b956cc81b3209c45531aa7ba77ac40",
+  "snapshot_files": {
+    "audit_logs.json": "b61fd19b70ffc76f169d958c1917d696057660ee6175039e712706f0a955ab9e",
+    "demo/demo_scenario.json": "56ad3c44a326c61b4282fb6b5afd18fd2e359cb012baf32db29551c9b3e25f09",
+    "demo/problematic_responses.json": "7b70b4a43471f23a45e892d050fdce9186d0f1fc5cc9f012f02d43558a4371fd",
+    "question_bank.json": "aec4ab9db61a9f86e5aa168e9e2c8d42d49481fedd6447ef88dfaf376ee550f7",
+    "reference_corpus.json": "b3afd9c8e2712bc047428be5c1c806d6f401a52cbed7b2b58fc1047e262adbda",
+    "review_queue.json": "539d353d94bdaef6835a33aa61b1ce14e9b61d92ae2fabcec580c365c0633bc9",
+    "validation_report.json": "54843bdd8e69d074ae0d74814da0f2cdfd26f8b50273469a40bc97dc5750a64d"
+  },
+  "work_data_dir": "/var/folders/qd/77c7_0t55y1f85tm7jx5x3ch0000gn/T/amypo-ps8-eval/runs/20261217T061017Z_count30_eb/data",
+  "eval_backend": "http://127.0.0.1:8001",
+  "proxy": "http://127.0.0.1:11435 -> http://127.0.0.1:11434",
+  "env_overrides": {
+    "AMYPO_DATA_DIR": "/var/folders/qd/77c7_0t55y1f85tm7jx5x3ch0000gn/T/amypo-ps8-eval/runs/20261217T061017Z_count30_eb/data",
+    "AMYPO_OLLAMA_HOST": "http://127.0.0.1:11435",
+    "AMYPO_GENERATION_CONCURRENCY": "4"
+  },
+  "machine": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "hw_model": "Mac17,3",
+    "cpu": "Apple M5",
+    "memory_bytes": "17179869184",
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24510563)\t95%; AC attached; not charging present: true",
+    "low_power_mode": "lowpowermode         0",
+    "python": "3.12.15"
+  },
+  "ollama": {
+    "host": "http://127.0.0.1:11434",
+    "version": "0.35.0",
+    "model": "qwen2.5-coder:7b",
+    "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "7.6B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 32768,
+      "embedding_length": 3584
+    },
+    "process_env": {
+      "OLLAMA_NUM_PARALLEL": "4"
+    }
+  },
+  "dry_run": false,
+  "http_status": 200,
+  "wall_s": 972.73,
+  "finished": "2026-12-17T06:26:40Z",
+  "production_data_unchanged": true,
+  "work_data_changed_files": [
+    "audit_logs.json",
+    "question_bank.json"
+  ]
+}

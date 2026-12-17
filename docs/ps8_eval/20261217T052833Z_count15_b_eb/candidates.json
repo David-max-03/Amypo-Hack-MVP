@@ -1,0 +1,480 @@
+[
+  {
+    "idx": 0,
+    "seq": 4,
+    "t_end": 1797485343.88164,
+    "kind": "first_attempt",
+    "question": "At a small tech startup, you are tasked with managing a list of users. The list is currently organized in the order they were added, but now you need to display them in reverse order for a report. Each user is represented by a node in a singly linked list. Write a function to reverse the list of users.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 1,
+    "seq": 5,
+    "t_end": 1797485346.180917,
+    "kind": "first_attempt",
+    "question": "Given a singly linked list with values [1, 2, 3, 4, 5], write a function to reverse the list and return the new list. The original list must not be modified. Return the head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 2,
+    "seq": 6,
+    "t_end": 1797485352.205034,
+    "kind": "first_attempt",
+    "question": "Implement a recursive function to reverse a singly linked list. The function must be named `reverse_linked_list` and must not use any loops. You are not allowed to modify the `ListNode` class or create any new data structures. Your function should take a single parameter: the head of the linked list. The function should return the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 3,
+    "seq": 7,
+    "t_end": 1797485356.821461,
+    "kind": "first_attempt",
+    "question": "Given a singly linked list representing a sequence of integers, write a function to reverse the list using an auxiliary stack. The linked list is represented by a class `Node` where each node contains an integer `val` and a pointer `next` to the next node. The function should return the new head of the reversed list. For example, given the list 1 -> 2 -> 3, the function should return 3 -> 2 -> 1.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 4,
+    "seq": 8,
+    "t_end": 1797485391.043703,
+    "kind": "first_attempt",
+    "question": "You are given a singly linked list representing a sequence of integers. Your task is to write a function that reverses the linked list using an iterative approach. Each node in the linked list contains an integer value and a pointer to the next node. The function should return the new head of the reversed list.\n\nFor example, given the list 1 -> 2 -> 3, the function should return 3 -> 2 -> 1.\n\nWrite the function `reverse_linked_list` that takes the head of the linked list as a parameter and returns the head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 3,
+      "semantic": 0.8986,
+      "lexical": 0.5312
+    }
+  },
+  {
+    "idx": 5,
+    "seq": 9,
+    "t_end": 1797485392.326886,
+    "kind": "first_attempt",
+    "question": "You are the head of a software development team working on a project for a large e-commerce platform. The team is tasked with improving the performance of the product recommendations system. To optimize the system, the team decides to reverse the order of the recently viewed products list for each user. The list is currently stored as a singly linked list, where each node represents a product. Your task is to implement a recursive function that will reverse the list of recently viewed products for a specific user. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 6,
+    "seq": 10,
+    "t_end": 1797485392.995546,
+    "kind": "first_attempt",
+    "question": "You are given a singly linked list representing a sequence of integers. Each node in the list contains an integer value. Your task is to write a function that reverses the list without modifying the original list. The function should return the new head of the reversed list. For example, if the input list is 1 -> 2 -> 3, the function should return 3 -> 2 -> 1.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 1,
+      "semantic": 0.882,
+      "lexical": 0.2692
+    }
+  },
+  {
+    "idx": 7,
+    "seq": 11,
+    "t_end": 1797485399.224531,
+    "kind": "first_attempt",
+    "question": "You are an AI assistant that needs to provide a reversed list of historical events for a timeline feature. You are given a singly linked list where each node represents an event with a `name` and a `date`. Your task is to reverse the list and return the new list. You must use an auxiliary stack to store the events. Each event node is represented by a class `Event` where each event contains a `name` (string) and a `date` (integer). Your function should return the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 8,
+    "seq": 12,
+    "t_end": 1797485444.860061,
+    "kind": "first_attempt",
+    "question": "You are a software developer tasked with reversing the order of a list of tasks to be completed. The tasks are stored in a singly linked list, where each node represents a task with a description and a priority. Your goal is to implement a recursive function to reverse the list of tasks. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified.\n\nWrite the function `reverse_tasks` that takes the head of the linked list as a parameter and returns the head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 9,
+    "seq": 13,
+    "t_end": 1797485447.369799,
+    "kind": "first_attempt",
+    "question": "You are the chief data engineer for a financial institution. The team is tasked with improving the security of a list of customer transactions stored as a singly linked list. To enhance security, the team decides to reverse the order of the transactions list for each user. The list is currently stored as a singly linked list, where each node represents a transaction. Your task is to implement a function that will reverse the list of transactions for a specific user. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 10,
+    "seq": 14,
+    "t_end": 1797485452.494903,
+    "kind": "first_attempt",
+    "question": "You are given a singly linked list representing a sequence of integers. Your task is to write a function that reverses the linked list using an iterative approach. Each node in the linked list contains an integer value and a pointer to the next node. The function should return the new head of the reversed list. For example, given the list 1 -> 2 -> 3, the function should return 3 -> 2 -> 1.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 3,
+      "semantic": 0.8929,
+      "lexical": 0.5862
+    }
+  },
+  {
+    "idx": 11,
+    "seq": 15,
+    "t_end": 1797485460.816173,
+    "kind": "first_attempt",
+    "question": "You are a database administrator for a large e-commerce platform. The platform stores customer orders as a singly linked list, where each node represents an order and contains the order ID and customer ID. To improve data retrieval efficiency, the platform decides to reverse the order of the orders for each customer. Your task is to implement a function that reverses the linked list of orders for a specific customer. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. Each order node is represented by a class `Order` where each order contains an `order_id` (integer) and `customer_id` (integer). Write the function `reverse_orders` that takes the head of the linked list and the customer ID as parameters and returns the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 12,
+    "seq": 16,
+    "t_end": 1797485511.991531,
+    "kind": "first_attempt",
+    "question": "You are a software engineer working on a module that processes a sequence of user activities. The activities are stored as a singly linked list, where each node represents an activity with a timestamp and a description. Your task is to write a recursive function to reverse the linked list of activities. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 13,
+    "seq": 17,
+    "t_end": 1797485518.672368,
+    "kind": "first_attempt",
+    "question": "You are a software developer tasked with reversing the order of a list of emails received by a user. The emails are stored in a singly linked list, where each node represents an email and contains the sender's email address and the email subject. Your goal is to implement a function to reverse the list of emails received by the user. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. Each email node is represented by a class `Email` where each email contains a `sender` (string) and `subject` (string). Write the function `reverse_emails` that takes the head of the linked list as a parameter and returns the head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 14,
+    "seq": 18,
+    "t_end": 1797485536.0548322,
+    "kind": "first_attempt",
+    "question": "You are a software engineer working on a social media platform. The platform stores posts as a singly linked list, where each node represents a post and contains a post ID and the user ID. To improve user experience, the platform decides to reverse the order of posts for each user. Your task is to implement a function that reverses the linked list of posts for a specific user. The function should take the head of the linked list and the user ID as parameters and return the new head of the reversed list. The original list must not be modified. Each post node is represented by a class `Post` where each post contains a `post_id` (integer) and `user_id` (integer). Write the function `reverse_user_posts` that takes the head of the linked list and the user ID as parameters and returns the new head of the reversed list.",
+    "partial_parse": true,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 15,
+    "seq": 19,
+    "t_end": 1797485565.852439,
+    "kind": "first_attempt",
+    "question": "You are an AI assistant that needs to reverse a list of historical events for a timeline feature. You are given a singly linked list where each node represents an event with a `name` and a `date`. Your task is to reverse the list and return the new list. You must use an auxiliary stack to store the events. Each event node is represented by a class `Event` where each event contains a `name` (string) and a `date` (integer). Your function should return the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 7,
+      "semantic": 0.9957,
+      "lexical": 0.9697
+    }
+  },
+  {
+    "idx": 16,
+    "seq": 20,
+    "t_end": 1797485618.182146,
+    "kind": "regeneration",
+    "question": "You are a software engineer tasked with reversing the order of a list of tasks to be completed. The tasks are stored in a singly linked list, where each node represents a task with a description and a priority. Your goal is to implement a function to reverse the list of tasks. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified.",
+    "partial_parse": false,
+    "parent_question": "You are given a singly linked list representing a sequence of integers. Your task is to write a function that reverses the linked list using an iterative approach. Each node in the linked list contains an integer value and a pointer to the next node. The function should return the new head of the reversed list.\n\nFor example, given the list 1 -> 2 -> 3, the function should return 3 -> 2 -> 1.\n\nWrite the function `reverse_linked_list` that takes the head of the linked list as a parameter and returns the head of the reversed list.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.90 against the earlier variation in this run (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.83 semantic similarity to the seed reads as a paraphrase (max 0.80)"
+    ],
+    "parent_idx": 4,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 8,
+      "semantic": 0.9367,
+      "lexical": 0.8235
+    }
+  },
+  {
+    "idx": 17,
+    "seq": 21,
+    "t_end": 1797485622.6470022,
+    "kind": "regeneration",
+    "question": "You are a software developer tasked with implementing a function to reverse a singly linked list. However, the function must return a brand-new reversed list without modifying the original list. You are given the head of a singly linked list as input. Your task is to write a function that takes the head of the linked list as a parameter and returns the head of the reversed list. The original list must not be modified. Implement the function `reverse_linked_list`.",
+    "partial_parse": false,
+    "parent_question": "Given a singly linked list with values [1, 2, 3, 4, 5], write a function to reverse the list and return the new list. The original list must not be modified. Return the head of the reversed list.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.89 against the seed question (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.89 semantic similarity to the seed reads as a paraphrase (max 0.80)",
+      "[PS8 structural] solution method mismatch: planned non-destructive rebuild, but the answer key does not use it"
+    ],
+    "parent_idx": 1,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 1,
+      "semantic": 0.8825,
+      "lexical": 0.4167
+    }
+  },
+  {
+    "idx": 18,
+    "seq": 22,
+    "t_end": 1797485635.466521,
+    "kind": "regeneration",
+    "question": "You are a system administrator tasked with organizing a list of user permissions in a new way. The permissions are stored as a singly linked list, where each node represents a permission with a level of access (an integer). Your goal is to implement a function that reverses the order of the permissions list. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. Each permission node is represented by a class `Permission` where each permission contains a `level` (integer). Write the function `reverse_permissions` that takes the head of the linked list as a parameter and returns the head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": "You are given a singly linked list representing a sequence of integers. Each node in the list contains an integer value. Your task is to write a function that reverses the list without modifying the original list. The function should return the new head of the reversed list. For example, if the input list is 1 -> 2 -> 3, the function should return 3 -> 2 -> 1.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.86 against the earlier variation in this run (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.86 semantic similarity to the seed reads as a paraphrase (max 0.80)",
+      "[PS8 structural] solution method mismatch: planned non-destructive rebuild, but the answer key does not use it"
+    ],
+    "parent_idx": 6,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 19,
+    "seq": 23,
+    "t_end": 1797485639.46157,
+    "kind": "regeneration",
+    "question": "You are a software engineer tasked with reversing the order of a list of tasks to be completed. The tasks are stored in a singly linked list, where each node represents a task with a description and a priority. Your goal is to implement an iterative function to reverse the list of tasks. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. The function should be named `reverse_tasks` and should handle an empty list gracefully, returning `None` if the input is `None`.",
+    "partial_parse": false,
+    "parent_question": "You are given a singly linked list representing a sequence of integers. Your task is to write a function that reverses the linked list using an iterative approach. Each node in the linked list contains an integer value and a pointer to the next node. The function should return the new head of the reversed list. For example, given the list 1 -> 2 -> 3, the function should return 3 -> 2 -> 1.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.89 against the earlier variation in this run (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.82 semantic similarity to the seed reads as a paraphrase (max 0.80)"
+    ],
+    "parent_idx": 10,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 8,
+      "semantic": 0.9309,
+      "lexical": 0.7073
+    }
+  },
+  {
+    "idx": 20,
+    "seq": 24,
+    "t_end": 1797485667.6054988,
+    "kind": "regeneration",
+    "question": "You are the head of a software development team working on a project for a large e-commerce platform. The team is tasked with improving the performance of the product recommendations system. To optimize the system, the team decides to reverse the order of the recently viewed products list for each user. The list is currently stored as a singly linked list, where each node represents a product. Your task is to implement a function that will reverse the list of recently viewed products for a specific user using an auxiliary stack. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified.",
+    "partial_parse": false,
+    "parent_question": "You are a database administrator for a large e-commerce platform. The platform stores customer orders as a singly linked list, where each node represents an order and contains the order ID and customer ID. To improve data retrieval efficiency, the platform decides to reverse the order of the orders for each customer. Your task is to implement a function that reverses the linked list of orders for a specific customer. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. Each order node is represented by a class `Order` where each order contains an `order_id` (integer) and `customer_id` (integer). Write the function `reverse_orders` that takes the head of the linked list and the customer ID as parameters and returns the new head of the reversed list.",
+    "rejection_reasons": [
+      "[PS8 structural] solution method not required: the question never asks for a auxiliary stack / array solution, so learners could solve it the usual way"
+    ],
+    "parent_idx": 11,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 5,
+      "semantic": 0.9315,
+      "lexical": 0.9333
+    }
+  },
+  {
+    "idx": 21,
+    "seq": 25,
+    "t_end": 1797485673.155757,
+    "kind": "regeneration",
+    "question": "You are a system administrator tasked with creating a backup of a server's log files. The log files are stored as a singly linked list, where each node represents a log entry with a timestamp and a message. Your goal is to implement a function that will reverse the order of the log entries for each backup. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. Each log entry node is represented by a class `LogEntry` where each log entry contains a `timestamp` (integer) and a `message` (string).",
+    "partial_parse": false,
+    "parent_question": "You are an AI assistant that needs to reverse a list of historical events for a timeline feature. You are given a singly linked list where each node represents an event with a `name` and a `date`. Your task is to reverse the list and return the new list. You must use an auxiliary stack to store the events. Each event node is represented by a class `Event` where each event contains a `name` (string) and a `date` (integer). Your function should return the new head of the reversed list.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 1.00 against the earlier variation in this run (threshold 0.86)",
+      "[PS8 structural] lexical similarity too high: 0.97 against the earlier variation in this run (threshold 0.75)"
+    ],
+    "parent_idx": 15,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 22,
+    "seq": 26,
+    "t_end": 1797485728.68904,
+    "kind": "regeneration",
+    "question": "You are a software engineer tasked with reversing the order of a list of books to be read. The books are stored in a singly linked list, where each node represents a book with a title and an author. Your goal is to implement an iterative function to reverse the list of books. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. Each book node is represented by a class `Book` where each book contains a `title` (string) and an `author` (string). Write the function `reverse_books` that takes the head of the linked list as a parameter and returns the head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": "You are a software engineer tasked with reversing the order of a list of tasks to be completed. The tasks are stored in a singly linked list, where each node represents a task with a description and a priority. Your goal is to implement a function to reverse the list of tasks. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.94 against the earlier variation in this run (threshold 0.86)",
+      "[PS8 structural] lexical similarity too high: 0.82 against the earlier variation in this run (threshold 0.75)"
+    ],
+    "parent_idx": 16,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 23,
+    "seq": 27,
+    "t_end": 1797485733.109685,
+    "kind": "regeneration",
+    "question": "You are a software developer tasked with reversing the order of a list of books read by a user. The books are stored in a singly linked list, where each node represents a book with a title and an author. Your goal is to implement a function to reverse the list of books read by the user. The function should take the head of the linked list as input and return the head of the reversed list. The original list must not be modified. Each book node is represented by a class `Book` where each book contains a `title` (string) and an `author` (string). Write the function `reverse_books` that takes the head of the linked list as a parameter and returns the head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": "You are a system administrator tasked with organizing a list of user permissions in a new way. The permissions are stored as a singly linked list, where each node represents a permission with a level of access (an integer). Your goal is to implement a function that reverses the order of the permissions list. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. Each permission node is represented by a class `Permission` where each permission contains a `level` (integer). Write the function `reverse_permissions` that takes the head of the linked list as a parameter and returns the head of the reversed list.",
+    "rejection_reasons": [
+      "[PS8 structural] solution method mismatch: planned non-destructive rebuild, but the answer key does not use it"
+    ],
+    "parent_idx": 18,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 22,
+      "semantic": 0.967,
+      "lexical": 0.8718
+    }
+  },
+  {
+    "idx": 24,
+    "seq": 28,
+    "t_end": 1797485733.281172,
+    "kind": "regeneration",
+    "question": "You are a software engineer tasked with reversing the order of a list of tasks to be completed. The tasks are stored in a singly linked list, where each node represents a task with a description and a priority. Your goal is to implement a function to reverse the list of tasks. The function should take the head of the linked list as input and return the head of the reversed list. The original list must not be modified. Write the function `reverse_tasks` that takes the head of the linked list as a parameter and returns the head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": "You are a software developer tasked with implementing a function to reverse a singly linked list. However, the function must return a brand-new reversed list without modifying the original list. You are given the head of a singly linked list as input. Your task is to write a function that takes the head of the linked list as a parameter and returns the head of the reversed list. The original list must not be modified. Implement the function `reverse_linked_list`.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.90 against the seed question (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.90 semantic similarity to the seed reads as a paraphrase (max 0.86)"
+    ],
+    "parent_idx": 17,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 8,
+      "semantic": 0.9636,
+      "lexical": 0.8824
+    }
+  },
+  {
+    "idx": 25,
+    "seq": 29,
+    "t_end": 1797485735.357881,
+    "kind": "regeneration",
+    "question": "You are a software engineer tasked with reversing the order of a list of tasks to be completed. The tasks are stored in a singly linked list, where each node represents a task with a description and a priority. Your goal is to implement an iterative function to reverse the list of tasks. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. The function should be named `reverse_tasks` and should handle an empty list gracefully, returning `None` if the input is `None`.",
+    "partial_parse": false,
+    "parent_question": "You are a software engineer tasked with reversing the order of a list of tasks to be completed. The tasks are stored in a singly linked list, where each node represents a task with a description and a priority. Your goal is to implement an iterative function to reverse the list of tasks. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. The function should be named `reverse_tasks` and should handle an empty list gracefully, returning `None` if the input is `None`.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.93 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 19,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 8,
+      "semantic": 0.9309,
+      "lexical": 0.7073
+    }
+  },
+  {
+    "idx": 26,
+    "seq": 30,
+    "t_end": 1797485765.186246,
+    "kind": "regeneration",
+    "question": "You are a software developer tasked with reversing a list of tasks to be completed. The tasks are stored in a singly linked list, where each node represents a task with a description and a priority. Your goal is to implement a function to reverse the list of tasks using an auxiliary stack. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified.",
+    "partial_parse": false,
+    "parent_question": "You are a system administrator tasked with creating a backup of a server's log files. The log files are stored as a singly linked list, where each node represents a log entry with a timestamp and a message. Your goal is to implement a function that will reverse the order of the log entries for each backup. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. Each log entry node is represented by a class `LogEntry` where each log entry contains a `timestamp` (integer) and a `message` (string).",
+    "rejection_reasons": [
+      "[PS8 structural] solution method not required: the question never asks for a auxiliary stack / array solution, so learners could solve it the usual way"
+    ],
+    "parent_idx": 21,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 8,
+      "semantic": 0.8801,
+      "lexical": 0.8
+    }
+  },
+  {
+    "idx": 27,
+    "seq": 31,
+    "t_end": 1797485776.263121,
+    "kind": "regeneration",
+    "question": "You are a software engineer tasked with optimizing the workflow for a project management tool. The tool stores a list of tasks as a singly linked list, where each node represents a task with a description and a due date. Your goal is to implement a function to reverse the order of the task list to prioritize tasks based on their due dates from the most recent to the oldest. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified. Each task node is represented by a class `Task` where each task contains a `description` (string) and a `due_date` (integer). Write the function `reverse_task_list` that takes the head of the linked list as a parameter and returns the head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": "You are the head of a software development team working on a project for a large e-commerce platform. The team is tasked with improving the performance of the product recommendations system. To optimize the system, the team decides to reverse the order of the recently viewed products list for each user. The list is currently stored as a singly linked list, where each node represents a product. Your task is to implement a function that will reverse the list of recently viewed products for a specific user using an auxiliary stack. The function should take the head of the linked list as input and return the new head of the reversed list. The original list must not be modified.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.93 against the earlier variation in this run (threshold 0.86)",
+      "[PS8 structural] lexical similarity too high: 0.93 against the earlier variation in this run (threshold 0.75)"
+    ],
+    "parent_idx": 20,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  }
+]

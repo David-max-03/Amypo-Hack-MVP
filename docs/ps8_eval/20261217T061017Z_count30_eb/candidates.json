@@ -1,0 +1,841 @@
+[
+  {
+    "idx": 0,
+    "seq": 4,
+    "t_end": 1797487856.054593,
+    "kind": "first_attempt",
+    "question": "Given a singly linked list, create a function to reverse the list in place without modifying the original list. Return the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 1,
+    "seq": 5,
+    "t_end": 1797487860.689909,
+    "kind": "first_attempt",
+    "question": "You are given a singly linked list representing a sequence of integers. The integers are sorted in ascending order. Your task is to reverse the linked list and return the new head of the reversed list. The linked list has at least one node. Write a function to accomplish this task using an auxiliary stack. Assume the linked list is represented as follows: `class ListNode: def __init__(self, val=0, next=None): self.val = val, self.next = next`.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 2,
+    "seq": 6,
+    "t_end": 1797487862.940436,
+    "kind": "first_attempt",
+    "question": "You are a software developer working for a company that manages a large online bookstore. The company wants to optimize its inventory management system by reversing the order of the books in a list to improve access patterns. The list represents the order in which books are currently stored in the system. You need to write a function to reverse this list. Each book in the list is represented as a Node object with a title and a pointer to the next book. Write a function to reverse the order of the books in the list. Return the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 3,
+    "seq": 7,
+    "t_end": 1797488029.4884531,
+    "kind": "first_attempt",
+    "question": "You are working on a system that uses a singly linked list to manage user sessions. To ensure security, the system requires that the list be reversed before processing. Implement a recursive function to reverse a singly linked list in-place. The function should modify the list directly without creating any new nodes. The list is represented by a class `Node`, where each node contains an integer `value` and a pointer to the next node. Your function should return the new head of the reversed list.\n\nClass Definition:\n```python\nclass Node:\n    def __init__(self, value=None, next_node=None):\n        self.value = value\n        self.next_node = next_node\n```",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 4,
+    "seq": 8,
+    "t_end": 1797488058.894639,
+    "kind": "first_attempt",
+    "question": "You are tasked with reversing a singly linked list using an iterative approach. Each node in the list contains an integer value. The function should return the new head of the reversed list. The list may contain duplicates, and the nodes should be reversed in place without creating any new nodes. If the list is empty or contains only one node, it should remain unchanged. Write a function to accomplish this task.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 5,
+    "seq": 9,
+    "t_end": 1797488065.594024,
+    "kind": "first_attempt",
+    "question": "You are tasked with a project to reverse the order of transactions in a financial account. The transactions are stored in a singly linked list where each node represents a transaction with a value and a pointer to the next transaction. Write a function to reverse the order of the transactions in the list. The original list must remain unchanged, and a new list should be returned with the transactions in reverse order.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 6,
+    "seq": 10,
+    "t_end": 1797488066.206806,
+    "kind": "first_attempt",
+    "question": "You are a data scientist working for a financial institution that needs to process a sequence of transactions in reverse chronological order for analysis. The transactions are stored as a singly linked list, with each transaction node containing a timestamp and the transaction details. To ensure the accuracy of the analysis, the team needs a recursive function to reverse this list. Implement the function `reverse_transactions` that takes the head of the linked list and returns the new head of the reversed list. Each node in the list is defined as follows: `class TransactionNode: def __init__(self, timestamp, details, next_node=None): self.timestamp = timestamp, self.details = details, self.next_node = next_node`.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 7,
+    "seq": 11,
+    "t_end": 1797488070.170757,
+    "kind": "first_attempt",
+    "question": "You are managing a stack of books in a library. Each book is represented as a Node with a title and a pointer to the next book. The stack follows the Last In, First Out (LIFO) principle. Due to a recent inventory shuffle, you need to reverse the order of the books in the stack to ensure they are sorted from oldest to newest. Write a function that takes the head of the stack (linked list) and reverses the order of the books. The function should return the new head of the reversed stack. Assume the stack is represented as follows:\n\n```python\nclass Node:\n    def __init__(self, title=None, next_node=None):\n        self.title = title\n        self.next_node = next_node\n```",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 8,
+    "seq": 12,
+    "t_end": 1797488105.243937,
+    "kind": "first_attempt",
+    "question": "You are given a singly linked list representing a sequence of characters. The characters are in alphabetical order. Your task is to reverse the linked list and return the new head of the reversed list. The linked list has at least one node. Write a function to accomplish this task using an iterative approach. Assume the linked list is represented as follows: `class ListNode: def __init__(self, val=None, next=None): self.val = val, self.next = next`.\n\nExample:\n- Input: a -> b -> c -> d\n- Output: d -> c -> b -> a",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 1,
+      "semantic": 0.8931,
+      "lexical": 0.6842
+    }
+  },
+  {
+    "idx": 9,
+    "seq": 13,
+    "t_end": 1797488105.700329,
+    "kind": "first_attempt",
+    "question": "A software company is developing a feature to reverse the order of tasks in a project queue. Each task is represented as a node in a singly linked list. The tasks need to be reversed in place, but a new linked list should be returned without modifying the original queue. Each task node contains a task ID and a pointer to the next task. Implement a function to achieve this. Assume the task node is defined as follows: class TaskNode: def __init__(self, task_id, next_task=None): self.task_id = task_id, self.next_task = next_task. Write a function to accomplish this task.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 10,
+    "seq": 14,
+    "t_end": 1797488107.177845,
+    "kind": "first_attempt",
+    "question": "You are given a singly linked list representing a sequence of integers. The integers are sorted in ascending order. Your task is to reverse the linked list and return the new head of the reversed list. The linked list has at least one node. Write a function to accomplish this task using recursion. Assume the linked list is represented as follows: `class ListNode: def __init__(self, val=0, next=None): self.val = val, self.next = next`.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 1,
+      "semantic": 0.9704,
+      "lexical": 0.9062
+    }
+  },
+  {
+    "idx": 11,
+    "seq": 15,
+    "t_end": 1797488109.7523148,
+    "kind": "first_attempt",
+    "question": "You are a software developer working on a project that involves managing a sequence of user transactions. Each transaction is stored as a node in a singly linked list, with each node containing a transaction ID and a timestamp. Your task is to implement a function to reverse the order of transactions in the list. The original list must remain unchanged, and a new list should be returned with the transactions in reverse order. Assume each transaction node is defined as follows: `class TransactionNode: def __init__(self, transaction_id, timestamp, next_node=None): self.transaction_id = transaction_id, self.timestamp = timestamp, self.next_node = next_node`. Write a function to accomplish this task using an auxiliary stack.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 6,
+      "semantic": 0.8891,
+      "lexical": 0.4
+    }
+  },
+  {
+    "idx": 12,
+    "seq": 16,
+    "t_end": 1797488150.378758,
+    "kind": "first_attempt",
+    "question": "You are given a singly linked list representing a sequence of integers. The integers are sorted in ascending order. Your task is to reverse the linked list and return the new head of the reversed list. The linked list has at least one node. Write a function to accomplish this task using an iterative approach. Assume the linked list is represented as follows: `class ListNode: def __init__(self, val=0, next=None): self.val = val, self.next = next`.\n\nExample:\n- Input: 1 -> 2 -> 3 -> 4\n- Output: 4 -> 3 -> 2 -> 1",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 1,
+      "semantic": 0.9677,
+      "lexical": 0.8056
+    }
+  },
+  {
+    "idx": 13,
+    "seq": 17,
+    "t_end": 1797488150.90464,
+    "kind": "first_attempt",
+    "question": "You are a data analyst working for a streaming service. The service has a list of user sessions stored in a singly linked list, with each node representing a session. Each node contains a session ID, the start time, and the end time. Due to a recent data processing issue, the list is in the wrong order. Write a function that takes the head of the session list and returns a new list with the sessions in reverse chronological order. The original list must remain unchanged.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 14,
+    "seq": 18,
+    "t_end": 1797488154.428417,
+    "kind": "first_attempt",
+    "question": "You are working with a list of tasks that need to be executed in reverse order. Each task is represented as a node in a singly linked list. The tasks need to be reversed using an auxiliary array. Write a function to reverse the order of tasks in the list and return the new head of the reversed list. Each task node contains a task ID and a pointer to the next task. Assume the task node is defined as follows: `class TaskNode: def __init__(self, task_id, next_task=None): self.task_id = task_id, self.next_task = next_task`.\n\nExample:\n- Input: 1 -> 2 -> 3 -> 4\n- Output: 4 -> 3 -> 2 -> 1",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 15,
+    "seq": 19,
+    "t_end": 1797488154.777418,
+    "kind": "first_attempt",
+    "question": "You are working on a project to reverse the order of tasks in a project queue. Each task is represented as a node in a singly linked list, with each node containing a task ID and a pointer to the next task. Your task is to implement a function to reverse the order of tasks in the list using a recursive approach. The original list must remain unchanged, and a new list should be returned with the tasks in reverse order. Assume each task node is defined as follows: `class TaskNode: def __init__(self, task_id, next_task=None): self.task_id = task_id, self.next_task = next_task`. Write a function to accomplish this task.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 9,
+      "semantic": 0.9062,
+      "lexical": 0.6327
+    }
+  },
+  {
+    "idx": 16,
+    "seq": 20,
+    "t_end": 1797488195.286936,
+    "kind": "first_attempt",
+    "question": "You are developing a new feature for a library management system that requires reversing the order of books in a shelf. Each book is represented as a node in a singly linked list. The shelf contains a limited number of books, and you must reverse the order of books in place without using any additional data structures. Your task is to implement a function to accomplish this task using an iterative approach. Each book node contains a book ID and a pointer to the next book. Write a function to reverse the order of books in the shelf and return the new head of the reversed list. Assume the shelf is represented as a singly linked list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 17,
+    "seq": 21,
+    "t_end": 1797488198.955702,
+    "kind": "first_attempt",
+    "question": "You are a developer tasked with reversing a sequence of commands in a command queue for a software application. Each command is represented as a node in a singly linked list, with each node containing a command ID and a pointer to the next command. Your task is to implement a recursive function to reverse the order of commands in the list. The original list must remain unchanged, and a new list should be returned with the commands in reverse order. Assume each command node is defined as follows: `class CommandNode: def __init__(self, command_id, next_command=None): self.command_id = command_id, self.next_command = next_command`. Write a function to accomplish this task.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 18,
+    "seq": 22,
+    "t_end": 1797488199.952818,
+    "kind": "first_attempt",
+    "question": "You are developing a software system that tracks user activities. Each activity is stored as a node in a singly linked list, with each node containing an activity ID, the user ID, and a timestamp. Your task is to implement a function to reverse the order of activities in the list. The original list must remain unchanged, and a new list should be returned with the activities in reverse order. Assume each activity node is defined as follows: `class ActivityNode: def __init__(self, activity_id, user_id, timestamp, next_node=None): self.activity_id = activity_id, self.user_id = user_id, self.timestamp = timestamp, self.next_node = next_node`. Write a function to accomplish this task using a non-destructive rebuild method.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 19,
+    "seq": 23,
+    "t_end": 1797488203.0128798,
+    "kind": "first_attempt",
+    "question": "You are a software developer working on a project that involves reversing a list of student records. Each record is stored as a node in a singly linked list, with each node containing a student's ID and their grade. Your task is to implement a function to reverse the order of student records in the list using an auxiliary array. The original list must remain unchanged, and a new list should be returned with the records in reverse order. Assume each student record node is defined as follows: `class StudentRecord: def __init__(self, student_id, grade, next_record=None): self.student_id = student_id, self.grade = grade, self.next_record = next_record`. Write a function to accomplish this task.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 20,
+    "seq": 24,
+    "t_end": 1797488249.064978,
+    "kind": "first_attempt",
+    "question": "You have been provided with a singly linked list of integers. Your task is to write a function that reverses the list without modifying the original list. You should return a new list with the elements in reverse order. Each node in the list contains an integer value. Assume the list is non-empty.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 4,
+      "semantic": 0.8894,
+      "lexical": 0.3171
+    }
+  },
+  {
+    "idx": 21,
+    "seq": 25,
+    "t_end": 1797488255.202034,
+    "kind": "first_attempt",
+    "question": "A company has a list of orders stored in a singly linked list, with each node representing an order. Each order node contains an order ID and the order date. The company needs to process these orders in reverse chronological order. Write a function to reverse the order of orders in the list using an auxiliary array. The original list must remain unchanged, and a new list should be returned with the orders in reverse order. Assume each order node is defined as follows: `class OrderNode: def __init__(self, order_id, order_date, next_order=None): self.order_id = order_id, self.order_date = order_date, self.next_order = next_order`.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 22,
+    "seq": 26,
+    "t_end": 1797488257.7734442,
+    "kind": "first_attempt",
+    "question": "You are a software developer for a travel booking platform. The platform has a list of travel packages represented as a singly linked list. Each package node contains details such as the package ID, destination, and departure date. The list is currently sorted by departure date in ascending order. Your task is to implement a function that reverses the order of travel packages in the list so that they are sorted by departure date in descending order. The original list must remain unchanged, and a new list should be returned with the packages in the desired order. Write a function to accomplish this task using an iterative approach. Each package node is defined as follows: `class PackageNode: def __init__(self, package_id, destination, departure_date, next_package=None): self.package_id = package_id, self.destination = destination, self.departure_date = departure_date, self.next_package = next_package`. Return the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 23,
+    "seq": 27,
+    "t_end": 1797488259.276284,
+    "kind": "first_attempt",
+    "question": "You are a computer science professor and need to reverse the order of homework assignments submitted by students. Each assignment is represented as a node in a singly linked list. The nodes are sorted by submission time in ascending order. Write a recursive function to reverse the order of the assignments in the list and return the new head of the reversed list. Each node contains an assignment ID and a pointer to the next assignment. The original list must remain unchanged, and a new list should be returned with the assignments in reverse chronological order. Assume the assignment node is defined as follows: `class AssignmentNode: def __init__(self, assignment_id, next_assignment=None): self.assignment_id = assignment_id, self.next_assignment = next_assignment`. Example: Input: 1 -> 2 -> 3 -> 4. Output: 4 -> 3 -> 2 -> 1.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 24,
+    "seq": 28,
+    "t_end": 1797488308.147077,
+    "kind": "first_attempt",
+    "question": "You are given a singly linked list of integers. Your task is to write a function to reverse the list iteratively. The function should take the head of the list as input and return the new head of the reversed list. You must not modify the original list. Assume the list is non-empty.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 0,
+      "semantic": 0.8766,
+      "lexical": 0.3636
+    }
+  },
+  {
+    "idx": 25,
+    "seq": 29,
+    "t_end": 1797488323.2313962,
+    "kind": "first_attempt",
+    "question": "You are working on a project that involves processing a sequence of tasks. Each task is represented as a node in a singly linked list, with each node containing a task ID and the time it should be completed. Your task is to implement a function to reverse the order of tasks in the list using an auxiliary array. The original list must remain unchanged, and a new list should be returned with the tasks in reverse order. Each task node is defined as follows: `class TaskNode: def __init__(self, task_id, completion_time, next_task=None): self.task_id = task_id, self.completion_time = completion_time, self.next_task = next_task`. Write a function to accomplish this task. Assume the task list is non-empty and contains at least two tasks.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 14,
+      "semantic": 0.8822,
+      "lexical": 0.4909
+    }
+  },
+  {
+    "idx": 26,
+    "seq": 30,
+    "t_end": 1797488325.3444018,
+    "kind": "first_attempt",
+    "question": "You are a financial analyst working with a list of transactions. Each transaction is represented as a node in a singly linked list, with each node containing a transaction ID and the transaction amount. Your task is to implement a function to reverse the order of transactions in the list. The original list must remain unchanged, and a new list should be returned with the transactions in reverse order. Assume each transaction node is defined as follows: `class TransactionNode: def __init__(self, transaction_id, amount, next_transaction=None): self.transaction_id = transaction_id, self.amount = amount, self.next_transaction = next_transaction`. Write a function to accomplish this task using a non-destructive rebuild method.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 11,
+      "semantic": 0.8955,
+      "lexical": 0.6078
+    }
+  },
+  {
+    "idx": 27,
+    "seq": 31,
+    "t_end": 1797488327.922452,
+    "kind": "first_attempt",
+    "question": "You are a data analyst working for a streaming service that tracks the viewing history of its users. Each viewing record is stored as a node in a singly linked list. Each node contains a user ID, a show ID, and the timestamp of when the show was watched. Your task is to implement a recursive function to reverse the order of viewing records in the list for a specific user. The original list must remain unchanged, and a new list should be returned with the records in reverse order. Assume the viewing record node is defined as follows: `class ViewingRecordNode: def __init__(self, user_id, show_id, timestamp, next_record=None): self.user_id = user_id, self.show_id = show_id, self.timestamp = timestamp, self.next_record = next_record`. Example: Input: user_id = 123, list = 123 -> 456 -> 789. Output: 789 -> 456 -> 123.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 28,
+    "seq": 32,
+    "t_end": 1797488360.0622568,
+    "kind": "first_attempt",
+    "question": "Given a singly linked list where each node contains an integer, write a function to reverse the list iteratively. The function should take the head of the list as input and return the new head of the reversed list. Assume the list is non-empty. Example: Input: 1 -> 2 -> 3 -> 4 -> 5. Output: 5 -> 4 -> 3 -> 2 -> 1.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 0,
+      "semantic": 0.8698,
+      "lexical": 0.28
+    }
+  },
+  {
+    "idx": 29,
+    "seq": 33,
+    "t_end": 1797488365.2034109,
+    "kind": "first_attempt",
+    "question": "Consider a singly linked list representing a sequence of students. Each student node contains a student ID and a pointer to the next student. Your task is to write a recursive function that reverses the order of students in the list. The original list must remain unchanged, and a new list should be returned with the students in reverse order. Each student node is defined as follows: `class StudentNode: def __init__(self, student_id, next_student=None): self.student_id = student_id, self.next_student = next_student`. Example: Input: student_ids = 101 -> 102 -> 103. Output: 103 -> 102 -> 101.",
+    "partial_parse": false,
+    "parent_question": null,
+    "rejection_reasons": [],
+    "parent_idx": null,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 30,
+    "seq": 34,
+    "t_end": 1797488429.064851,
+    "kind": "regeneration",
+    "question": "You are given a singly linked list representing a sequence of tasks. Each task node contains a task ID and a pointer to the next task. Your task is to write a function that reverses the order of tasks in the list without modifying the original list. Instead, create a new list that contains the tasks in reverse order. Return the new head of the reversed list. Assume the task node is defined as follows: `class TaskNode: def __init__(self, task_id, next_task=None): self.task_id = task_id, self.next_task = next_task`. Example: Input: task_ids = 101 -> 102 -> 103. Output: 103 -> 102 -> 101.",
+    "partial_parse": false,
+    "parent_question": "Given a singly linked list, create a function to reverse the list in place without modifying the original list. Return the new head of the reversed list.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.90 against the seed question (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.90 semantic similarity to the seed reads as a paraphrase (max 0.80)",
+      "[PS8 structural] solution method mismatch: planned non-destructive rebuild, but the answer key does not use it"
+    ],
+    "parent_idx": 0,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 9,
+      "semantic": 0.8693,
+      "lexical": 0.537
+    }
+  },
+  {
+    "idx": 31,
+    "seq": 35,
+    "t_end": 1797488435.755523,
+    "kind": "regeneration",
+    "question": "You are a software developer working for a delivery company. The company uses a singly linked list to manage the order of delivery trucks. Each truck node contains a truck ID and a pointer to the next truck. Your task is to write a function to reverse the order of trucks in the list to improve the delivery sequence. Return the new head of the reversed list. Example input: 101 -> 102 -> 103. Expected output: 103 -> 102 -> 101.",
+    "partial_parse": false,
+    "parent_question": "You are a software developer working for a company that manages a large online bookstore. The company wants to optimize its inventory management system by reversing the order of the books in a list to improve access patterns. The list represents the order in which books are currently stored in the system. You need to write a function to reverse this list. Each book in the list is represented as a Node object with a title and a pointer to the next book. Write a function to reverse the order of the books in the list. Return the new head of the reversed list.",
+    "rejection_reasons": [
+      "[PS8 structural] concept not preserved: the seed is about a linked list, but the question never mentions one - it has drifted to a different data structure",
+      "[PS8 structural] learning objective changed: the seed is about reverse, linked, but the question no longer mentions linked - it assesses something else"
+    ],
+    "parent_idx": 2,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 32,
+    "seq": 36,
+    "t_end": 1797488453.52593,
+    "kind": "regeneration",
+    "question": "You are a software developer for a library management system. The system uses a singly linked list to store information about books, with each node representing a book. Each book node contains the book's title, author, and a pointer to the next book. The list is currently sorted by book titles in ascending order. Your task is to implement a function that reverses the order of books in the list so that they are sorted by titles in descending order. The original list must remain unchanged, and a new list should be returned with the books in the desired order. Write a function to accomplish this task using an iterative approach. Assume the book node is defined as follows: `class BookNode: def __init__(self, title, author, next_book=None): self.title = title, self.author = author, self.next_book = next_book`. Return the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": "You are given a singly linked list representing a sequence of characters. The characters are in alphabetical order. Your task is to reverse the linked list and return the new head of the reversed list. The linked list has at least one node. Write a function to accomplish this task using an iterative approach. Assume the linked list is represented as follows: `class ListNode: def __init__(self, val=None, next=None): self.val = val, self.next = next`.\n\nExample:\n- Input: a -> b -> c -> d\n- Output: d -> c -> b -> a",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.89 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 8,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 33,
+    "seq": 37,
+    "t_end": 1797488459.4533188,
+    "kind": "regeneration",
+    "question": "You are a software developer for a music streaming platform. The platform has a list of songs represented as a singly linked list. Each song node contains the song ID and the duration in seconds. The list is currently sorted by song ID in ascending order. Your task is to implement a function that reverses the order of songs in the list so that they are sorted by duration in descending order. The original list must remain unchanged, and a new list should be returned with the songs in the desired order. Write a function to accomplish this task using an iterative approach. Each song node is defined as follows: `class SongNode: def __init__(self, song_id, duration, next_song=None): self.song_id = song_id, self.duration = duration, self.next_song = next_song`. Return the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": "You are tasked with reversing a singly linked list using an iterative approach. Each node in the list contains an integer value. The function should return the new head of the reversed list. The list may contain duplicates, and the nodes should be reversed in place without creating any new nodes. If the list is empty or contains only one node, it should remain unchanged. Write a function to accomplish this task.",
+    "rejection_reasons": [
+      "[PS8 structural] not a meaningful variation: 0.83 semantic similarity to the seed reads as a paraphrase (max 0.80)"
+    ],
+    "parent_idx": 4,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 34,
+    "seq": 38,
+    "t_end": 1797488493.3330219,
+    "kind": "regeneration",
+    "question": "You are managing a bookshelf where each book is represented as a node in a singly linked list. Each book node contains the book's title and the title of the book before it in the shelf. Your task is to write a recursive function that reverses the order of books on the shelf, such that the title of each book points to the book that was previously in front of it. The original list must remain unchanged, and a new list should be returned with the books in reverse order. Assume the book node is defined as follows: `class BookNode: def __init__(self, title, previous_title, next_book=None): self.title = title, self.previous_title = previous_title, self.next_book = next_book`. Example: Input: bookshelf = 'BookA <-> BookB <-> BookC'. Output: 'BookC <-> BookB <-> BookA'.",
+    "partial_parse": false,
+    "parent_question": "You are given a singly linked list representing a sequence of integers. The integers are sorted in ascending order. Your task is to reverse the linked list and return the new head of the reversed list. The linked list has at least one node. Write a function to accomplish this task using recursion. Assume the linked list is represented as follows: `class ListNode: def __init__(self, val=0, next=None): self.val = val, self.next = next`.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.97 against the earlier variation in this run (threshold 0.86)",
+      "[PS8 structural] lexical similarity too high: 0.91 against the earlier variation in this run (threshold 0.75)"
+    ],
+    "parent_idx": 10,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 32,
+      "semantic": 0.9057,
+      "lexical": 0.4028
+    }
+  },
+  {
+    "idx": 35,
+    "seq": 39,
+    "t_end": 1797488503.706452,
+    "kind": "regeneration",
+    "question": "You are a library manager tasked with organizing a collection of books. The books are currently stored in a singly linked list, with each node representing a book and containing the book's title and author. The manager needs to rearrange the books in reverse alphabetical order by title. Write a function to accomplish this task using an auxiliary stack. The original list must remain unchanged, and a new list should be returned with the books sorted in reverse alphabetical order by title. Each book node is defined as follows: `class BookNode: def __init__(self, title, author, next_book=None): self.title = title, self.author = author, self.next_book = next_book`. Example: Input: 'The Great Gatsby' -> 'To Kill a Mockingbird' -> '1984'. Output: 'To Kill a Mockingbird' -> 'The Great Gatsby' -> '1984'.",
+    "partial_parse": false,
+    "parent_question": "You are a software developer working on a project that involves managing a sequence of user transactions. Each transaction is stored as a node in a singly linked list, with each node containing a transaction ID and a timestamp. Your task is to implement a function to reverse the order of transactions in the list. The original list must remain unchanged, and a new list should be returned with the transactions in reverse order. Assume each transaction node is defined as follows: `class TransactionNode: def __init__(self, transaction_id, timestamp, next_node=None): self.transaction_id = transaction_id, self.timestamp = timestamp, self.next_node = next_node`. Write a function to accomplish this task using an auxiliary stack.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.89 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 11,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 32,
+      "semantic": 0.8703,
+      "lexical": 0.4384
+    }
+  },
+  {
+    "idx": 36,
+    "seq": 40,
+    "t_end": 1797488518.68126,
+    "kind": "regeneration",
+    "question": "You are managing a library's book queue, where each book is represented as a node in a singly linked list. The queue is currently ordered by the order of books checked out. You need to implement a function to reverse the order of books in the queue so that the most recently checked out books are at the front. The original queue must remain unchanged, and a new queue should be returned with the books in reverse order. Each book node contains a book ID and a pointer to the next book. Implement a function to achieve this. Assume the book node is defined as follows: class BookNode: def __init__(self, book_id, next_book=None): self.book_id = book_id, self.next_book = next_book. Write a function to accomplish this task using a non-destructive rebuild method.",
+    "partial_parse": false,
+    "parent_question": "A software company is developing a feature to reverse the order of tasks in a project queue. Each task is represented as a node in a singly linked list. The tasks need to be reversed in place, but a new linked list should be returned without modifying the original queue. Each task node contains a task ID and a pointer to the next task. Implement a function to achieve this. Assume the task node is defined as follows: class TaskNode: def __init__(self, task_id, next_task=None): self.task_id = task_id, self.next_task = next_task. Write a function to accomplish this task.",
+    "rejection_reasons": [
+      "[PS8 structural] solution method mismatch: planned non-destructive rebuild, but the answer key does not use it"
+    ],
+    "parent_idx": 9,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 37,
+    "seq": 41,
+    "t_end": 1797488552.868911,
+    "kind": "regeneration",
+    "question": "You are a software developer for a library management system. The library has a list of books represented as a singly linked list, where each book node contains the book's title and its publication year. The list is currently sorted by publication year in ascending order. Your task is to implement a function that reverses the order of books in the list so that they are sorted by publication year in descending order. The original list must remain unchanged, and a new list should be returned with the books in the desired order. Write a function to accomplish this task using an iterative approach. Each book node is defined as follows: `class BookNode: def __init__(self, title, publication_year, next_book=None): self.title = title, self.publication_year = publication_year, self.next_book = next_book`. Return the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": "You are given a singly linked list representing a sequence of integers. The integers are sorted in ascending order. Your task is to reverse the linked list and return the new head of the reversed list. The linked list has at least one node. Write a function to accomplish this task using an iterative approach. Assume the linked list is represented as follows: `class ListNode: def __init__(self, val=0, next=None): self.val = val, self.next = next`.\n\nExample:\n- Input: 1 -> 2 -> 3 -> 4\n- Output: 4 -> 3 -> 2 -> 1",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.97 against the earlier variation in this run (threshold 0.86)",
+      "[PS8 structural] lexical similarity too high: 0.81 against the earlier variation in this run (threshold 0.75)"
+    ],
+    "parent_idx": 12,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 32,
+      "semantic": 0.9469,
+      "lexical": 0.7414
+    }
+  },
+  {
+    "idx": 38,
+    "seq": 42,
+    "t_end": 1797488576.071861,
+    "kind": "regeneration",
+    "question": "You are managing a queue of tasks represented as a singly linked list. Each task node contains a task ID and a pointer to the next task. Your task is to implement a function to reverse the order of tasks in the queue. The original list must remain unchanged, and a new list should be returned with the tasks in reverse order. Assume each task node is defined as follows: `class TaskNode: def __init__(self, task_id, next_task=None): self.task_id = task_id, self.next_task = next_task`. Write a function to accomplish this task using a non-destructive rebuild method.",
+    "partial_parse": false,
+    "parent_question": "You are developing a software system that tracks user activities. Each activity is stored as a node in a singly linked list, with each node containing an activity ID, the user ID, and a timestamp. Your task is to implement a function to reverse the order of activities in the list. The original list must remain unchanged, and a new list should be returned with the activities in reverse order. Assume each activity node is defined as follows: `class ActivityNode: def __init__(self, activity_id, user_id, timestamp, next_node=None): self.activity_id = activity_id, self.user_id = user_id, self.timestamp = timestamp, self.next_node = next_node`. Write a function to accomplish this task using a non-destructive rebuild method.",
+    "rejection_reasons": [
+      "[PS8 structural] answer key describes a solution instead of giving one: a coding question needs a complete reference implementation in code"
+    ],
+    "parent_idx": 18,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 9,
+      "semantic": 0.8645,
+      "lexical": 0.6327
+    }
+  },
+  {
+    "idx": 39,
+    "seq": 43,
+    "t_end": 1797488587.2134662,
+    "kind": "regeneration",
+    "question": "You are given a singly linked list of integers. Your task is to write a function that reverses the list without modifying the original list. You should return a new list with the elements in reverse order. Each node in the list contains an integer value. Assume the list is non-empty.",
+    "partial_parse": false,
+    "parent_question": "You have been provided with a singly linked list of integers. Your task is to write a function that reverses the list without modifying the original list. You should return a new list with the elements in reverse order. Each node in the list contains an integer value. Assume the list is non-empty.",
+    "rejection_reasons": [
+      "[PS8 structural] not a meaningful variation: 0.82 semantic similarity to the seed reads as a paraphrase (max 0.80)",
+      "[PS8 structural] solution method mismatch: planned non-destructive rebuild, but the answer key does not use it"
+    ],
+    "parent_idx": 20,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 4,
+      "semantic": 0.9014,
+      "lexical": 0.325
+    }
+  },
+  {
+    "idx": 40,
+    "seq": 44,
+    "t_end": 1797488596.8285189,
+    "kind": "regeneration",
+    "question": "You are a software developer for a library management system. The system tracks the borrowing history of books, represented as a singly linked list. Each node in the list contains a book ID and the date it was borrowed. Your task is to implement a function that reverses the order of borrowing history entries in the list using an auxiliary stack. The original list must remain unchanged, and a new list should be returned with the entries in reverse chronological order. Assume each borrowing history node is defined as follows: `class BorrowingHistoryNode: def __init__(self, book_id, borrow_date, next_entry=None): self.book_id = book_id, self.borrow_date = borrow_date, self.next_entry = next_entry`. Example: Input: 101 -> 102 -> 103. Output: 103 -> 102 -> 101.",
+    "partial_parse": false,
+    "parent_question": "You are working with a list of tasks that need to be executed in reverse order. Each task is represented as a node in a singly linked list. The tasks need to be reversed using an auxiliary array. Write a function to reverse the order of tasks in the list and return the new head of the reversed list. Each task node contains a task ID and a pointer to the next task. Assume the task node is defined as follows: `class TaskNode: def __init__(self, task_id, next_task=None): self.task_id = task_id, self.next_task = next_task`.\n\nExample:\n- Input: 1 -> 2 -> 3 -> 4\n- Output: 4 -> 3 -> 2 -> 1",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.88 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 14,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 41,
+    "seq": 45,
+    "t_end": 1797488645.092095,
+    "kind": "regeneration",
+    "question": "You are a librarian tasked with organizing books on a shelf. Each book is represented as a node in a singly linked list, where each node contains the book's title and an optional pointer to the next book. Your goal is to reverse the order of the books on the shelf so that the last book becomes the first, and the first book becomes the last. You must achieve this reversal iteratively without modifying the original list. Return the new head of the reversed list. Assume the list is non-empty. Each book node is defined as follows:\n\n```python\nclass BookNode:\n    def __init__(self, title, next_book=None):\n        self.title = title\n        self.next_book = next_book\n```",
+    "partial_parse": false,
+    "parent_question": "You are given a singly linked list of integers. Your task is to write a function to reverse the list iteratively. The function should take the head of the list as input and return the new head of the reversed list. You must not modify the original list. Assume the list is non-empty.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.87 against the seed question (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.87 semantic similarity to the seed reads as a paraphrase (max 0.80)"
+    ],
+    "parent_idx": 24,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 32,
+      "semantic": 0.908,
+      "lexical": 0.3699
+    }
+  },
+  {
+    "idx": 42,
+    "seq": 46,
+    "t_end": 1797488651.061653,
+    "kind": "regeneration",
+    "question": "You are a software engineer tasked with managing a queue of tasks for a web application. Each task is represented as a node in a singly linked list. Each node contains a task ID and a reference to the next task. Your goal is to implement an iterative function to reverse the order of tasks in the queue. The function should take the head of the list as input and return the new head of the reversed list. The original list must remain unchanged. Assume the list is non-empty. Example: Input: 1 -> 2 -> 3 -> 4. Output: 4 -> 3 -> 2 -> 1.",
+    "partial_parse": false,
+    "parent_question": "Given a singly linked list where each node contains an integer, write a function to reverse the list iteratively. The function should take the head of the list as input and return the new head of the reversed list. Assume the list is non-empty. Example: Input: 1 -> 2 -> 3 -> 4 -> 5. Output: 5 -> 4 -> 3 -> 2 -> 1.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.86 against the seed question (threshold 0.86)",
+      "[PS8 structural] not a meaningful variation: 0.86 semantic similarity to the seed reads as a paraphrase (max 0.80)"
+    ],
+    "parent_idx": 28,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 43,
+    "seq": 47,
+    "t_end": 1797488660.329851,
+    "kind": "regeneration",
+    "question": "You are a software developer for a company that manages a list of customer reviews for a product. Each review is represented as a node in a singly linked list, with each node containing a review ID, the customer's name, and the review text. Your task is to implement a function to reverse the order of reviews in the list using an auxiliary stack. The original list must remain unchanged, and a new list should be returned with the reviews in reverse order. Each review node is defined as follows: `class ReviewNode: def __init__(self, review_id, customer_name, review_text, next_review=None): self.review_id = review_id, self.customer_name = customer_name, self.review_text = review_text, self.next_review = next_review`. Write a function to accomplish this task. Assume the review list is non-empty and contains at least two reviews.",
+    "partial_parse": false,
+    "parent_question": "You are working on a project that involves processing a sequence of tasks. Each task is represented as a node in a singly linked list, with each node containing a task ID and the time it should be completed. Your task is to implement a function to reverse the order of tasks in the list using an auxiliary array. The original list must remain unchanged, and a new list should be returned with the tasks in reverse order. Each task node is defined as follows: `class TaskNode: def __init__(self, task_id, completion_time, next_task=None): self.task_id = task_id, self.completion_time = completion_time, self.next_task = next_task`. Write a function to accomplish this task. Assume the task list is non-empty and contains at least two tasks.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.88 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 25,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 44,
+    "seq": 48,
+    "t_end": 1797488715.6060119,
+    "kind": "regeneration",
+    "question": "You are developing a system to manage a stack of plates in a cafeteria. Each plate is represented as a node in a singly linked list. Each node contains the plate's size in inches and a pointer to the plate below it. Your task is to implement a recursive function that reverses the order of plates in the stack, such that the smallest plate is at the top and the largest plate is at the bottom. The original stack must remain unchanged, and a new stack should be returned with the plates in reverse order. Assume the plate node is defined as follows: `class PlateNode: def __init__(self, size, next_plate=None): self.size = size, self.next_plate = next_plate`. Example: Input: stack = '5",
+    "partial_parse": false,
+    "parent_question": "You are managing a bookshelf where each book is represented as a node in a singly linked list. Each book node contains the book's title and the title of the book before it in the shelf. Your task is to write a recursive function that reverses the order of books on the shelf, such that the title of each book points to the book that was previously in front of it. The original list must remain unchanged, and a new list should be returned with the books in reverse order. Assume the book node is defined as follows: `class BookNode: def __init__(self, title, previous_title, next_book=None): self.title = title, self.previous_title = previous_title, self.next_book = next_book`. Example: Input: bookshelf = 'BookA <-> BookB <-> BookC'. Output: 'BookC <-> BookB <-> BookA'.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.91 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 34,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 45,
+    "seq": 49,
+    "t_end": 1797488746.392831,
+    "kind": "regeneration",
+    "question": "You are a software engineer tasked with managing a queue of tasks for a web application. Each task is represented as a node in a singly linked list. Each node contains a task ID and a reference to the next task. Your goal is to implement an iterative function to reverse the order of tasks in the queue. The function should take the head of the list as input and return the new head of the reversed list. The original list must remain unchanged. Assume the list is non-empty. Example: Input: 1 -> 2 -> 3 -> 4. Output: 4 -> 3 -> 2 -> 1.",
+    "partial_parse": false,
+    "parent_question": "You are given a singly linked list representing a sequence of tasks. Each task node contains a task ID and a pointer to the next task. Your task is to write a function that reverses the order of tasks in the list without modifying the original list. Instead, create a new list that contains the tasks in reverse order. Return the new head of the reversed list. Assume the task node is defined as follows: `class TaskNode: def __init__(self, task_id, next_task=None): self.task_id = task_id, self.next_task = next_task`. Example: Input: task_ids = 101 -> 102 -> 103. Output: 103 -> 102 -> 101.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.89 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 30,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 42,
+      "semantic": 1.0,
+      "lexical": 1.0
+    }
+  },
+  {
+    "idx": 46,
+    "seq": 50,
+    "t_end": 1797488772.9283688,
+    "kind": "regeneration",
+    "question": "You are a logistics manager for a delivery company that uses a singly linked list to manage delivery routes. Each route is represented as a node in the list, with each node containing the route ID and the distance of the route in kilometers. Your task is to implement a function that reverses the order of routes in the list using an auxiliary stack. The original list must remain unchanged, and a new list should be returned with the routes in reverse order of distance. Assume the list is non-empty and contains at least two routes. Example: Input: 100 -> 200 -> 150. Output: 200 -> 150 -> 100.",
+    "partial_parse": false,
+    "parent_question": "You are a library manager tasked with organizing a collection of books. The books are currently stored in a singly linked list, with each node representing a book and containing the book's title and author. The manager needs to rearrange the books in reverse alphabetical order by title. Write a function to accomplish this task using an auxiliary stack. The original list must remain unchanged, and a new list should be returned with the books sorted in reverse alphabetical order by title. Each book node is defined as follows: `class BookNode: def __init__(self, title, author, next_book=None): self.title = title, self.author = author, self.next_book = next_book`. Example: Input: 'The Great Gatsby' -> 'To Kill a Mockingbird' -> '1984'. Output: 'To Kill a Mockingbird' -> 'The Great Gatsby' -> '1984'.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.87 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 35,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 47,
+    "seq": 51,
+    "t_end": 1797488781.4828181,
+    "kind": "regeneration",
+    "question": "You are a software developer for a social media platform. The platform has a list of posts represented as a singly linked list, where each post node contains the post's content and the number of likes it has received. The list is currently sorted by the number of likes in descending order. Your task is to implement a function that reverses the order of posts in the list so that they are sorted by the number of likes in ascending order. The original list must remain unchanged, and a new list should be returned with the posts in the desired order. Each post node is defined as follows: `class PostNode: def __init__(self, content, likes, next_post=None): self.content = content, self.likes = likes, self.next_post = next_post`. Return the new head of the reversed list.",
+    "partial_parse": false,
+    "parent_question": "You are a software developer for a library management system. The library has a list of books represented as a singly linked list, where each book node contains the book's title and its publication year. The list is currently sorted by publication year in ascending order. Your task is to implement a function that reverses the order of books in the list so that they are sorted by publication year in descending order. The original list must remain unchanged, and a new list should be returned with the books in the desired order. Write a function to accomplish this task using an iterative approach. Each book node is defined as follows: `class BookNode: def __init__(self, title, publication_year, next_book=None): self.title = title, self.publication_year = publication_year, self.next_book = next_book`. Return the new head of the reversed list.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.95 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 37,
+    "duplicate_of_earlier": {
+      "dup": false,
+      "match": null
+    }
+  },
+  {
+    "idx": 48,
+    "seq": 52,
+    "t_end": 1797488785.7648928,
+    "kind": "regeneration",
+    "question": "You are a software developer working on a task management system. The system uses a singly linked list to store tasks, with each node representing a task and containing a task ID and a pointer to the next task. Your task is to implement a function that reverses the order of tasks in the list without modifying the original list. Instead, the function should return a new list with the tasks in reverse order. Each task node is defined as follows: `class TaskNode: def __init__(self, task_id, next_task=None): self.task_id = task_id, self.next_task = next_task`. Write a function to accomplish this task using a non-destructive rebuild method.",
+    "partial_parse": false,
+    "parent_question": "You are managing a queue of tasks represented as a singly linked list. Each task node contains a task ID and a pointer to the next task. Your task is to implement a function to reverse the order of tasks in the queue. The original list must remain unchanged, and a new list should be returned with the tasks in reverse order. Assume each task node is defined as follows: `class TaskNode: def __init__(self, task_id, next_task=None): self.task_id = task_id, self.next_task = next_task`. Write a function to accomplish this task using a non-destructive rebuild method.",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.93 against the earlier variation in this run (threshold 0.86)",
+      "[PS8 structural] lexical similarity too high: 0.77 against the earlier variation in this run (threshold 0.75)"
+    ],
+    "parent_idx": 38,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 14,
+      "semantic": 0.8771,
+      "lexical": 0.4444
+    }
+  },
+  {
+    "idx": 49,
+    "seq": 53,
+    "t_end": 1797488798.726811,
+    "kind": "regeneration",
+    "question": "You are a software engineer tasked with reversing the order of tasks in a project management tool. Each task is represented as a node in a singly linked list, where each node contains the task's name and a pointer to the next task. Your goal is to implement an iterative function to reverse the order of tasks. The function should take the head of the list as input and return the new head of the reversed list. The original list must remain unchanged. Assume the list is non-empty. Example: Input: 'Design' -> 'Code' -> 'Test'. Output: 'Test' -> 'Code' -> 'Design'.",
+    "partial_parse": false,
+    "parent_question": "You are a librarian tasked with organizing books on a shelf. Each book is represented as a node in a singly linked list, where each node contains the book's title and an optional pointer to the next book. Your goal is to reverse the order of the books on the shelf so that the last book becomes the first, and the first book becomes the last. You must achieve this reversal iteratively without modifying the original list. Return the new head of the reversed list. Assume the list is non-empty. Each book node is defined as follows:\n\n```python\nclass BookNode:\n    def __init__(self, title, next_book=None):\n        self.title = title\n        self.next_book = next_book\n```",
+    "rejection_reasons": [
+      "[PS8 structural] semantic similarity too high: 0.91 against the earlier variation in this run (threshold 0.86)"
+    ],
+    "parent_idx": 41,
+    "duplicate_of_earlier": {
+      "dup": true,
+      "match": 42,
+      "semantic": 0.9064,
+      "lexical": 0.6957
+    }
+  }
+]

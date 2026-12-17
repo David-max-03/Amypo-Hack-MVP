@@ -1,0 +1,85 @@
+{
+  "run_id": "20261217T050406Z_count10_a_eb",
+  "measured": "2026-12-17T06:32:41Z",
+  "n": 8,
+  "status_counts": {
+    "FAIL": 1,
+    "PASS": 3,
+    "UNVERIFIABLE": 4
+  },
+  "results": [
+    {
+      "id": "q_2ffef1c286",
+      "status": "FAIL",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 1,
+      "failure_reason": "the answer fails 7 of 8 executed test inputs",
+      "premise": null
+    },
+    {
+      "id": "q_31a4d3f3dc",
+      "status": "PASS",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 8,
+      "failure_reason": null,
+      "premise": null
+    },
+    {
+      "id": "q_f74c3252b0",
+      "status": "UNVERIFIABLE",
+      "method": "execution",
+      "tests_run": 0,
+      "tests_passed": 0,
+      "failure_reason": "no independent reference could be produced for this question",
+      "premise": null
+    },
+    {
+      "id": "q_274ced1ee9",
+      "status": "UNVERIFIABLE",
+      "method": "execution",
+      "tests_run": 1,
+      "tests_passed": 1,
+      "failure_reason": "only 1 usable test input(s); at least 3 are needed",
+      "premise": null
+    },
+    {
+      "id": "q_2c09d80967",
+      "status": "UNVERIFIABLE",
+      "method": "execution",
+      "tests_run": 1,
+      "tests_passed": 1,
+      "failure_reason": "only 1 usable test input(s); at least 3 are needed",
+      "premise": null
+    },
+    {
+      "id": "q_324a5c0c65",
+      "status": "PASS",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 8,
+      "failure_reason": null,
+      "premise": null
+    },
+    {
+      "id": "q_60e86d39b7",
+      "status": "PASS",
+      "method": "execution",
+      "tests_run": 8,
+      "tests_passed": 8,
+      "failure_reason": null,
+      "premise": null
+    },
+    {
+      "id": "q_e6143ef8f3",
+      "status": "UNVERIFIABLE",
+      "method": "execution",
+      "tests_run": 1,
+      "tests_passed": 1,
+      "failure_reason": "only 1 usable test input(s); at least 3 are needed",
+      "premise": null
+    }
+  ],
+  "note": "Separate from the generation metrics. reliability=None, so grounding-type checks get no PS2 input."
+}
