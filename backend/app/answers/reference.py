@@ -21,6 +21,7 @@ from typing import Any
 from ..config import settings
 from ..core.ollama_client import OllamaClient, OllamaUnavailable, ollama
 from ..ps8.candidate_builder import extract_json_object
+from .input_format import NONE_RULES
 
 logger = logging.getLogger(__name__)
 
@@ -52,10 +53,6 @@ Rules for "inputs":
 - Only inputs the question allows. Do not include invalid inputs unless the question
   says how they must be handled.
 - Do NOT include expected outputs."""
-
-_FUNCTION_INPUTS = """- Each input is a JSON array holding the arguments in order, e.g. [[3, 1, 2]] for one
-  list argument or [10, 3] for two numbers.
-- Write a linked-list argument as {"linked_list": [1, 2, 3]}; it is converted to nodes."""
 
 _OPS_INPUTS = """- Each input is one sequence of operations on a fresh object, written as
   {"ops": ["ClassName", "method", "method", ...], "args": [[constructor args], [args], [args], ...]}
@@ -106,10 +103,11 @@ def _client(model: str | None):
     return ollama if not model or model == ollama.model else OllamaClient(model=model)
 
 
-def _ask(prompt: str, *, model: str | None, temperature: float, client=None) -> dict[str, Any] | None:
+def _ask(prompt: str, *, model: str | None, temperature: float, client=None,
+         seed: int | None = None) -> dict[str, Any] | None:
     llm = client or _client(model)
     try:
-        raw = llm.generate(prompt, system=SYSTEM, temperature=temperature, max_tokens=1200)
+        raw = llm.generate(prompt, system=SYSTEM, temperature=temperature, max_tokens=1200, seed=seed)
     except OllamaUnavailable as exc:
         logger.warning("Reference generation failed: %s", exc)
         return None
@@ -117,15 +115,28 @@ def _ask(prompt: str, *, model: str | None, temperature: float, client=None) -> 
     return parsed
 
 
+def _seed(opinion: int, attempt: int) -> int | None:
+    if settings.reference_seed < 0:
+        return None
+    return settings.reference_seed + 100 * opinion + attempt
+
+
 def reference(kind: str, question: str, *, signature: str = "", ops: bool = False,
-              second_opinion: bool = False, client=None) -> dict[str, Any] | None:
+              second_opinion: bool = False, third_opinion: bool = False, attempt: int = 0,
+              input_rules: str | None = None, client=None) -> dict[str, Any] | None:
     """A reference for `question`, or None if none could be produced.
 
     `second_opinion` asks again - with a different temperature and, if configured, a
     different model - for the tie-break when the answer and the first reference
-    disagree. Results are cached, so re-checking a repaired answer costs no call.
+    disagree. `third_opinion` asks once more, independently, when the first two
+    references disagree with each other. `attempt` asks for a fresh reference (a new seed)
+    when an earlier one could not be used. `input_rules` is the explicit input format the
+    question defines (see input_format.py); without one, the rules for a question with no
+    linked list. Results are cached, so re-checking a repaired answer costs no call.
     """
-    key = (kind, question, signature, ops, second_opinion)
+    opinion = 2 if third_opinion else 1 if second_opinion else 0
+    rules = _OPS_INPUTS if ops else (input_rules or NONE_RULES)
+    key = (kind, question, signature, ops, opinion, attempt, rules)
     if key in _cache:
         _cache.move_to_end(key)
         return _cache[key]
@@ -134,7 +145,7 @@ def reference(kind: str, question: str, *, signature: str = "", ops: bool = Fals
         prompt = _PYTHON.format(
             question=question, signature=signature,
             ops_note=("It is a class; the checker creates one object and calls its methods.\n" if ops else ""),
-            input_rules=_OPS_INPUTS if ops else _FUNCTION_INPUTS,
+            input_rules=rules,
         )
     elif kind == "sql":
         prompt = _SQL.format(question=question)
@@ -143,9 +154,10 @@ def reference(kind: str, question: str, *, signature: str = "", ops: bool = Fals
     else:
         raise ValueError(kind)
 
-    model = settings.reference_tiebreak_model if second_opinion else settings.reference_model
-    temperature = 0.6 if second_opinion else settings.reference_temperature
-    result = _ask(prompt, model=model or None, temperature=temperature, client=client)
+    model = settings.reference_tiebreak_model if opinion else settings.reference_model
+    temperature = 0.6 if opinion else settings.reference_temperature
+    result = _ask(prompt, model=model or None, temperature=temperature, client=client,
+                  seed=_seed(opinion, attempt))
     if result is None:
         return None  # a failed call is not remembered: the next check may succeed
     _cache[key] = result

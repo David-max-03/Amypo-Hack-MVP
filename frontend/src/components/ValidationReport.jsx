@@ -139,6 +139,16 @@ export function GateGrid({ engine, title, checks }) {
 const TONE_MARK = { pass: '✓', reject: '✗', review: '!', neutral: '–' };
 
 /**
+ * An evidence row's result. Excluded and not-checked rows were never compared, so they are
+ * neither a match nor a mismatch; rows recorded before `status` existed fall back to `passed`.
+ */
+function evidenceResult(e) {
+  if (e.status === 'excluded') return { label: 'excluded', tone: 'skip' };
+  if (e.status === 'not_checked') return { label: 'not checked', tone: 'skip' };
+  return e.passed ? { label: 'match', tone: 'ok' } : { label: 'mismatch', tone: 'bad' };
+}
+
+/**
  * A recorded verification result (the answer check or the question-premise check),
  * laid out like the PS8 / PS2 gate grids. `view` comes from verification.js; the
  * status is the backend's, never inferred from the candidate's decision.
@@ -174,7 +184,7 @@ export function VerificationPanel({ engine, tag, title, view, testId }) {
                     <td className="mono">{String(e.input ?? '—')}</td>
                     <td className="mono">{String(e.expected ?? '—')}</td>
                     <td className="mono">{String(e.actual ?? '—')}</td>
-                    <td className={e.passed ? 'ok' : 'bad'}>{e.passed ? 'match' : 'mismatch'}{e.note ? ` · ${e.note}` : ''}</td>
+                    <td className={evidenceResult(e).tone}>{evidenceResult(e).label}{e.note ? ` · ${e.note}` : ''}</td>
                   </tr>
                 ))}
               </tbody>

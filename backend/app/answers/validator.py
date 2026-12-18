@@ -26,6 +26,7 @@ from ..core.text_utils import content_tokens, light_stem as stem
 from ..ps8 import contract as seed_contract
 from ..ps8 import methods
 from ..schemas import AnswerValidation, Candidate, PremiseValidation, ReliabilityVerification, SeedMetadata
+from . import input_format
 from . import premise as premise_check
 from . import reference as refs
 from .sandbox import SandboxUnavailable, sandbox
@@ -154,20 +155,24 @@ def _parameters(code: str, name: str) -> list[str]:
     return []
 
 
-def fit_arguments(item: Any, params: list[str], linked: bool) -> list:
+def fit_arguments(item: Any, params: list[str], linked: bool, heads: list[int] | None = None) -> list:
     """One reference input as an argument list for `params`.
 
     A model asked for argument arrays often writes the bare value instead ([1, 2, 3]
     for a single list argument), and a linked list as a plain list. Both readings are
     applied identically to the answer and the reference, so a misreading can only
-    make an input unusable, never make a wrong answer pass.
+    make an input unusable, never make a wrong answer pass. `heads` are the positions of
+    the linked-list arguments (default: parameters named like a list head).
     """
+    def head(i: int) -> bool:
+        return i in heads if heads is not None else i < len(params) and bool(_LIST_HEAD_PARAM.match(params[i]))
+
     args = item if isinstance(item, list) else [item]
     if len(params) == 1 and isinstance(item, list) and len(item) != 1:
         args = [item]
     # [5] for a list-head parameter is the one-node list, not the number 5.
     # [None] stays one argument None - the empty list - never a node holding None.
-    if (len(params) == 1 and linked and isinstance(item, list) and _LIST_HEAD_PARAM.match(params[0])
+    if (len(params) == 1 and linked and isinstance(item, list) and head(0)
             and all(not isinstance(x, (list, dict)) for x in item) and item != [None]):
         args = [item]
     if params and len(args) > len(params):
@@ -175,7 +180,7 @@ def fit_arguments(item: Any, params: list[str], linked: bool) -> list:
         args = args[: len(params)]
     if linked:
         args = [
-            {"linked_list": a} if isinstance(a, list) and i < len(params) and _LIST_HEAD_PARAM.match(params[i])
+            {"linked_list": a} if isinstance(a, list) and i < len(params) and head(i)
             and all(not isinstance(x, (list, dict)) for x in a) else a
             for i, a in enumerate(args)
         ]
@@ -301,7 +306,7 @@ def _ambiguous_listed(expected: Any, actual: Any) -> str | None:
     return None
 
 
-def _malformed_linked(args: list, params: list[str]) -> str | None:
+def _malformed_linked(args: list, params: list[str], heads: list[int] | None = None) -> str | None:
     """Why an input is not a valid linked list for a list-head parameter, or None. Valid:
     None or {"linked_list": None / [] / [values...]} - the empty list in every spelling,
     and any node values, including multi-field ones (["Task1", "2023-10-01"]). Anything
@@ -309,13 +314,51 @@ def _malformed_linked(args: list, params: list[str]) -> str | None:
     could not turn into nodes - is a malformed reference input: it says nothing about
     the answer."""
     for i, a in enumerate(args):
-        if i >= len(params) or not _LIST_HEAD_PARAM.match(params[i]) or a is None:
+        is_head = i in heads if heads is not None else i < len(params) and _LIST_HEAD_PARAM.match(params[i])
+        if i >= len(params) or not is_head or a is None:
             continue
         if isinstance(a, dict) and set(a) == {"linked_list"} and (a["linked_list"] is None
                                                                    or isinstance(a["linked_list"], list)):
             continue
         return f"argument {params[i]!r} is not a valid linked list: {json.dumps(a, default=str)[:80]}"
     return None
+
+
+def _malformed_input(args: list, params: list[str], fmt: input_format.InputFormat, heads: list[int]) -> str | None:
+    """Why an input breaks the format the QUESTION defines, or None."""
+    if fmt.linked:
+        return _malformed_linked(args, params, heads)
+    if fmt.kind == "plain":
+        for i, a in enumerate(args):
+            if isinstance(a, dict) and "linked_list" in a:
+                return (f"argument {params[i] if i < len(params) else i!r} is written as a linked list, but the "
+                        f"question's lists are plain Python lists")
+    return None
+
+
+# Following a node's link: how an answer shows it works on nodes, not on a Python list.
+_POINTER_USE = re.compile(r"\.(?:next|next_node|nxt|link)\b")
+
+
+def _treats_as_list(code: str, param: str) -> bool:
+    """Positive evidence that the answer uses the argument `param` as a Python list
+    (iterates, indexes, measures or mutates it like one). Silence is not evidence."""
+    p = re.escape(param)
+    return bool(re.search(
+        rf"\bfor\s+\w+(?:\s*,\s*\w+)?\s+in\s+(?:enumerate\(\s*)?{p}\b|\b{p}\s*\[|\blen\(\s*{p}\s*\)"
+        rf"|\b{p}\.(?:append|pop|insert|extend|reverse|sort|index|count|copy)\("
+        rf"|\b(?:reversed|sorted|list|sum|max|min|enumerate)\(\s*{p}\s*[,)]", code))
+
+
+def _list_heads(fmt: input_format.InputFormat, params: list[str]) -> list[int] | None:
+    """The positions of the linked-list arguments, from the function's parameter names (the
+    call contract); None when it is unclear which argument the question's list is."""
+    if not fmt.linked:
+        return []
+    if len(params) == 1:
+        return [0]
+    named = [i for i, p in enumerate(params) if _LIST_HEAD_PARAM.match(p)]
+    return named or None
 
 
 def _same(a: dict, b: dict, *, unordered: bool) -> bool:
@@ -447,9 +490,10 @@ def _brief(r: dict) -> str:
     return json.dumps(value, default=str)[:160] if value is not None else f"None (stdout {r.get('stdout', '')[:60]!r})"
 
 
-def validate_python(candidate: Candidate, client=None, *, strict: bool = False) -> AnswerValidation:
+def validate_python(candidate: Candidate, client=None, *, strict: bool = False, contract=None) -> AnswerValidation:
     """`strict` compares lists in order: used when a PASS must prove the code exactly
-    matches the reference (a premise check), never to relax an answer check."""
+    matches the reference (a premise check), never to relax an answer check. `contract` is
+    the seed contract: with the question, it decides the input representation."""
     code = extract_python(candidate.answer_key)
     if not code:
         return _result("FAIL", "execution", language="Python",
@@ -460,57 +504,92 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False) 
                        failure_reason="no function or class to call was found in the answer")
     name, signature, ops = entry
 
-    ref = refs.reference("python", candidate.question, signature=signature, ops=ops, client=client)
-    if not ref or not isinstance(ref.get("reference_code"), str) or not isinstance(ref.get("inputs"), list):
-        return _result("UNVERIFIABLE", "execution", language="Python",
-                       failure_reason="no independent reference could be produced for this question")
     params = [] if ops else _parameters(code, name)
-    linked = ".next" in code
+    # The input representation comes from the QUESTION (and the seed contract), never from
+    # the answer's code: the answer cannot choose the format it is checked against.
+    fmt = input_format.InputFormat("none") if ops else input_format.resolve(candidate.question, contract)
+    if fmt.kind == "ambiguous":
+        return _result("UNVERIFIABLE", "execution", language="Python",
+                       failure_reason=f"the question states contradictory input representations ({fmt.because}), "
+                                      f"so the answer was not checked")
+    heads = _list_heads(fmt, params)
+    if heads is None:
+        return _result("UNVERIFIABLE", "execution", language="Python",
+                       failure_reason=f"it is unclear which of the arguments {params} is the question's linked list")
+    linked = fmt.linked
+    rules = None if ops else input_format.instruction(fmt, [params[i] for i in heads])
+    shown_format = f"; input format: {fmt.describe()}" if fmt.kind != "none" else ""
+    # Read from the answer only to compare with the question's format, never to set it -
+    # and only on positive evidence: an answer that ignores its argument is not a mismatch.
+    walks = bool(_POINTER_USE.search(code))
+    as_list = any(_treats_as_list(code, params[i]) for i in heads)
+    mismatch = (fmt.linked and as_list and not walks) or (fmt.kind == "plain" and walks)
     getters = pure_getters(code, name) if ops else []
-    cases: list[dict] = []
-    malformed: list[tuple[dict, str]] = []
-    for item in unflatten(ref["inputs"], len(params))[:12]:
-        if ops:
-            if isinstance(item, dict) and isinstance(item.get("ops"), list) and isinstance(item.get("args"), list) \
-                    and len(item["ops"]) == len(item["args"]) and item["ops"]:
-                cases.append(observe(
-                    {"ops": item["ops"], "args": [a if isinstance(a, list) else [a] for a in item["args"]]}, getters))
-        else:
-            fitted = fit_arguments(item, params, linked)
-            why = _malformed_linked(fitted, params) if linked else None
-            if why:
-                # Validated BEFORE execution: never run, never counted against the answer.
-                malformed.append(({"args": fitted}, why))
-            else:
-                cases.append({"args": fitted})
     supplied, unreadable = ([], []) if ops else _supplied_cases(candidate, linked)
     unusable: list[str] = []
     kept = []
     for args, expected in supplied:
-        fitted = fit_arguments(args, params, linked)
-        why = _malformed_linked(fitted, params) if linked else None
+        fitted = fit_arguments(args, params, linked, heads)
+        why = _malformed_input(fitted, params, fmt, heads)
         if why:
-            unusable.append(f"the listed test's input is not a valid linked list ({why})")
+            unusable.append(f"the listed test's input does not match the question's input format ({why})")
         else:
             kept.append((args, expected))
     supplied = kept
-    first_supplied = len(cases)
-    cases += [{"args": fit_arguments(args, params, linked)} for args, _ in supplied]
+    listed = [{"args": fit_arguments(args, params, linked, heads)} for args, _ in supplied]
 
-    started = time.perf_counter()
-    run = sandbox.run({"mode": "python", "entry": name, "candidate": code,
-                       "reference": ref["reference_code"], "cases": cases})
-    elapsed = (time.perf_counter() - started) * 1000
-    if not run.get("ok"):
-        return _result("UNVERIFIABLE", "execution", language="Python", execution_time_ms=round(elapsed, 1),
-                       failure_reason=f"the sandbox could not run the check: {run.get('error')}")
-    cand, refr = run["result"].get("candidate", {}), run["result"].get("reference", {})
-    if "load_error" in cand:
-        return _result("FAIL", "execution", language="Python", execution_failures=1, execution_time_ms=round(elapsed, 1),
-                       failure_reason=f"the answer's code does not run: {cand['load_error']}")
+    # A reference that is missing, does not load or cannot run its own inputs says nothing
+    # about the answer, so a fresh one replaces it. Only the reference's OWN results decide
+    # this - never the answer's outputs, never whether the two agree - so a replacement
+    # cannot steer the verdict.
+    discarded: list[str] = []
+    chosen, qualified = None, False
+    for attempt in range(max(1, settings.reference_max_attempts)):
+        ref = refs.reference("python", candidate.question, signature=signature, ops=ops, attempt=attempt,
+                             input_rules=rules, client=client)
+        if not ref or not isinstance(ref.get("reference_code"), str) or not isinstance(ref.get("inputs"), list):
+            discarded.append("no reference was produced")
+            continue
+        own, malformed = _reference_cases(ref, params, linked, ops, getters, fmt, heads)
+        started = time.perf_counter()
+        run = sandbox.run({"mode": "python", "entry": name, "candidate": code,
+                           "reference": ref["reference_code"], "cases": own + listed})
+        elapsed = (time.perf_counter() - started) * 1000
+        if not run.get("ok"):
+            return _result("UNVERIFIABLE", "execution", language="Python", execution_time_ms=round(elapsed, 1),
+                           failure_reason=f"the sandbox could not run the check: {run.get('error')}")
+        cand, refr = run["result"].get("candidate", {}), run["result"].get("reference", {})
+        if "load_error" in cand and not mismatch:
+            return _result("FAIL", "execution", language="Python", execution_failures=1,
+                           execution_time_ms=round(elapsed, 1),
+                           failure_reason=f"the answer's code does not run: {cand['load_error']}")
+        ran, why = _reference_problem(refr, len(own), len(malformed))
+        if chosen is None or ran > chosen[0] or why is None:
+            chosen = (ran, own, malformed, cand, refr, elapsed)
+        if why is None:
+            qualified = True
+            break
+        discarded.append(why)
+    tried = _tried_note(discarded, qualified)
+    if mismatch:
+        # The answer works on a different representation from the one the question defines.
+        # The question's format may itself be misread, so this is never a FAIL - nor a PASS.
+        uses = "plain Python lists" if fmt.linked else "linked-list nodes"
+        return _result("UNVERIFIABLE", "execution", language="Python",
+                       reference_agreement=(("independent reference" if chosen else "no reference") + tried
+                                            + shown_format),
+                       failure_reason=f"the answer works on {uses}, but the question defines {fmt.describe()}; "
+                                      f"with the representations differing, the answer is neither passed nor failed")
+    if chosen is None:
+        return _result("UNVERIFIABLE", "execution", language="Python",
+                       failure_reason="no independent reference could be produced for this question" + tried)
+    _ran, cases, malformed, cand, refr, elapsed = chosen
+    first_supplied = len(cases)
+    cases = cases + listed
     if "load_error" in refr or "results" not in refr:
         return _result("UNVERIFIABLE", "execution", language="Python", execution_time_ms=round(elapsed, 1),
-                       failure_reason="the independent reference did not run, so there is nothing to compare with")
+                       failure_reason="the independent reference did not run, so there is nothing to compare with"
+                       + tried)
     if "results" not in cand:
         # The reference finished on these inputs and the answer's process did not
         # (killed for time, memory or CPU): the answer does not work on them.
@@ -556,38 +635,42 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False) 
             rows[i] = _row(case, r, c, "failed")
             evidence.append(rows[i])
 
-    agreement = "independent reference"
+    agreement = "independent reference" + tried + shown_format
     if disputed:
-        verdict = _tie_break_python(candidate, name, signature, ops, code, cases, disputed, cand, refr, unordered,
-                                    client, void, cuts)
-        agreement = verdict["note"]
+        verdict = _tie_break_python(candidate, name, signature, ops, cases[:first_supplied], disputed, cand, refr,
+                                    unordered, client, void, cuts, rules=rules)
+        agreement = verdict["note"] + tried + shown_format
         for i, shown in verdict.get("second", {}).items():
             rows[i]["second_reference"] = shown      # the disagreement is kept, output by output
+        for i, shown in verdict.get("third", {}).items():
+            rows[i]["third_reference"] = shown
         if verdict["answer_wrong"]:
             failed = len(disputed)
         else:
-            # A second reference can only CONFIRM a FAIL, never upgrade an answer to PASS. The
-            # references and the answer often come from the same model and can share a bug
-            # (a second reference with the answer's own stack bug once PASSed a wrong answer),
-            # so a reference that sides with the answer against the first one settles nothing.
+            # Another reference (second or third) can only CONFIRM a FAIL, never upgrade an
+            # answer to PASS. The references and the answer often come from the same model and
+            # can share a bug (a second reference with the answer's own stack bug once PASSed a
+            # wrong answer), so a reference that sides with the answer settles nothing.
             split = verdict["answer_right"]
+            voted = "second" in verdict
             for i in disputed:
-                why = ("the references are split on this input: the first contradicts the answer, the second "
+                why = ("the references are split on this input: the first contradicts the answer, another "
                        "agrees with it" if split else
-                       f"the two references disagree with each other on this input ({agreement})")
+                       f"the two references disagree with each other on this input ({agreement})" if voted else
+                       f"no usable second reference could settle this input ({agreement})")
                 rows[i].update(passed=False, status="excluded", reason=why, note=f"not compared: {why}")
             usable = passed + len(disputed)
             _listed_not_judged(evidence, supplied, unreadable + unusable, cases, first_supplied, cand,
                                "the answer could not be verified, so its listed tests were not judged")
-            reason = (f"the first reference contradicts the answer on {len(disputed)} of {usable} inputs and a second "
+            reason = (f"the first reference contradicts the answer on {len(disputed)} of {usable} inputs and another "
                       f"reference agrees with the answer; with the references split, the answer is not passed"
                       if split else
                       f"the answer and the independent reference disagree on {len(disputed)} of {usable} inputs "
-                      f"and a second reference did not settle it")
+                      f"and the other references did not settle it")
             return _result("UNVERIFIABLE", "execution", language="Python", tests_run=usable, tests_passed=passed,
                            tests_failed=0, execution_failures=errors, timeouts=timeouts,
                            execution_time_ms=round(elapsed, 1), reference_agreement=agreement,
-                           failure_reason=reason + _excluded_note(excluded), evidence=evidence)
+                           failure_reason=reason + _excluded_note(excluded) + tried, evidence=evidence)
 
     tests_run = passed + failed
     # The generator's listed test cases: are their expected outputs what the code does?
@@ -638,7 +721,7 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False) 
     if tests_run < settings.answer_min_tests:
         return _result("UNVERIFIABLE", "execution", **common,
                        failure_reason=(f"only {tests_run} usable test input(s); at least {settings.answer_min_tests} "
-                                       f"are needed" + _excluded_note(excluded)))
+                                       f"are needed" + _excluded_note(excluded) + tried))
     if wrong:
         return _result("FAIL", "execution", **common,
                        failure_reason=f"{wrong} of {checked} listed test cases have a wrong expected output")
@@ -655,6 +738,55 @@ def _exclusion(c: dict, r: dict) -> str | None:
     if c.get("build_error"):
         return f"the input could not be built for the answer: {c['build_error']}"
     return None
+
+
+def _reference_cases(ref: dict, params: list[str], linked: bool, ops: bool, getters: list[str],
+                     fmt: input_format.InputFormat | None = None,
+                     heads: list[int] | None = None) -> tuple[list[dict], list[tuple[dict, str]]]:
+    """The reference's own inputs as sandbox cases, and those that are malformed (validated
+    BEFORE execution: never run, never counted against the answer)."""
+    cases: list[dict] = []
+    malformed: list[tuple[dict, str]] = []
+    for item in unflatten(ref["inputs"], len(params))[:12]:
+        if ops:
+            if isinstance(item, dict) and isinstance(item.get("ops"), list) and isinstance(item.get("args"), list) \
+                    and len(item["ops"]) == len(item["args"]) and item["ops"]:
+                cases.append(observe(
+                    {"ops": item["ops"], "args": [a if isinstance(a, list) else [a] for a in item["args"]]}, getters))
+        else:
+            fitted = fit_arguments(item, params, linked, heads)
+            why = (_malformed_input(fitted, params, fmt, heads or []) if fmt is not None
+                   else _malformed_linked(fitted, params) if linked else None)
+            if why:
+                malformed.append(({"args": fitted}, why))
+            else:
+                cases.append({"args": fitted})
+    return cases, malformed
+
+
+def _reference_problem(refr: dict, own: int, malformed: int) -> tuple[int, str | None]:
+    """How many of its own inputs the reference ran on, and why it cannot be used (None if
+    it can). Reads the reference's results ONLY: the answer plays no part."""
+    if "load_error" in refr:
+        return 0, f"the reference does not load ({str(refr['load_error'])[:120]})"
+    if "results" not in refr:
+        return 0, f"the reference did not run ({str(refr.get('error', 'no output'))[:120]})"
+    results = refr["results"][:own]
+    ran = sum(1 for r in results if r.get("ok") and not r.get("build_error"))
+    if ran >= settings.answer_min_tests:
+        return ran, None
+    errors = [r.get("build_error") or r.get("error") for r in results if not r.get("ok") or r.get("build_error")]
+    detail = f": {str(errors[0])[:120]}" if errors else (" (its other inputs are malformed)" if malformed else "")
+    return ran, f"the reference runs on only {ran} of its {own + malformed} input(s){detail}"
+
+
+def _tried_note(discarded: list[str], qualified: bool, what: str = "reference") -> str:
+    """Records the references thrown away, so a replacement is never silent."""
+    if not discarded:
+        return ""
+    if qualified:
+        return f"; {len(discarded)} unusable {what}(s) replaced first - {discarded[0]}"
+    return f"; {len(discarded)} {what}(s) tried, none usable - {discarded[-1]}"
 
 
 def _row(case: dict, r: dict, c: dict, status: str, reason: str | None = None) -> dict:
@@ -698,37 +830,95 @@ def _fail_reason(failed: int, tests_run: int, cand: dict, disputed: list[int]) -
     return f"the answer fails {failed} of {tests_run} executed test inputs"
 
 
-def _tie_break_python(candidate, name, signature, ops, code, cases, disputed, cand, refr, unordered, client,
-                      void=frozenset(), cuts=None) -> dict:
-    second = refs.reference("python", candidate.question, signature=signature, ops=ops,
-                            second_opinion=True, client=client)
-    if not second or not isinstance(second.get("reference_code"), str):
-        return {"answer_right": False, "answer_wrong": False, "note": "no second reference"}
-    run = sandbox.run({"mode": "python", "entry": name, "candidate": second["reference_code"],
-                       "cases": [cases[i] for i in disputed]})
-    out = run.get("result", {}).get("candidate", {}) if run.get("ok") else {}
-    if "results" not in out:
-        return {"answer_right": False, "answer_wrong": False, "note": "the second reference did not run"}
-    with_first = with_answer = 0
-    shown: dict[int, str] = {}
-    for k, i in enumerate(disputed):
-        s = _ops_view(cases[i], out["results"][k], void, (cuts or {}).get(i)) if ops else out["results"][k]
-        shown[i] = _brief(s)
-        if not s.get("ok"):
-            continue  # a second reference that cannot run an input casts no vote on it
-        if _same(s, refr["results"][i], unordered=unordered):
-            with_first += 1
-        elif cand["results"][i].get("ok") and _same(s, cand["results"][i], unordered=unordered):
-            with_answer += 1
-    if with_first == len(disputed):
+def _another_reference(candidate, name, signature, ops, cases, ran_first, client, label, rules=None) -> tuple:
+    """The second or third reference, run on every input the first reference ran on and
+    qualified like the first - from its OWN results alone (the answer plays no part); an
+    unusable one is replaced, up to `reference_max_attempts`. Returns (results, note,
+    discarded); results is None when none qualifies, and such a reference casts no vote."""
+    need = min(settings.answer_min_tests, len(ran_first))
+    note, discarded = f"no {label} reference", []
+    for attempt in range(max(1, settings.reference_max_attempts)):
+        ref = refs.reference("python", candidate.question, signature=signature, ops=ops, second_opinion=True,
+                             third_opinion=label == "third", attempt=attempt, input_rules=rules, client=client)
+        if not ref or not isinstance(ref.get("reference_code"), str):
+            discarded.append("no reference was produced")
+            continue
+        run = sandbox.run({"mode": "python", "entry": name, "candidate": ref["reference_code"],
+                           "cases": [cases[i] for i in ran_first]})
+        got = run.get("result", {}).get("candidate", {}) if run.get("ok") else {}
+        if "results" not in got:
+            note = f"the {label} reference did not run"
+            discarded.append(note)
+            continue
+        ran = sum(1 for r in got["results"] if r.get("ok") and not r.get("build_error"))
+        if ran < need:
+            note = f"the {label} reference could not run enough inputs (only {ran} of {len(ran_first)})"
+            discarded.append(note)
+            continue
+        return got["results"], note, discarded
+    return None, note + (f" ({len(discarded)} tried)" if len(discarded) > 1 else ""), discarded
+
+
+def _tie_break_python(candidate, name, signature, ops, cases, disputed, cand, refr, unordered, client,
+                      void=frozenset(), cuts=None, rules=None) -> dict:
+    """Settles the inputs where the answer and the first reference disagree - or leaves them
+    unsettled. A FAIL needs two independent references - the first and one other - that agree
+    with each other and not with the answer; nothing here can make a PASS. A third reference
+    is asked only when the first two references disagree with each other."""
+    ran_first = sorted({i for i, r in enumerate(refr["results"][:len(cases)]) if r.get("ok") and not r.get("build_error")}
+                       | set(disputed))
+    position = {i: k for k, i in enumerate(ran_first)}
+
+    def view(results: list, i: int) -> dict:
+        res = results[position[i]]
+        return _ops_view(cases[i], res, void, (cuts or {}).get(i)) if ops else res
+
+    def agree(a: dict, b: dict) -> bool:
+        return bool(a.get("ok") and b.get("ok") and _same(a, b, unordered=unordered))
+
+    second, note, discarded = _another_reference(candidate, name, signature, ops, cases, ran_first, client, "second",
+                                                 rules)
+    if second is None:
+        return {"answer_right": False, "answer_wrong": False, "note": note}
+    tried = _tried_note(discarded, True, "second reference")
+    refs_on = {i: [refr["results"][i], view(second, i)] for i in disputed}
+    shown = {i: _brief(refs_on[i][1]) for i in disputed}
+    if all(agree(first, sec) for first, sec in refs_on.values()):
         return {"answer_right": False, "answer_wrong": True, "second": shown,
-                "note": "two independent references agree with each other and not with the answer"}
-    if with_answer == len(disputed):
-        # NOT a PASS (see validate_python): the references are split, so nothing is settled.
-        return {"answer_right": True, "answer_wrong": False, "second": shown,
-                "note": "the references are split: a second reference agrees with the answer, the first does not"}
-    return {"answer_right": False, "answer_wrong": False, "second": shown,
-            "note": "the references disagree with each other"}
+                "note": "two independent references agree with each other and not with the answer" + tried}
+    if not any(sec.get("ok") and not agree(first, sec) for first, sec in refs_on.values()):
+        # No disagreement between the references - the second just could not run some inputs.
+        return {"answer_right": False, "answer_wrong": False, "second": shown,
+                "note": "the second reference could not run every disputed input" + tried}
+
+    # The first two references disagree with each other: ask a third, independently.
+    third, note3, discarded3 = _another_reference(candidate, name, signature, ops, cases, ran_first, client, "third",
+                                                  rules)
+    split2 = all(agree(sec, cand["results"][i]) for i, (_first, sec) in refs_on.items())
+    if third is None:
+        return {"answer_right": split2, "answer_wrong": False, "second": shown,
+                "note": (("the references are split: a second reference agrees with the answer, the first does not"
+                          if split2 else "the references disagree with each other")
+                         + f"; {note3}" + tried)}
+    tried += _tried_note(discarded3, True, "third reference")
+    for i in disputed:
+        refs_on[i].append(view(third, i))
+    shown3 = {i: _brief(refs_on[i][2]) for i in disputed}
+
+    def confirmed(i: int) -> bool:
+        # The first reference and another one agree with each other, and not with the answer.
+        # (Second and third agreeing only with each other is a three-way split: not counted.)
+        c, outs = cand["results"][i], refs_on[i]
+        return any(agree(outs[0], outs[k]) and not agree(outs[0], c) for k in (1, 2))
+
+    if all(confirmed(i) for i in disputed):
+        return {"answer_right": False, "answer_wrong": True, "second": shown, "third": shown3,
+                "note": ("two independent references agree with each other and not with the answer on every "
+                         "disputed input (the first, with the second or the third)" + tried)}
+    split = any(all(agree(refs_on[i][k], cand["results"][i]) for i in disputed) for k in (1, 2))
+    return {"answer_right": split, "answer_wrong": False, "second": shown, "third": shown3,
+            "note": ("the references are split: another reference agrees with the answer, the first does not"
+                     if split else "the three references disagree with each other") + tried}
 
 
 # ----------------------------------------------------------------------
@@ -1035,7 +1225,7 @@ def validate_answer(
             result.premise = premise
             return result  # no answer was executed: execution_time_ms stays 0
         if kind == "python":
-            result = validate_python(candidate, client)
+            result = validate_python(candidate, client, contract=seed.contract)
         elif kind == "sql":
             result = validate_sql(candidate, client)
         elif kind == "math":

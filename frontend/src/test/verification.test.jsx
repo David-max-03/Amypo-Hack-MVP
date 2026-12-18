@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App.jsx';
 import { api } from '../api.js';
 import CandidateCard from '../components/CandidateCard.jsx';
+import { VerificationPanel } from '../components/ValidationReport.jsx';
 import { ToastProvider } from '../components/Toast.jsx';
 import { AppDataProvider } from '../state/AppData.jsx';
 import { answerView, attemptsLabel, bankVerification, decisionSummary, historyView, premiseView } from '../verification.js';
@@ -289,5 +290,24 @@ describe('status mapping (unit)', () => {
     expect(answerView({ status: 'SOMETHING_NEW' }).tone).toBe('neutral');
     expect(premiseView(undefined).state).toBe('not_checked');
     expect(premiseView({ status: 'PASS', premise: { status: 'SOMETHING_NEW' } }).tone).toBe('neutral');
+  });
+});
+
+// ---------------------------------------------------------------------------
+describe('evidence rows (E1.2)', () => {
+  it('excluded and not-checked rows are labelled as such, never as a mismatch', () => {
+    const evidence = [
+      { input: '[1, 2]', expected: '[2, 1]', actual: '[2, 1]', passed: true, status: 'passed' },
+      { input: '[3, 4]', expected: '[4, 3]', actual: '[3]', passed: false, status: 'failed' },
+      { input: '{}', expected: null, actual: null, passed: false, status: 'excluded',
+        note: 'not compared: malformed reference input, not run' },
+      { input: '[5]', expected: '5', actual: '[5]', passed: false, status: 'not_checked',
+        note: 'listed test not checked: ambiguous' },
+      { input: '[6]', expected: '6', actual: '7', passed: false },             // recorded before `status` existed
+    ];
+    render(<VerificationPanel engine="ps8" tag="A" title="Answer" testId="ev" view={{ evidence, tone: 'neutral' }} />);
+    const cells = [...screen.getByTestId('ev').querySelectorAll('tbody tr td:last-child')];
+    expect(cells.map((c) => c.textContent.split(' · ')[0])).toEqual(['match', 'mismatch', 'excluded', 'not checked', 'mismatch']);
+    expect(cells.map((c) => c.className)).toEqual(['ok', 'bad', 'skip', 'skip', 'bad']);
   });
 });

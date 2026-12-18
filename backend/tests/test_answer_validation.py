@@ -437,7 +437,7 @@ class TestFailureHandling:
 
     def test_a_validator_bug_is_unverifiable_never_pass(self, monkeypatch):
         monkeypatch.setattr(sandbox, "status", lambda refresh=False: (True, "ok"))
-        monkeypatch.setattr(validator, "validate_python", lambda *a: 1 / 0)
+        monkeypatch.setattr(validator, "validate_python", lambda *a, **k: 1 / 0)
         r = validator.validate_answer(_cand(PRIME_Q, PRIME_RIGHT), _seed(PRIME_SEED), _rv())
         assert r.status == "UNVERIFIABLE" and "ZeroDivisionError" in r.failure_reason
 

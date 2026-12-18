@@ -46,8 +46,9 @@ def _candidate(question: str, answer_key: str, test_cases=()) -> Candidate:
 
 def _use_references(monkeypatch, first: dict, second: dict | None) -> None:
     """The checker's independent references, replayed: no model call."""
-    def fake(kind, question, *, signature="", ops=False, second_opinion=False, client=None):
-        return second if second_opinion else first
+    def fake(kind, question, *, signature="", ops=False, second_opinion=False, third_opinion=False, attempt=0,
+             input_rules=None, client=None):
+        return None if third_opinion else second if second_opinion else first
     monkeypatch.setattr(validator.refs, "reference", fake)
 
 
@@ -367,7 +368,7 @@ class TestFixC:
         assert result.status == "UNVERIFIABLE" and "disagree with each other" in result.reference_agreement
 
     @pytest.mark.parametrize("second, note", [(None, "no second reference"), (_ref(BROKEN), "did not run"),
-                                              (_ref(RAISES), "disagree with each other")],
+                                              (_ref(RAISES), "could not run enough inputs")],
                              ids=["missing", "does not load", "cannot run any input"])
     @pytest.mark.parametrize("answer, first", [(_reverse("next"), _stack_bug("next")), (_stack_bug("next"), _reverse("next"))],
                              ids=["right answer", "wrong answer"])

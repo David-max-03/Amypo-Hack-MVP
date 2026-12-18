@@ -81,12 +81,14 @@ class OllamaClient:
         timeout_s: float | None = None,
         json_mode: bool = True,
         max_tokens: int | None = None,
+        seed: int | None = None,
     ) -> str:
         """Run a single completion and return the raw text the model produced.
 
         `json_mode` asks Ollama to constrain output to valid JSON. We still run the
         tolerant parser over the result because constrained decoding can emit JSON
-        that is well-formed but does not match our schema.
+        that is well-formed but does not match our schema. `seed` (None = unseeded, the
+        request is then unchanged) makes a sampled call repeatable.
         """
         payload: dict = {
             "model": self.model,
@@ -100,6 +102,8 @@ class OllamaClient:
                 "num_predict": max_tokens or settings.max_generation_tokens,
             },
         }
+        if seed is not None:
+            payload["options"]["seed"] = seed
         if system:
             payload["system"] = system
         if json_mode:

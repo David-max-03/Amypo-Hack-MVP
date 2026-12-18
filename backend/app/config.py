@@ -104,6 +104,12 @@ class Settings(BaseSettings):
     # disagree; empty = the generation model at a different temperature.
     reference_tiebreak_model: str = ""
     reference_temperature: float = 0.2
+    # Calls in total per reference: one that is missing, does not load or cannot run its
+    # own inputs is replaced by a fresh one, up to this many (1 = no retry).
+    reference_max_attempts: int = 3
+    # Seed for reference calls (call n uses seed + n), so a re-check gets the same
+    # reference; negative = unseeded.
+    reference_seed: int = 7
     # Fewer usable test inputs than this and an answer is not called verified.
     answer_min_tests: int = 3
     # How many times a candidate whose question passed but whose answer failed may

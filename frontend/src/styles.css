@@ -1201,6 +1201,7 @@ details.health-menu { margin: 0; }
 .vevidence td { overflow-wrap: anywhere; vertical-align: top; }
 .vevidence td.ok { color: var(--pass-text); white-space: nowrap; }
 .vevidence td.bad { color: var(--reject-text); font-weight: 600; }
+.vevidence td.skip { color: var(--muted); white-space: normal; }
 .status-pill.legacy { color: var(--prem-text); border-color: var(--border-strong); background: var(--prem-soft); }
 .status-pill.warn { color: var(--review-text); border-color: var(--review-border); background: var(--review-soft); }
 .dot.legacy { background: var(--muted); } .dot.human { background: var(--ps8); }

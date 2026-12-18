@@ -1,0 +1,3431 @@
+{
+  "run_id": "20261217T051006Z_count15_a_eb",
+  "measured": "2026-12-17T19:24:15Z",
+  "repeat": 3,
+  "checker": {
+    "sandbox_image": "amypo-sandbox:2"
+  },
+  "summary": {
+    "per_attempt_status_counts": [
+      {
+        "FAIL": 3,
+        "PASS": 6,
+        "UNVERIFIABLE": 2
+      },
+      {
+        "FAIL": 3,
+        "PASS": 6,
+        "UNVERIFIABLE": 2
+      },
+      {
+        "FAIL": 3,
+        "PASS": 6,
+        "UNVERIFIABLE": 2
+      }
+    ],
+    "per_id_statuses": {
+      "q_b060717e59": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "q_5e7d3d217d": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "q_cd241fb308": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "q_b8fc10cab7": [
+        "UNVERIFIABLE",
+        "UNVERIFIABLE",
+        "UNVERIFIABLE"
+      ],
+      "q_6d99be341b": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "q_40499f2fd0": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "q_8fcccbb2fc": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "q_f76d548c06": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "q_b94ac6ccb6": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "q_ded73d4c90": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "q_92d96ad372": [
+        "UNVERIFIABLE",
+        "UNVERIFIABLE",
+        "UNVERIFIABLE"
+      ]
+    },
+    "identical_across_attempts": 11,
+    "n": 11
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "finished": "2026-12-17T19:12:20Z",
+      "results": [
+        {
+          "id": "q_b060717e59",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 10,
+            "tests_passed": 10,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 281.3,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "{\"__linked_list__\": [2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4]}]",
+                "expected": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [10, 20, 30, 40, 50, 60]}]",
+                "expected": "{\"__linked_list__\": [60, 50, 40, 30, 20, 10]}",
+                "actual": "{\"__linked_list__\": [60, 50, 40, 30, 20, 10]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 3, 5, 7, 9]}]",
+                "expected": "{\"__linked_list__\": [9, 7, 5, 3, 1]}",
+                "actual": "{\"__linked_list__\": [9, 7, 5, 3, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [2, 4, 6, 8, 10]}]",
+                "expected": "{\"__linked_list__\": [10, 8, 6, 4, 2]}",
+                "actual": "{\"__linked_list__\": [10, 8, 6, 4, 2]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 1, 1, 1, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 1, 1, 1, 1]}",
+                "actual": "{\"__linked_list__\": [1, 1, 1, 1, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')",
+                "note": "listed test not checked: the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')"
+              },
+              {
+                "input": "input 'Node(4, Node(5, None))' -> expected 'Node(5, Node(4, None))'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input 'Node(4, Node(5, None))' -> expected 'Node(5, Node(4, None))')",
+                "note": "listed test not checked: the listed test could not be read as values (input 'Node(4, Node(5, None))' -> expected 'Node(5, Node(4, None))')"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_5e7d3d217d",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 9,
+            "tests_passed": 9,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 331.5,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "{\"__linked_list__\": [2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4]}]",
+                "expected": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1000]}]",
+                "expected": "{\"__linked_list__\": [1000]}",
+                "actual": "{\"__linked_list__\": [1000]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [-1000, 0, 1000]}]",
+                "expected": "{\"__linked_list__\": [1000, 0, -1000]}",
+                "actual": "{\"__linked_list__\": [1000, 0, -1000]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}]",
+                "expected": "{\"__linked_list__\": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "[5, 4, 3, 2, 1]",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "[{\"linked_list\": [10]}]",
+                "expected": "10",
+                "actual": "{\"__linked_list__\": [10]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_cd241fb308",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 8,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 338.7,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[[1, 2, 3, 4]]",
+                "expected": "[4, 3, 2, 1]",
+                "actual": "[4, 3, 2, 1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[5]]",
+                "expected": "[5]",
+                "actual": "[5]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[]]",
+                "expected": "[]",
+                "actual": "[]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[-1, -2, -3]]",
+                "expected": "[-3, -2, -1]",
+                "actual": "[-3, -2, -1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[100, 200, 300]]",
+                "expected": "[300, 200, 100]",
+                "actual": "[300, 200, 100]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[1, 1, 1, 1]]",
+                "expected": "[1, 1, 1, 1]",
+                "actual": "[1, 1, 1, 1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]]",
+                "expected": "[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]",
+                "actual": "[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]]",
+                "expected": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+                "actual": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "input '1\\n2\\n3\\n4' -> expected '4\\n3\\n2\\n1'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input '1\\n2\\n3\\n4' -> expected '4\\n3\\n2\\n1')",
+                "note": "listed test not checked: the listed test could not be read as values (input '1\\n2\\n3\\n4' -> expected '4\\n3\\n2\\n1')"
+              },
+              {
+                "input": "input '10\\n20\\n30' -> expected '30\\n20\\n10'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input '10\\n20\\n30' -> expected '30\\n20\\n10')",
+                "note": "listed test not checked: the listed test could not be read as values (input '10\\n20\\n30' -> expected '30\\n20\\n10')"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_b8fc10cab7",
+          "status": "UNVERIFIABLE",
+          "answer_validation": {
+            "status": "UNVERIFIABLE",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 0,
+            "tests_passed": 0,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 346.2,
+            "reference_agreement": "independent reference; 3 reference(s) tried, none usable - the reference runs on only 0 of its 10 input(s): AttributeError: 'list' object has no attribute 'next'",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "only 0 usable test input(s); at least 3 are needed; 8 input(s) excluded - the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'; 3 reference(s) tried, none usable - the reference runs on only 0 of its 10 input(s): AttributeError: 'list' object has no attribute 'next'",
+            "evidence": [
+              {
+                "input": "[[]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[1]",
+                "expected": "AttributeError: 'int' object has no attribute 'next'",
+                "actual": "AttributeError: 'int' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'int' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'int' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5, 6]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5, 6, 7]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3]]",
+                "expected": "[3, 2, 1]",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "listed test not checked: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[4, 5, 6, 7]]",
+                "expected": "[7, 6, 5, 4]",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "listed test not checked: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_6d99be341b",
+          "status": "FAIL",
+          "answer_validation": {
+            "status": "FAIL",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 8,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 293.6,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 1,
+            "question_answer_consistent": true,
+            "failure_reason": "1 of 2 listed test cases have a wrong expected output",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [1, 2]}",
+                "actual": "{\"__linked_list__\": [1, 2]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [5, 4, 3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 3, 5, 7, 9]}]",
+                "expected": "{\"__linked_list__\": [1, 3, 5, 7, 9]}",
+                "actual": "{\"__linked_list__\": [1, 3, 5, 7, 9]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [2, 4, 6, 8, 10]}]",
+                "expected": "{\"__linked_list__\": [2, 4, 6, 8, 10]}",
+                "actual": "{\"__linked_list__\": [2, 4, 6, 8, 10]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "[3, 2, 1]",
+                "actual": "{\"__linked_list__\": [1, 2, 3]}",
+                "passed": false,
+                "status": "failed",
+                "note": "a listed test case's expected output is wrong"
+              },
+              {
+                "input": "[null]",
+                "expected": "null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_40499f2fd0",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 4,
+            "tests_passed": 4,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 336.9,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4]}",
+                "actual": "{\"__linked_list__\": [5, 4]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "3",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed output is a single value (3) but the code returns a linked list of 3 nodes, so what it describes is ambiguous",
+                "note": "listed test not checked: the listed output is a single value (3) but the code returns a linked list of 3 nodes, so what it describes is ambiguous"
+              },
+              {
+                "input": "[{\"linked_list\": [4, 5]}]",
+                "expected": "5",
+                "actual": "{\"__linked_list__\": [5, 4]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed output is a single value (5) but the code returns a linked list of 2 nodes, so what it describes is ambiguous",
+                "note": "listed test not checked: the listed output is a single value (5) but the code returns a linked list of 2 nodes, so what it describes is ambiguous"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_8fcccbb2fc",
+          "status": "FAIL",
+          "answer_validation": {
+            "status": "FAIL",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 2,
+            "tests_failed": 6,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 290.0,
+            "reference_agreement": "two independent references agree with each other and not with the answer",
+            "supplied_test_cases_checked": 1,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "the answer fails 6 of 8 executed test inputs",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4]}]",
+                "expected": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3, 4]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [4, 3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [5, 4, 3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}]",
+                "expected": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "actual": "{\"__linked_list__\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}"
+              },
+              {
+                "input": "[{\"linked_list\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}]",
+                "expected": "{\"__linked_list__\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}",
+                "actual": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}"
+              },
+              {
+                "input": "[null]",
+                "expected": "null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')",
+                "note": "listed test not checked: the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_f76d548c06",
+          "status": "FAIL",
+          "answer_validation": {
+            "status": "FAIL",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 1,
+            "tests_failed": 7,
+            "execution_failures": 7,
+            "timeouts": 0,
+            "execution_time_ms": 383.4,
+            "reference_agreement": "two independent references agree with each other and not with the answer",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "the answer uses `ListNode`, which it never defines (NameError on 7 of 8 executed test inputs)",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 2, 3]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1, 2, 3]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [5, 4, 3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [5, 4, 3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1, 2, 3, 4, 5]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 3, 5, 7, 9]}]",
+                "expected": "{\"__linked_list__\": [9, 7, 5, 3, 1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [9, 7, 5, 3, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [9, 7, 5, 3, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 3, 5, 7, 9]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1, 3, 5, 7, 9]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "[3, 2, 1]",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the answer did not run on this input: NameError: name 'ListNode' is not defined",
+                "note": "listed test not checked: the answer did not run on this input: NameError: name 'ListNode' is not defined"
+              },
+              {
+                "input": "[{\"linked_list\": [4, 3, 2, 1]}]",
+                "expected": "[1, 2, 3, 4]",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the answer did not run on this input: NameError: name 'ListNode' is not defined",
+                "note": "listed test not checked: the answer did not run on this input: NameError: name 'ListNode' is not defined"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_b94ac6ccb6",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 10,
+            "tests_passed": 10,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 458.0,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\", \"Book13\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\", \"Book13\", \"Book14\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\", \"Book13\", \"Book14\", \"Book15\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book15\", \"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"",
+                "actual": "{\"__linked_list__\": [\"Book15\", \"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "[3, 2, 1]",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "[null]",
+                "expected": "null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_ded73d4c90",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 8,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 360.9,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": [85, 92, 78]}]",
+                "expected": "{\"__linked_list__\": [78, 92, 85]}",
+                "actual": "{\"__linked_list__\": [78, 92, 85]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [65, 90, 88, 75]}]",
+                "expected": "{\"__linked_list__\": [75, 88, 90, 65]}",
+                "actual": "{\"__linked_list__\": [75, 88, 90, 65]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [95]}]",
+                "expected": "{\"__linked_list__\": [95]}",
+                "actual": "{\"__linked_list__\": [95]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [50, 50, 50, 50]}]",
+                "expected": "{\"__linked_list__\": [50, 50, 50, 50]}",
+                "actual": "{\"__linked_list__\": [50, 50, 50, 50]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [100, 90, 80, 70, 60]}]",
+                "expected": "{\"__linked_list__\": [60, 70, 80, 90, 100]}",
+                "actual": "{\"__linked_list__\": [60, 70, 80, 90, 100]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}]",
+                "expected": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "actual": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}]",
+                "expected": "{\"__linked_list__\": [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [85, 92, 78]}]",
+                "expected": "[78, 92, 85]",
+                "actual": "{\"__linked_list__\": [78, 92, 85]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "[{\"linked_list\": [65, 90, 88, 75]}]",
+                "expected": "[75, 88, 90, 65]",
+                "actual": "{\"__linked_list__\": [75, 88, 90, 65]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_92d96ad372",
+          "status": "UNVERIFIABLE",
+          "answer_validation": {
+            "status": "UNVERIFIABLE",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 1,
+            "tests_passed": 1,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 688.3,
+            "reference_agreement": "independent reference; 3 reference(s) tried, none usable - the reference runs on only 1 of its 8 input(s): TypeError: 'ListNode' object is not subscriptable",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "only 1 usable test input(s); at least 3 are needed; 7 input(s) excluded - the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable; 3 reference(s) tried, none usable - the reference runs on only 1 of its 8 input(s): TypeError: 'ListNode' object is not subscriptable",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1001]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [2001]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [2001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003, 1004, 1005]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1005, 1004, 1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1010, 1009, 1008, 1007, 1006, 1005, 1004, 1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1020, 1019, 1018, 1017, 1016, 1015, 1014, 1013, 1012, 1011, 1010, 1009, 1008, 1007, 1006, 1005, 1004, 1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003]}]",
+                "expected": "[1003, 1002, 1001]",
+                "actual": "{\"__linked_list__\": [1003, 1002, 1001]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "listed test not checked: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [2001]}]",
+                "expected": "[2001]",
+                "actual": "{\"__linked_list__\": [2001]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "listed test not checked: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              }
+            ],
+            "premise": null
+          }
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "finished": "2026-12-17T19:18:23Z",
+      "results": [
+        {
+          "id": "q_b060717e59",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 10,
+            "tests_passed": 10,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 310.8,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "{\"__linked_list__\": [2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4]}]",
+                "expected": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [10, 20, 30, 40, 50, 60]}]",
+                "expected": "{\"__linked_list__\": [60, 50, 40, 30, 20, 10]}",
+                "actual": "{\"__linked_list__\": [60, 50, 40, 30, 20, 10]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 3, 5, 7, 9]}]",
+                "expected": "{\"__linked_list__\": [9, 7, 5, 3, 1]}",
+                "actual": "{\"__linked_list__\": [9, 7, 5, 3, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [2, 4, 6, 8, 10]}]",
+                "expected": "{\"__linked_list__\": [10, 8, 6, 4, 2]}",
+                "actual": "{\"__linked_list__\": [10, 8, 6, 4, 2]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 1, 1, 1, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 1, 1, 1, 1]}",
+                "actual": "{\"__linked_list__\": [1, 1, 1, 1, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')",
+                "note": "listed test not checked: the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')"
+              },
+              {
+                "input": "input 'Node(4, Node(5, None))' -> expected 'Node(5, Node(4, None))'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input 'Node(4, Node(5, None))' -> expected 'Node(5, Node(4, None))')",
+                "note": "listed test not checked: the listed test could not be read as values (input 'Node(4, Node(5, None))' -> expected 'Node(5, Node(4, None))')"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_5e7d3d217d",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 9,
+            "tests_passed": 9,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 309.0,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "{\"__linked_list__\": [2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4]}]",
+                "expected": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1000]}]",
+                "expected": "{\"__linked_list__\": [1000]}",
+                "actual": "{\"__linked_list__\": [1000]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [-1000, 0, 1000]}]",
+                "expected": "{\"__linked_list__\": [1000, 0, -1000]}",
+                "actual": "{\"__linked_list__\": [1000, 0, -1000]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}]",
+                "expected": "{\"__linked_list__\": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "[5, 4, 3, 2, 1]",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "[{\"linked_list\": [10]}]",
+                "expected": "10",
+                "actual": "{\"__linked_list__\": [10]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_cd241fb308",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 8,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 291.7,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[[1, 2, 3, 4]]",
+                "expected": "[4, 3, 2, 1]",
+                "actual": "[4, 3, 2, 1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[5]]",
+                "expected": "[5]",
+                "actual": "[5]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[]]",
+                "expected": "[]",
+                "actual": "[]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[-1, -2, -3]]",
+                "expected": "[-3, -2, -1]",
+                "actual": "[-3, -2, -1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[100, 200, 300]]",
+                "expected": "[300, 200, 100]",
+                "actual": "[300, 200, 100]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[1, 1, 1, 1]]",
+                "expected": "[1, 1, 1, 1]",
+                "actual": "[1, 1, 1, 1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]]",
+                "expected": "[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]",
+                "actual": "[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]]",
+                "expected": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+                "actual": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "input '1\\n2\\n3\\n4' -> expected '4\\n3\\n2\\n1'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input '1\\n2\\n3\\n4' -> expected '4\\n3\\n2\\n1')",
+                "note": "listed test not checked: the listed test could not be read as values (input '1\\n2\\n3\\n4' -> expected '4\\n3\\n2\\n1')"
+              },
+              {
+                "input": "input '10\\n20\\n30' -> expected '30\\n20\\n10'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input '10\\n20\\n30' -> expected '30\\n20\\n10')",
+                "note": "listed test not checked: the listed test could not be read as values (input '10\\n20\\n30' -> expected '30\\n20\\n10')"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_b8fc10cab7",
+          "status": "UNVERIFIABLE",
+          "answer_validation": {
+            "status": "UNVERIFIABLE",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 0,
+            "tests_passed": 0,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 585.3,
+            "reference_agreement": "independent reference; 3 reference(s) tried, none usable - the reference runs on only 0 of its 10 input(s): AttributeError: 'list' object has no attribute 'next'",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "only 0 usable test input(s); at least 3 are needed; 8 input(s) excluded - the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'; 3 reference(s) tried, none usable - the reference runs on only 0 of its 10 input(s): AttributeError: 'list' object has no attribute 'next'",
+            "evidence": [
+              {
+                "input": "[[]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[1]",
+                "expected": "AttributeError: 'int' object has no attribute 'next'",
+                "actual": "AttributeError: 'int' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'int' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'int' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5, 6]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5, 6, 7]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3]]",
+                "expected": "[3, 2, 1]",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "listed test not checked: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[4, 5, 6, 7]]",
+                "expected": "[7, 6, 5, 4]",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "listed test not checked: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_6d99be341b",
+          "status": "FAIL",
+          "answer_validation": {
+            "status": "FAIL",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 8,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 315.4,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 1,
+            "question_answer_consistent": true,
+            "failure_reason": "1 of 2 listed test cases have a wrong expected output",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [1, 2]}",
+                "actual": "{\"__linked_list__\": [1, 2]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [5, 4, 3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 3, 5, 7, 9]}]",
+                "expected": "{\"__linked_list__\": [1, 3, 5, 7, 9]}",
+                "actual": "{\"__linked_list__\": [1, 3, 5, 7, 9]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [2, 4, 6, 8, 10]}]",
+                "expected": "{\"__linked_list__\": [2, 4, 6, 8, 10]}",
+                "actual": "{\"__linked_list__\": [2, 4, 6, 8, 10]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "[3, 2, 1]",
+                "actual": "{\"__linked_list__\": [1, 2, 3]}",
+                "passed": false,
+                "status": "failed",
+                "note": "a listed test case's expected output is wrong"
+              },
+              {
+                "input": "[null]",
+                "expected": "null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_40499f2fd0",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 4,
+            "tests_passed": 4,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 303.3,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4]}",
+                "actual": "{\"__linked_list__\": [5, 4]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "3",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed output is a single value (3) but the code returns a linked list of 3 nodes, so what it describes is ambiguous",
+                "note": "listed test not checked: the listed output is a single value (3) but the code returns a linked list of 3 nodes, so what it describes is ambiguous"
+              },
+              {
+                "input": "[{\"linked_list\": [4, 5]}]",
+                "expected": "5",
+                "actual": "{\"__linked_list__\": [5, 4]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed output is a single value (5) but the code returns a linked list of 2 nodes, so what it describes is ambiguous",
+                "note": "listed test not checked: the listed output is a single value (5) but the code returns a linked list of 2 nodes, so what it describes is ambiguous"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_8fcccbb2fc",
+          "status": "FAIL",
+          "answer_validation": {
+            "status": "FAIL",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 2,
+            "tests_failed": 6,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 297.8,
+            "reference_agreement": "two independent references agree with each other and not with the answer",
+            "supplied_test_cases_checked": 1,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "the answer fails 6 of 8 executed test inputs",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4]}]",
+                "expected": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3, 4]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [4, 3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [5, 4, 3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}]",
+                "expected": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "actual": "{\"__linked_list__\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}"
+              },
+              {
+                "input": "[{\"linked_list\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}]",
+                "expected": "{\"__linked_list__\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}",
+                "actual": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}"
+              },
+              {
+                "input": "[null]",
+                "expected": "null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')",
+                "note": "listed test not checked: the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_f76d548c06",
+          "status": "FAIL",
+          "answer_validation": {
+            "status": "FAIL",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 1,
+            "tests_failed": 7,
+            "execution_failures": 7,
+            "timeouts": 0,
+            "execution_time_ms": 338.1,
+            "reference_agreement": "two independent references agree with each other and not with the answer",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "the answer uses `ListNode`, which it never defines (NameError on 7 of 8 executed test inputs)",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 2, 3]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1, 2, 3]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [5, 4, 3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [5, 4, 3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1, 2, 3, 4, 5]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 3, 5, 7, 9]}]",
+                "expected": "{\"__linked_list__\": [9, 7, 5, 3, 1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [9, 7, 5, 3, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [9, 7, 5, 3, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 3, 5, 7, 9]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1, 3, 5, 7, 9]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "[3, 2, 1]",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the answer did not run on this input: NameError: name 'ListNode' is not defined",
+                "note": "listed test not checked: the answer did not run on this input: NameError: name 'ListNode' is not defined"
+              },
+              {
+                "input": "[{\"linked_list\": [4, 3, 2, 1]}]",
+                "expected": "[1, 2, 3, 4]",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the answer did not run on this input: NameError: name 'ListNode' is not defined",
+                "note": "listed test not checked: the answer did not run on this input: NameError: name 'ListNode' is not defined"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_b94ac6ccb6",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 10,
+            "tests_passed": 10,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 506.5,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\", \"Book13\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\", \"Book13\", \"Book14\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\", \"Book13\", \"Book14\", \"Book15\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book15\", \"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"",
+                "actual": "{\"__linked_list__\": [\"Book15\", \"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "[3, 2, 1]",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "[null]",
+                "expected": "null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_ded73d4c90",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 8,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 299.9,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": [85, 92, 78]}]",
+                "expected": "{\"__linked_list__\": [78, 92, 85]}",
+                "actual": "{\"__linked_list__\": [78, 92, 85]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [65, 90, 88, 75]}]",
+                "expected": "{\"__linked_list__\": [75, 88, 90, 65]}",
+                "actual": "{\"__linked_list__\": [75, 88, 90, 65]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [95]}]",
+                "expected": "{\"__linked_list__\": [95]}",
+                "actual": "{\"__linked_list__\": [95]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [50, 50, 50, 50]}]",
+                "expected": "{\"__linked_list__\": [50, 50, 50, 50]}",
+                "actual": "{\"__linked_list__\": [50, 50, 50, 50]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [100, 90, 80, 70, 60]}]",
+                "expected": "{\"__linked_list__\": [60, 70, 80, 90, 100]}",
+                "actual": "{\"__linked_list__\": [60, 70, 80, 90, 100]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}]",
+                "expected": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "actual": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}]",
+                "expected": "{\"__linked_list__\": [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [85, 92, 78]}]",
+                "expected": "[78, 92, 85]",
+                "actual": "{\"__linked_list__\": [78, 92, 85]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "[{\"linked_list\": [65, 90, 88, 75]}]",
+                "expected": "[75, 88, 90, 65]",
+                "actual": "{\"__linked_list__\": [75, 88, 90, 65]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_92d96ad372",
+          "status": "UNVERIFIABLE",
+          "answer_validation": {
+            "status": "UNVERIFIABLE",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 1,
+            "tests_passed": 1,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 329.9,
+            "reference_agreement": "independent reference; 3 reference(s) tried, none usable - the reference runs on only 1 of its 8 input(s): TypeError: 'ListNode' object is not subscriptable",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "only 1 usable test input(s); at least 3 are needed; 7 input(s) excluded - the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable; 3 reference(s) tried, none usable - the reference runs on only 1 of its 8 input(s): TypeError: 'ListNode' object is not subscriptable",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1001]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [2001]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [2001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003, 1004, 1005]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1005, 1004, 1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1010, 1009, 1008, 1007, 1006, 1005, 1004, 1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1020, 1019, 1018, 1017, 1016, 1015, 1014, 1013, 1012, 1011, 1010, 1009, 1008, 1007, 1006, 1005, 1004, 1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003]}]",
+                "expected": "[1003, 1002, 1001]",
+                "actual": "{\"__linked_list__\": [1003, 1002, 1001]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "listed test not checked: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [2001]}]",
+                "expected": "[2001]",
+                "actual": "{\"__linked_list__\": [2001]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "listed test not checked: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              }
+            ],
+            "premise": null
+          }
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "finished": "2026-12-17T19:24:15Z",
+      "results": [
+        {
+          "id": "q_b060717e59",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 10,
+            "tests_passed": 10,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 318.0,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "{\"__linked_list__\": [2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4]}]",
+                "expected": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [10, 20, 30, 40, 50, 60]}]",
+                "expected": "{\"__linked_list__\": [60, 50, 40, 30, 20, 10]}",
+                "actual": "{\"__linked_list__\": [60, 50, 40, 30, 20, 10]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 3, 5, 7, 9]}]",
+                "expected": "{\"__linked_list__\": [9, 7, 5, 3, 1]}",
+                "actual": "{\"__linked_list__\": [9, 7, 5, 3, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [2, 4, 6, 8, 10]}]",
+                "expected": "{\"__linked_list__\": [10, 8, 6, 4, 2]}",
+                "actual": "{\"__linked_list__\": [10, 8, 6, 4, 2]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 1, 1, 1, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 1, 1, 1, 1]}",
+                "actual": "{\"__linked_list__\": [1, 1, 1, 1, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')",
+                "note": "listed test not checked: the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')"
+              },
+              {
+                "input": "input 'Node(4, Node(5, None))' -> expected 'Node(5, Node(4, None))'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input 'Node(4, Node(5, None))' -> expected 'Node(5, Node(4, None))')",
+                "note": "listed test not checked: the listed test could not be read as values (input 'Node(4, Node(5, None))' -> expected 'Node(5, Node(4, None))')"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_5e7d3d217d",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 9,
+            "tests_passed": 9,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 296.3,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "{\"__linked_list__\": [2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4]}]",
+                "expected": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1000]}]",
+                "expected": "{\"__linked_list__\": [1000]}",
+                "actual": "{\"__linked_list__\": [1000]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [-1000, 0, 1000]}]",
+                "expected": "{\"__linked_list__\": [1000, 0, -1000]}",
+                "actual": "{\"__linked_list__\": [1000, 0, -1000]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}]",
+                "expected": "{\"__linked_list__\": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "[5, 4, 3, 2, 1]",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "[{\"linked_list\": [10]}]",
+                "expected": "10",
+                "actual": "{\"__linked_list__\": [10]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_cd241fb308",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 8,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 279.5,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[[1, 2, 3, 4]]",
+                "expected": "[4, 3, 2, 1]",
+                "actual": "[4, 3, 2, 1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[5]]",
+                "expected": "[5]",
+                "actual": "[5]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[]]",
+                "expected": "[]",
+                "actual": "[]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[-1, -2, -3]]",
+                "expected": "[-3, -2, -1]",
+                "actual": "[-3, -2, -1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[100, 200, 300]]",
+                "expected": "[300, 200, 100]",
+                "actual": "[300, 200, 100]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[1, 1, 1, 1]]",
+                "expected": "[1, 1, 1, 1]",
+                "actual": "[1, 1, 1, 1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]]",
+                "expected": "[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]",
+                "actual": "[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]]",
+                "expected": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+                "actual": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "input '1\\n2\\n3\\n4' -> expected '4\\n3\\n2\\n1'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input '1\\n2\\n3\\n4' -> expected '4\\n3\\n2\\n1')",
+                "note": "listed test not checked: the listed test could not be read as values (input '1\\n2\\n3\\n4' -> expected '4\\n3\\n2\\n1')"
+              },
+              {
+                "input": "input '10\\n20\\n30' -> expected '30\\n20\\n10'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input '10\\n20\\n30' -> expected '30\\n20\\n10')",
+                "note": "listed test not checked: the listed test could not be read as values (input '10\\n20\\n30' -> expected '30\\n20\\n10')"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_b8fc10cab7",
+          "status": "UNVERIFIABLE",
+          "answer_validation": {
+            "status": "UNVERIFIABLE",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 0,
+            "tests_passed": 0,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 290.0,
+            "reference_agreement": "independent reference; 3 reference(s) tried, none usable - the reference runs on only 0 of its 10 input(s): AttributeError: 'list' object has no attribute 'next'",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "only 0 usable test input(s); at least 3 are needed; 8 input(s) excluded - the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'; 3 reference(s) tried, none usable - the reference runs on only 0 of its 10 input(s): AttributeError: 'list' object has no attribute 'next'",
+            "evidence": [
+              {
+                "input": "[[]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[1]",
+                "expected": "AttributeError: 'int' object has no attribute 'next'",
+                "actual": "AttributeError: 'int' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'int' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'int' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5, 6]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3, 4, 5, 6, 7]]",
+                "expected": "AttributeError: 'list' object has no attribute 'next'",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "not compared: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[1, 2, 3]]",
+                "expected": "[3, 2, 1]",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "listed test not checked: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              },
+              {
+                "input": "[[4, 5, 6, 7]]",
+                "expected": "[7, 6, 5, 4]",
+                "actual": "AttributeError: 'list' object has no attribute 'next'",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'",
+                "note": "listed test not checked: the reference could not run on this input: AttributeError: 'list' object has no attribute 'next'"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_6d99be341b",
+          "status": "FAIL",
+          "answer_validation": {
+            "status": "FAIL",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 8,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 418.1,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 1,
+            "question_answer_consistent": true,
+            "failure_reason": "1 of 2 listed test cases have a wrong expected output",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [1, 2]}",
+                "actual": "{\"__linked_list__\": [1, 2]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [5, 4, 3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 3, 5, 7, 9]}]",
+                "expected": "{\"__linked_list__\": [1, 3, 5, 7, 9]}",
+                "actual": "{\"__linked_list__\": [1, 3, 5, 7, 9]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [2, 4, 6, 8, 10]}]",
+                "expected": "{\"__linked_list__\": [2, 4, 6, 8, 10]}",
+                "actual": "{\"__linked_list__\": [2, 4, 6, 8, 10]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "[3, 2, 1]",
+                "actual": "{\"__linked_list__\": [1, 2, 3]}",
+                "passed": false,
+                "status": "failed",
+                "note": "a listed test case's expected output is wrong"
+              },
+              {
+                "input": "[null]",
+                "expected": "null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_40499f2fd0",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 4,
+            "tests_passed": 4,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 292.3,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4]}",
+                "actual": "{\"__linked_list__\": [5, 4]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "3",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed output is a single value (3) but the code returns a linked list of 3 nodes, so what it describes is ambiguous",
+                "note": "listed test not checked: the listed output is a single value (3) but the code returns a linked list of 3 nodes, so what it describes is ambiguous"
+              },
+              {
+                "input": "[{\"linked_list\": [4, 5]}]",
+                "expected": "5",
+                "actual": "{\"__linked_list__\": [5, 4]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed output is a single value (5) but the code returns a linked list of 2 nodes, so what it describes is ambiguous",
+                "note": "listed test not checked: the listed output is a single value (5) but the code returns a linked list of 2 nodes, so what it describes is ambiguous"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_8fcccbb2fc",
+          "status": "FAIL",
+          "answer_validation": {
+            "status": "FAIL",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 2,
+            "tests_failed": 6,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 408.0,
+            "reference_agreement": "two independent references agree with each other and not with the answer",
+            "supplied_test_cases_checked": 1,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "the answer fails 6 of 8 executed test inputs",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "{\"__linked_list__\": [1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "{\"__linked_list__\": [3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4]}]",
+                "expected": "{\"__linked_list__\": [4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3, 4]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [4, 3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [5, 4, 3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}]",
+                "expected": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "actual": "{\"__linked_list__\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}"
+              },
+              {
+                "input": "[{\"linked_list\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}]",
+                "expected": "{\"__linked_list__\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}",
+                "actual": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}"
+              },
+              {
+                "input": "[null]",
+                "expected": "null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))'",
+                "expected": null,
+                "actual": null,
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')",
+                "note": "listed test not checked: the listed test could not be read as values (input 'Node(1, Node(2, Node(3, None)))' -> expected 'Node(3, Node(2, Node(1, None)))')"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_f76d548c06",
+          "status": "FAIL",
+          "answer_validation": {
+            "status": "FAIL",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 1,
+            "tests_failed": 7,
+            "execution_failures": 7,
+            "timeouts": 0,
+            "execution_time_ms": 292.9,
+            "reference_agreement": "two independent references agree with each other and not with the answer",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "the answer uses `ListNode`, which it never defines (NameError on 7 of 8 executed test inputs)",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1]}]",
+                "expected": "{\"__linked_list__\": [1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2]}]",
+                "expected": "{\"__linked_list__\": [2, 1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 2, 3]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1, 2, 3]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5]}]",
+                "expected": "{\"__linked_list__\": [5, 4, 3, 2, 1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [5, 4, 3, 2, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [5, 4, 3, 2, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 2, 3, 4, 5]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1, 2, 3, 4, 5]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 3, 5, 7, 9]}]",
+                "expected": "{\"__linked_list__\": [9, 7, 5, 3, 1]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [9, 7, 5, 3, 1]}"
+              },
+              {
+                "input": "[{\"linked_list\": [9, 7, 5, 3, 1]}]",
+                "expected": "{\"__linked_list__\": [1, 3, 5, 7, 9]}",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "failed",
+                "second_reference": "{\"__linked_list__\": [1, 3, 5, 7, 9]}"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "[3, 2, 1]",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the answer did not run on this input: NameError: name 'ListNode' is not defined",
+                "note": "listed test not checked: the answer did not run on this input: NameError: name 'ListNode' is not defined"
+              },
+              {
+                "input": "[{\"linked_list\": [4, 3, 2, 1]}]",
+                "expected": "[1, 2, 3, 4]",
+                "actual": "NameError: name 'ListNode' is not defined",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the answer did not run on this input: NameError: name 'ListNode' is not defined",
+                "note": "listed test not checked: the answer did not run on this input: NameError: name 'ListNode' is not defined"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_b94ac6ccb6",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 10,
+            "tests_passed": 10,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 432.1,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\", \"Book13\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\", \"Book13\", \"Book14\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "actual": "{\"__linked_list__\": [\"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [\"Book1\", \"Book2\", \"Book3\", \"Book4\", \"Book5\", \"Book6\", \"Book7\", \"Book8\", \"Book9\", \"Book10\", \"Book11\", \"Book12\", \"Book13\", \"Book14\", \"Book15\"]}]",
+                "expected": "{\"__linked_list__\": [\"Book15\", \"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"",
+                "actual": "{\"__linked_list__\": [\"Book15\", \"Book14\", \"Book13\", \"Book12\", \"Book11\", \"Book10\", \"Book9\", \"Book8\", \"Book7\", \"Book6\", \"Book5\", \"Book4\", \"Book3\", \"Book2\", \"Book1\"",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3]}]",
+                "expected": "[3, 2, 1]",
+                "actual": "{\"__linked_list__\": [3, 2, 1]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "[null]",
+                "expected": "null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_ded73d4c90",
+          "status": "PASS",
+          "answer_validation": {
+            "status": "PASS",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 8,
+            "tests_passed": 8,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 305.9,
+            "reference_agreement": "independent reference",
+            "supplied_test_cases_checked": 2,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": null,
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": [85, 92, 78]}]",
+                "expected": "{\"__linked_list__\": [78, 92, 85]}",
+                "actual": "{\"__linked_list__\": [78, 92, 85]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [65, 90, 88, 75]}]",
+                "expected": "{\"__linked_list__\": [75, 88, 90, 65]}",
+                "actual": "{\"__linked_list__\": [75, 88, 90, 65]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [95]}]",
+                "expected": "{\"__linked_list__\": [95]}",
+                "actual": "{\"__linked_list__\": [95]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [50, 50, 50, 50]}]",
+                "expected": "{\"__linked_list__\": [50, 50, 50, 50]}",
+                "actual": "{\"__linked_list__\": [50, 50, 50, 50]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [100, 90, 80, 70, 60]}]",
+                "expected": "{\"__linked_list__\": [60, 70, 80, 90, 100]}",
+                "actual": "{\"__linked_list__\": [60, 70, 80, 90, 100]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}]",
+                "expected": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "actual": "{\"__linked_list__\": [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}]",
+                "expected": "{\"__linked_list__\": [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "actual": "{\"__linked_list__\": [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [85, 92, 78]}]",
+                "expected": "[78, 92, 85]",
+                "actual": "{\"__linked_list__\": [78, 92, 85]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              },
+              {
+                "input": "[{\"linked_list\": [65, 90, 88, 75]}]",
+                "expected": "[75, 88, 90, 65]",
+                "actual": "{\"__linked_list__\": [75, 88, 90, 65]}",
+                "passed": true,
+                "status": "passed",
+                "note": "a listed test case: its expected output is right"
+              }
+            ],
+            "premise": null
+          }
+        },
+        {
+          "id": "q_92d96ad372",
+          "status": "UNVERIFIABLE",
+          "answer_validation": {
+            "status": "UNVERIFIABLE",
+            "method": "execution",
+            "language": "Python",
+            "tests_run": 1,
+            "tests_passed": 1,
+            "tests_failed": 0,
+            "execution_failures": 0,
+            "timeouts": 0,
+            "execution_time_ms": 323.9,
+            "reference_agreement": "independent reference; 3 reference(s) tried, none usable - the reference runs on only 1 of its 8 input(s): TypeError: 'ListNode' object is not subscriptable",
+            "supplied_test_cases_checked": 0,
+            "supplied_test_cases_wrong": 0,
+            "question_answer_consistent": true,
+            "failure_reason": "only 1 usable test input(s); at least 3 are needed; 7 input(s) excluded - the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable; 3 reference(s) tried, none usable - the reference runs on only 1 of its 8 input(s): TypeError: 'ListNode' object is not subscriptable",
+            "evidence": [
+              {
+                "input": "[{\"linked_list\": []}]",
+                "expected": "None; argument afterwards null",
+                "actual": "None; argument afterwards null",
+                "passed": true,
+                "status": "passed"
+              },
+              {
+                "input": "[{\"linked_list\": [1001]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [2001]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [2001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003, 1004, 1005]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1005, 1004, 1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1010, 1009, 1008, 1007, 1006, 1005, 1004, 1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020]}]",
+                "expected": "TypeError: 'ListNode' object is not subscriptable",
+                "actual": "{\"__linked_list__\": [1020, 1019, 1018, 1017, 1016, 1015, 1014, 1013, 1012, 1011, 1010, 1009, 1008, 1007, 1006, 1005, 1004, 1003, 1002, 1001]}",
+                "passed": false,
+                "status": "excluded",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "not compared: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [1001, 1002, 1003]}]",
+                "expected": "[1003, 1002, 1001]",
+                "actual": "{\"__linked_list__\": [1003, 1002, 1001]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "listed test not checked: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              },
+              {
+                "input": "[{\"linked_list\": [2001]}]",
+                "expected": "[2001]",
+                "actual": "{\"__linked_list__\": [2001]}",
+                "passed": false,
+                "status": "not_checked",
+                "reason": "the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable",
+                "note": "listed test not checked: the reference could not run on this input: TypeError: 'ListNode' object is not subscriptable"
+              }
+            ],
+            "premise": null
+          }
+        }
+      ]
+    }
+  ],
+  "note": "Separate from the generation metrics. reliability=None, so grounding-type checks get no PS2 input. Every attempt's complete AnswerValidation is kept, evidence included."
+}

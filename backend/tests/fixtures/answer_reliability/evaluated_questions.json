@@ -1,0 +1,166 @@
+{
+ "description": "The 19 questions evaluated in E3-E5 (runs count10_a_eb and count15_a_eb) with the input format pinned by M1_2_E1_2_PLAN.md section 12.1.",
+ "questions": [
+  {
+   "id": "q_274ced1ee9",
+   "run": "20261217T050406Z_count10_a_eb",
+   "question": "A university's database is storing students' records in a linked list. Each node in the list contains a student's ID and name. The university needs a function to reverse the order of the records so that they can quickly access the newest student records. Write a recursive function to reverse a singly linked list of student records.",
+   "kind": "nodes_multi",
+   "fields": [
+    "student's ID",
+    "name"
+   ],
+   "default": false
+  },
+  {
+   "id": "q_2c09d80967",
+   "run": "20261217T050406Z_count10_a_eb",
+   "question": "You are a software developer tasked with reversing the order of tasks in a project management tool. Each task is represented as a node in a singly linked list, where each node contains the task name and its due date. The project manager wants to reverse the order of tasks so that the most recently added task is at the front of the list. Write a recursive function `reverse_task_list` that takes the head of the current list and returns the new head of the reversed list. The original list must not be modified. Instead, create a new list to build the reversed one. Return the new head of the reversed list.",
+   "kind": "nodes_multi",
+   "fields": [
+    "task name",
+    "due date"
+   ],
+   "default": false
+  },
+  {
+   "id": "q_e6143ef8f3",
+   "run": "20261217T050406Z_count10_a_eb",
+   "question": "A university library is organizing its books using a linked list where each node represents a book. The library management wants to reverse the order of the books for easier access to new arrivals. Write a function to reverse a singly linked list of book nodes, where each node has attributes for book title and author. The function must use an auxiliary stack to store the nodes during the reversal process.",
+   "kind": "nodes_multi",
+   "fields": [
+    "book title",
+    "author"
+   ],
+   "default": false
+  },
+  {
+   "id": "q_2ffef1c286",
+   "run": "20261217T050406Z_count10_a_eb",
+   "question": "A small company is planning to organize their employee data in a more efficient way. They have a linked list of employee records, and they need a function to reverse the order of the records so that they can quickly access the newest employee data. Write a function to reverse a singly linked list of employee records.",
+   "kind": "nodes",
+   "fields": [],
+   "default": true
+  },
+  {
+   "id": "q_31a4d3f3dc",
+   "run": "20261217T050406Z_count10_a_eb",
+   "question": "You are developing a recursive function to reverse a singly linked list in a multi-threaded environment. Due to the nature of the environment, the function must not use any global variables or static variables to store intermediate results. Write a recursive function to reverse a singly linked list.",
+   "kind": "nodes",
+   "fields": [],
+   "default": true
+  },
+  {
+   "id": "q_5e7d3d217d",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "You are working on a legacy system where recursion is limited to a maximum depth of 1000 levels due to stack size restrictions. You need to reverse a singly linked list without using any iterative constructs (like loops). Implement a recursive function to achieve this. The function should handle a linked list of integers and return the reversed list.",
+   "kind": "nodes",
+   "fields": [],
+   "default": true
+  },
+  {
+   "id": "q_324a5c0c65",
+   "run": "20261217T050406Z_count10_a_eb",
+   "question": "Given a singly linked list where each node contains a string representing a word, write an iterative function to reverse the list. The function should return the new head of the reversed list. The original list must not be modified. Instead, create a new list to build the reversed one. The function should handle an empty list and a list with only one node correctly.\n\n**Constraints:*\n- The linked list may have 0 to 1000 nodes.\n- Each node's value is a string with a length of up to 100 characters.\n\nImplement the function `reverse_word_list` below, and provide a function to test your implementation with the provided test cases.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_40499f2fd0",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "You are a developer working on a project that requires reversing a linked list of integers. Each node in the list contains a single integer value and a pointer to the next node. Your task is to implement a recursive function to reverse the linked list. The function should take the head of the original list as input and return the head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 1 -> 2 -> 3 -> None and 4 -> 5 -> None.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_60e86d39b7",
+   "run": "20261217T050406Z_count10_a_eb",
+   "question": "You are provided with a singly linked list where each node contains an integer. Your task is to implement an iterative function that reverses the list. You must ensure that the original list is not modified. Instead of modifying the original list, create a new list and build the reversed list using the nodes from the original list. Return the new head of the reversed list. For example, if the input list is 1 -> 2 -> 3 -> 4 -> 5, the output should be 5 -> 4 -> 3 -> 2 -> 1.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_6d99be341b",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "You are developing a system that requires sorting a list of user data to optimize search performance. Each piece of user data is stored in a node of a singly linked list. To simplify the sorting process, you decide to reverse the linked list before proceeding with sorting. Write a function to reverse a singly linked list using an auxiliary stack. The function should return the head of the reversed linked list.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_8fcccbb2fc",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "You are working for a logistics company that needs to track delivery routes in reverse order. Each delivery location is represented as a node in a singly linked list, where each node contains the location ID and a pointer to the next node. The deliveries need to be processed in reverse order for route optimization. Write a function to reverse the linked list of delivery locations using an auxiliary stack. The function should return the head of the reversed linked list. If the input list is empty, the function should return `None`.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_92d96ad372",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "You are implementing a feature in a document management system that requires reversing the order of documents in a linked list. Each node in the list represents a document, and each document has a unique ID. Write a recursive function to reverse the linked list of documents. The function should return the new head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 1001 -> 1002 -> 1003 -> None and 2001 -> None.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_b060717e59",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "Imagine you are working for a software company that manages a large database of user profiles. Each user profile is represented as a node in a singly linked list, where each node contains a user's ID and a pointer to the next node. Your company's data protection team has requested a feature to reverse the order of user profiles in the database for security reasons. You need to write a function to reverse the linked list of user profiles.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_b8fc10cab7",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "You are a software engineer at a financial institution that handles a large number of transaction records. Each transaction is represented as a node in a singly linked list, where each node contains a transaction ID and a pointer to the next node. The transactions need to be processed in reverse order for auditing purposes. You need to write a recursive function to reverse the linked list of transactions.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_b94ac6ccb6",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "You are managing a stack of books on a shelf. Each book is represented as a node in a singly linked list, where each node contains the book's title and a pointer to the next book. You need to write a function to reverse the order of the books on the shelf using an auxiliary stack. The function should return the head of the reversed list. If the stack is empty, the function should return `None`.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_ded73d4c90",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "You are a software developer working on a project that requires processing a sequence of student grades in reverse order. Each grade is represented as a node in a singly linked list, where each node contains a grade value and a pointer to the next node. Your task is to implement an iterative function to reverse the linked list of grades. The function should take the head of the original list as input and return the head of the reversed list. If the input list is empty, the function should return `None`. Test the function with the following cases: 85 -> 92 -> 78 -> None and 65 -> 90 -> 88 -> 75 -> None.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_f74c3252b0",
+   "run": "20261217T050406Z_count10_a_eb",
+   "question": "Given a singly linked list where each node contains an integer, write a function to reverse the list using an auxiliary stack. The function should return the new head of the reversed list.\n\n**Example:**\nInput: 1 -> 2 -> 3 -> 4 -> 5\nOutput: 5 -> 4 -> 3 -> 2 -> 1\n\n**Constraints:**\n- The linked list may have 0 to 1000 nodes.\n- Each node's value is in the range [-1000, 1000].\n\nImplement the function `reverse_list` below, and provide a function to test your implementation with the provided test cases.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_f76d548c06",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "A computer system needs to process a series of events in reverse chronological order to diagnose a recent anomaly. Each event is represented as a node in a singly linked list, where each node contains an event ID and a pointer to the next node. Implement a function to reverse the linked list without modifying the original input. Return a new linked list that is the reversed version of the input. Example: Given the linked list 3 -> 2 -> 1 -> None, your function should return a new linked list 1 -> 2 -> 3 -> None.",
+   "kind": "nodes",
+   "fields": [],
+   "default": false
+  },
+  {
+   "id": "q_cd241fb308",
+   "run": "20261217T051006Z_count15_a_eb",
+   "question": "Given a singly linked list representing a sequence of integers, reverse the list using an auxiliary stack. The linked list is represented as a list of integers where each integer is a node in the list. Reverse the linked list and return the reversed list as a new list of integers. For example, given the list [1, 2, 3, 4], the reversed list should be [4, 3, 2, 1]. Implement this function in Python.",
+   "kind": "plain",
+   "fields": [],
+   "default": false
+  }
+ ]
+}

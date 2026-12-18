@@ -1,0 +1,1506 @@
+{
+ "description": "E1.2 regressions found in E4, replayed with the EXACT recorded model references (run 20261217T051006Z_count15_a_eb). alice_regression: a correct answer to a plain-Python-list question; E3's references (plain lists) PASS it, E4's (copying the prompt's multi-field example) cannot run. q8_split: a known-wrong answer (#8, stack bug); E4's seeded second reference shares the bug.",
+ "cases": {
+  "alice_regression": {
+   "id": "q_cd241fb308",
+   "question": "Given a singly linked list representing a sequence of integers, reverse the list using an auxiliary stack. The linked list is represented as a list of integers where each integer is a node in the list. Reverse the linked list and return the reversed list as a new list of integers. For example, given the list [1, 2, 3, 4], the reversed list should be [4, 3, 2, 1]. Implement this function in Python.",
+   "answer_key": "def reverse_linked_list(linked_list):\n    stack = []\n    for item in linked_list:\n        stack.append(item)\n    reversed_list = []\n    while stack:\n        reversed_list.append(stack.pop())\n    return reversed_list\n\n# Test cases\ntest_cases = [\n    {'input': [1, 2, 3, 4], 'expected_output': [4, 3, 2, 1]},\n    {'input': [10, 20, 30], 'expected_output': [30, 20, 10]}\n]",
+   "test_cases": [
+    {
+     "input": "1\n2\n3\n4",
+     "expected_output": "4\n3\n2\n1"
+    },
+    {
+     "input": "10\n20\n30",
+     "expected_output": "30\n20\n10"
+    }
+   ],
+   "e3_first": [
+    {
+     "seed": null,
+     "source": "answers_v2_20261217T163513Z_captures.jsonl seq 3",
+     "reference": {
+      "reference_code": "def reverse_linked_list(linked_list):\n    if not linked_list:\n        return []\n    stack = []\n    for item in linked_list:\n        stack.append(item)\n    reversed_list = []\n    while stack:\n        reversed_list.append(stack.pop())\n    return reversed_list\n\ninputs = [\n    [],\n    [1],\n    [1, 2, 3, 4],\n    [-1, 0, 1],\n    [1000000],\n    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],\n    [10, 9, 8, 7, 6, 5, 4, 3, 2, 1],\n    [1, 2, 2, 3, 3, 3, 4, 4, 4, 4]\n]",
+      "inputs": [
+       [],
+       [
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        -1,
+        0,
+        1
+       ],
+       [
+        1000000
+       ],
+       [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       [
+        10,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+       ],
+       [
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "seed": null,
+     "source": "answers_v2_20261217T163513Z_captures.jsonl seq 17",
+     "reference": {
+      "reference_code": "def reverse_linked_list(linked_list):\n    if not linked_list:\n        return []\n\n    stack = []\n    for value in linked_list:\n        stack.append(value)\n\n    reversed_list = []\n    while stack:\n        reversed_list.append(stack.pop())\n\n    return reversed_list\n\n# Test cases\ninputs = [\n    [],\n    [1],\n    [1, 2, 3, 4],\n    [10, 20, 30],\n    [-1, 0, 1],\n    [1000000],\n    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],\n    [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]\n]",
+      "inputs": [
+       [],
+       [
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        10,
+        20,
+        30
+       ],
+       [
+        -1,
+        0,
+        1
+       ],
+       [
+        1000000
+       ],
+       [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ],
+       [
+        10,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+       ]
+      ]
+     }
+    },
+    {
+     "seed": null,
+     "source": "answers_v2_20261217T163513Z_captures.jsonl seq 31",
+     "reference": {
+      "reference_code": "def reverse_linked_list(linked_list):\n    if not linked_list:\n        return []\n    stack = linked_list[::-1]\n    return stack\n\ninputs = [\n    [],\n    [1],\n    [1, 2, 3, 4],\n    [10, 20, 30, 40, 50],\n    [-5, -4, -3, -2, -1],\n    [100, 200, 300, 400, 500, 600],\n    [1, 1, 1, 1, 1],\n    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n]",
+      "inputs": [
+       [],
+       [
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        10,
+        20,
+        30,
+        40,
+        50
+       ],
+       [
+        -5,
+        -4,
+        -3,
+        -2,
+        -1
+       ],
+       [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+       ]
+      ]
+     }
+    }
+   ],
+   "e3_second": [],
+   "e4_first": [
+    {
+     "seed": 7,
+     "source": "answers_v2_20261217T175814Z_captures.jsonl seq 3",
+     "reference": {
+      "reference_code": "def reverse_linked_list(linked_list):\n    if not linked_list or not linked_list['linked_list']:\n        return {'linked_list': []}\n\n    stack = []\n    current = linked_list['linked_list'][0]\n    while current:\n        stack.append(current['value'])\n        current = current['next']\n\n    reversed_list = []\n    while stack:\n        reversed_list.append(stack.pop())\n\n    return {'linked_list': reversed_list}",
+      "inputs": [
+       [
+        {
+         "linked_list": []
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           "Alice"
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           "Alice"
+          ],
+          [
+           2,
+           "Bob"
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           "Alice"
+          ],
+          [
+           2,
+           "Bob"
+          ],
+          [
+           3,
+           "Charlie"
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           "Alice"
+          ],
+          [
+           2,
+           "Bob"
+          ],
+          [
+           3,
+           "Charlie"
+          ],
+          [
+           4,
+           "David"
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           "Alice"
+          ],
+          [
+           2,
+           "Bob"
+          ],
+          [
+           3,
+           "Charlie"
+          ],
+          [
+           4,
+           "David"
+          ],
+          [
+           5,
+           "Eve"
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           "Alice"
+          ],
+          [
+           2,
+           "Bob"
+          ],
+          [
+           3,
+           "Charlie"
+          ],
+          [
+           4,
+           "David"
+          ],
+          [
+           5,
+           "Eve"
+          ],
+          [
+           6,
+           "Frank"
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           "Alice"
+          ],
+          [
+           2,
+           "Bob"
+          ],
+          [
+           3,
+           "Charlie"
+          ],
+          [
+           4,
+           "David"
+          ],
+          [
+           5,
+           "Eve"
+          ],
+          [
+           6,
+           "Frank"
+          ],
+          [
+           7,
+           "Grace"
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "seed": 8,
+     "source": "answers_v2_20261217T175814Z_captures.jsonl seq 4",
+     "reference": {
+      "reference_code": "def reverse_linked_list(linked_list):\n    if not linked_list or not linked_list['linked_list']:\n        return {'linked_list': []}\n\n    stack = []\n    current = linked_list['linked_list'][0]\n    while current:\n        stack.append(current['value'])\n        current = current['next']\n\n    reversed_list = []\n    while stack:\n        reversed_list.append(stack.pop())\n\n    return {'linked_list': reversed_list}",
+      "inputs": [
+       {
+        "linked_list": []
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ],
+         [
+          3,
+          "Charlie"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          -10,
+          "Min"
+         ],
+         [
+          0,
+          "Zero"
+         ],
+         [
+          10,
+          "Max"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "One"
+         ],
+         [
+          2,
+          "Two"
+         ],
+         [
+          3,
+          "Three"
+         ],
+         [
+          4,
+          "Four"
+         ],
+         [
+          5,
+          "Five"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          100,
+          "Hundred"
+         ],
+         [
+          200,
+          "Two Hundred"
+         ],
+         [
+          300,
+          "Three Hundred"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          -1,
+          "Negative One"
+         ],
+         [
+          -2,
+          "Negative Two"
+         ],
+         [
+          -3,
+          "Negative Three"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "seed": 9,
+     "source": "answers_v2_20261217T175814Z_captures.jsonl seq 5",
+     "reference": {
+      "reference_code": "def reverse_linked_list(linked_list):\n    if not linked_list or not linked_list['linked_list']:\n        return {'linked_list': []}\n\n    stack = []\n    current = linked_list['linked_list'][0]\n    while current:\n        stack.append(current['value'])\n        current = current['next']\n\n    reversed_list = []\n    while stack:\n        reversed_list.append(stack.pop())\n\n    return {'linked_list': reversed_list}",
+      "inputs": [
+       {
+        "linked_list": []
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ],
+         [
+          3,
+          "Charlie"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          -10,
+          "Min"
+         ],
+         [
+          0,
+          "Zero"
+         ],
+         [
+          10,
+          "Max"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "One"
+         ],
+         [
+          2,
+          "Two"
+         ],
+         [
+          3,
+          "Three"
+         ],
+         [
+          4,
+          "Four"
+         ],
+         [
+          5,
+          "Five"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "One"
+         ],
+         [
+          2,
+          "Two"
+         ],
+         [
+          3,
+          "Three"
+         ],
+         [
+          4,
+          "Four"
+         ],
+         [
+          5,
+          "Five"
+         ],
+         [
+          6,
+          "Six"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "One"
+         ],
+         [
+          2,
+          "Two"
+         ],
+         [
+          3,
+          "Three"
+         ],
+         [
+          4,
+          "Four"
+         ],
+         [
+          5,
+          "Five"
+         ],
+         [
+          6,
+          "Six"
+         ],
+         [
+          7,
+          "Seven"
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "e4_second": [
+    {
+     "seed": 107,
+     "source": "answers_v2_20261217T175814Z_captures.jsonl seq 6",
+     "reference": {
+      "reference_code": "def reverse_linked_list(linked_list):\n    if not linked_list['linked_list']:\n        return []\n    stack = []\n    current = linked_list['linked_list'][0]\n    while current:\n        stack.append(current['value'])\n        current = current['next']\n    return stack[::-1]",
+      "inputs": [
+       {
+        "linked_list": []
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ],
+         [
+          3,
+          "Charlie"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ],
+         [
+          3,
+          "Charlie"
+         ],
+         [
+          4,
+          "David"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          -100,
+          "Min"
+         ],
+         [
+          100,
+          "Max"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "A"
+         ],
+         [
+          2,
+          "B"
+         ],
+         [
+          3,
+          "C"
+         ],
+         [
+          4,
+          "D"
+         ],
+         [
+          5,
+          "E"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "A"
+         ],
+         [
+          2,
+          "B"
+         ],
+         [
+          3,
+          "C"
+         ],
+         [
+          4,
+          "D"
+         ],
+         [
+          5,
+          "E"
+         ],
+         [
+          6,
+          "F"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "seed": 108,
+     "source": "answers_v2_20261217T175814Z_captures.jsonl seq 7",
+     "reference": {
+      "reference_code": "def reverse_linked_list(linked_list):\n    stack = []\n    current = linked_list\n    while current:\n        stack.append(current.value)\n        current = current.next\n    reversed_list = []\n    while stack:\n        reversed_list.append(stack.pop())\n    return reversed_list\n",
+      "inputs": [
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        5
+       ],
+       [],
+       [
+        -1,
+        -2,
+        -3,
+        -4
+       ],
+       [
+        10,
+        20,
+        30,
+        40,
+        50
+       ],
+       [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "q8_split": {
+   "id": "q_6d99be341b",
+   "question": "You are developing a system that requires sorting a list of user data to optimize search performance. Each piece of user data is stored in a node of a singly linked list. To simplify the sorting process, you decide to reverse the linked list before proceeding with sorting. Write a function to reverse a singly linked list using an auxiliary stack. The function should return the head of the reversed linked list.",
+   "answer_key": "def reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    reversed_head = None\n    while stack:\n        node = stack.pop()\n        node.next = reversed_head\n        reversed_head = node\n    return reversed_head\n\n# Test cases\ntest_cases = [\n    ({\"input\": \"1 -> 2 -> 3 -> None\", \"expected_output\": \"3 -> 2 -> 1 -> None\"}),\n    ({\"input\": \"None\", \"expected_output\": \"None\"})\n]",
+   "test_cases": [
+    {
+     "input": "1 -> 2 -> 3 -> None",
+     "expected_output": "3 -> 2 -> 1 -> None"
+    },
+    {
+     "input": "None",
+     "expected_output": "None"
+    }
+   ],
+   "e3_first": [
+    {
+     "seed": null,
+     "source": "answers_v2_20261217T163513Z_captures.jsonl seq 5",
+     "reference": {
+      "reference_code": "class ListNode:\n    def __init__(self, value=0, next=None):\n        self.value = value\n        self.next = next\n\ndef reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    if not stack:\n        return None\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head",
+      "inputs": [
+       [],
+       [
+        {
+         "linked_list": [
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          3,
+          2,
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          3,
+          5,
+          7,
+          9
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          10,
+          20,
+          30,
+          40,
+          50
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+         ]
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "seed": null,
+     "source": "answers_v2_20261217T163513Z_captures.jsonl seq 19",
+     "reference": {
+      "reference_code": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    if not stack:\n        return None\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head",
+      "inputs": [
+       [],
+       [
+        {
+         "linked_list": [
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          3,
+          2,
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          3,
+          2
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          -1,
+          -2,
+          -3,
+          -4,
+          -5
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          10,
+          20,
+          30,
+          40,
+          50
+         ]
+        }
+       ]
+      ]
+     }
+    }
+   ],
+   "e3_second": [
+    {
+     "seed": null,
+     "source": "answers_v2_20261217T163513Z_captures.jsonl seq 6",
+     "reference": {
+      "reference_code": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    if not stack:\n        return None\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head",
+      "inputs": [
+       [],
+       [
+        {
+         "linked_list": [
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2,
+          3
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2,
+          3,
+          4
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          5,
+          4,
+          3,
+          2,
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70,
+          80,
+          90
+         ]
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "seed": null,
+     "source": "answers_v2_20261217T163513Z_captures.jsonl seq 20",
+     "reference": {
+      "reference_code": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    if not stack:\n        return None\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head",
+      "inputs": [
+       [],
+       [
+        {
+         "linked_list": [
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          3,
+          2,
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          5,
+          4,
+          3,
+          2,
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          3,
+          5,
+          7,
+          9
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          9,
+          7,
+          5,
+          3,
+          1
+         ]
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "seed": null,
+     "source": "answers_v2_20261217T163513Z_captures.jsonl seq 34",
+     "reference": {
+      "reference_code": "python\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    if not stack:\n        return None\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n    return new_head\n",
+      "inputs": [
+       [],
+       [
+        {
+         "linked_list": [
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          2
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          3,
+          2,
+          1
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          3,
+          5,
+          7,
+          9
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          -1,
+          -2,
+          -3,
+          -4,
+          -5
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          10,
+          20,
+          30,
+          40,
+          50
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          1,
+          1,
+          1,
+          1,
+          1
+         ]
+        }
+       ]
+      ]
+     }
+    }
+   ],
+   "e4_first": [
+    {
+     "seed": 7,
+     "source": "answers_v2_20261217T175814Z_captures.jsonl seq 9",
+     "reference": {
+      "reference_code": "def reverse_linked_list(head):\n    if not head or not head.next:\n        return head\n\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n\n    new_head = stack.pop()\n    current = new_head\n    while stack:\n        current.next = stack.pop()\n        current = current.next\n    current.next = None\n\n    return new_head\n",
+      "inputs": [
+       {
+        "linked_list": []
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ],
+         [
+          3,
+          "Charlie"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ],
+         [
+          3,
+          "Charlie"
+         ],
+         [
+          4,
+          "David"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ],
+         [
+          3,
+          "Charlie"
+         ],
+         [
+          4,
+          "David"
+         ],
+         [
+          5,
+          "Eve"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ],
+         [
+          3,
+          "Charlie"
+         ],
+         [
+          4,
+          "David"
+         ],
+         [
+          5,
+          "Eve"
+         ],
+         [
+          6,
+          "Frank"
+         ]
+        ]
+       },
+       {
+        "linked_list": [
+         [
+          1,
+          "Alice"
+         ],
+         [
+          2,
+          "Bob"
+         ],
+         [
+          3,
+          "Charlie"
+         ],
+         [
+          4,
+          "David"
+         ],
+         [
+          5,
+          "Eve"
+         ],
+         [
+          6,
+          "Frank"
+         ],
+         [
+          7,
+          "Grace"
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "e4_second": [
+    {
+     "seed": 107,
+     "source": "answers_v2_20261217T175814Z_captures.jsonl seq 10",
+     "reference": {
+      "reference_code": "def reverse_linked_list(head):\n    stack = []\n    current = head\n    while current:\n        stack.append(current)\n        current = current.next\n    new_head = None\n    while stack:\n        node = stack.pop()\n        node.next = new_head\n        new_head = node\n    return new_head\n\nclass Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\n# Helper function to convert a list of values to a linked list\ndef create_linked_list(values):\n    if not values:\n        return None\n    head = Node(values[0])\n    current = head\n    for value in values[1:]:\n        current.next = Node(value)\n        current = current.next\n    return head\n\n# Helper function to convert a linked list to a list of values\ndef linked_list_to_list(head):\n    result = []\n    current = head\n    while current:\n        result.append(current.value)\n        current = current.next\n    return result",
+      "inputs": [
+       [
+        {
+         "linked_list": []
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           2
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           3,
+           2,
+           1
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           3,
+           2
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           2,
+           3,
+           4,
+           5
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           1,
+           2,
+           3,
+           4,
+           5,
+           6,
+           7,
+           8,
+           9,
+           10
+          ]
+         ]
+        }
+       ],
+       [
+        {
+         "linked_list": [
+          [
+           10,
+           9,
+           8,
+           7,
+           6,
+           5,
+           4,
+           3,
+           2,
+           1
+          ]
+         ]
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
