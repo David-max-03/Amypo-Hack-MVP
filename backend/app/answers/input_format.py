@@ -16,6 +16,8 @@ Kinds:
 
 from __future__ import annotations
 
+import ast
+import keyword
 import re
 from dataclasses import dataclass
 
@@ -156,3 +158,151 @@ def instruction(fmt: InputFormat, heads: list[str]) -> str:
 
 
 NONE_RULES = instruction(InputFormat("none"), [])
+
+
+# ----------------------------------------------------------------------
+# The node class a question defines (E1.3 Stage A2, RC2)
+# ----------------------------------------------------------------------
+# A question that defines its own node class ("class TaskNode: def __init__(self, task_id,
+# next_task=None): ...") fixes the node type both the answer and the reference work on.
+# The class is read here - by regex and AST parsing only, nothing in the question is ever
+# executed - and the sandbox writes an equivalent class from the extracted NAMES alone.
+_LINK_PARAM = re.compile(r"^(?:next|nxt|link)", re.I)
+_FENCED_CODE = re.compile(r"```[\w+-]*[ \t]*\n?(.*?)```", re.S)
+# The one-sentence form, which is not valid Python: "class TaskNode: def __init__(self,
+# task_id, next_task=None): self.task_id = task_id, self.next_task = next_task".
+_INLINE_CLASS = re.compile(r"\bclass\s+([A-Za-z_]\w*)\s*(?:\(\s*(?:object)?\s*\))?\s*:\s*"
+                           r"def\s+__init__\s*\(\s*self\s*(?:,([^()]*))?\)\s*:")
+_INLINE_BODY_END = re.compile(r"`|\n|\.(?=\s|$)|\bclass\s")
+_SELF_ASSIGN = re.compile(r"\bself\.([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\b(?!\s*[.(\[])")
+
+
+@dataclass(frozen=True)
+class NodeParam:
+    name: str
+    attr: str                    # the attribute the constructor stores it in
+    has_default: bool = False
+    default: object = None       # a literal: None, bool, int, float or str
+
+
+@dataclass(frozen=True)
+class NodeContract:
+    """A question-defined node class: its constructor parameters in order, the link
+    attribute, and the attributes holding the node's values (constructor order)."""
+    class_name: str
+    params: tuple[NodeParam, ...]
+    pointer: str
+    payload_fields: tuple[str, ...]
+
+    @property
+    def pointer_param(self) -> str:
+        return next(p.name for p in self.params if p.attr == self.pointer)
+
+    def job(self) -> dict:
+        """The JSON form the sandbox receives (names and literal defaults only)."""
+        params = []
+        for p in self.params:
+            entry = {"name": p.name, "attr": p.attr}
+            if p.has_default:
+                entry["default"] = p.default
+            params.append(entry)
+        return {"class_name": self.class_name, "pointer": self.pointer, "pointer_param": self.pointer_param,
+                "payload_fields": list(self.payload_fields), "params": params}
+
+
+def _literal_default(node: ast.expr) -> tuple[bool, object]:
+    try:
+        value = ast.literal_eval(node)
+    except Exception:
+        return False, None
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return True, value
+    return False, None
+
+
+def _contract_from(name: str, init: ast.FunctionDef, assigned: dict[str, str]) -> NodeContract | None:
+    """The contract of one class from its __init__ (AST) and the `self.attr = param`
+    assignments read from its body; None unless exactly one parameter is the link."""
+    args = init.args
+    if args.vararg or args.kwarg or args.kwonlyargs or args.posonlyargs:
+        return None
+    positional = args.args[1:]  # without self
+    if not positional or init.args.args[0].arg != "self":
+        return None
+    defaults = [None] * (len(positional) - len(args.defaults)) + list(args.defaults)
+    params = []
+    for arg, default in zip(positional, defaults):
+        if not arg.arg.isidentifier() or keyword.iskeyword(arg.arg):
+            return None
+        attr = assigned.get(arg.arg, arg.arg)
+        if not attr.isidentifier() or keyword.iskeyword(attr):
+            return None
+        if default is None:
+            params.append(NodeParam(arg.arg, attr))
+        else:
+            ok, value = _literal_default(default)
+            if not ok:
+                return None
+            params.append(NodeParam(arg.arg, attr, True, value))
+    links = [p for p in params if _LINK_PARAM.match(p.name) and p.has_default and p.default is None]
+    if len(links) != 1:
+        return None
+    payload = tuple(p.attr for p in params if p is not links[0])
+    if not payload or len(set(p.attr for p in params)) != len(params):
+        return None
+    return NodeContract(name, tuple(params), links[0].attr, payload)
+
+
+def _assignments(body: list[ast.stmt]) -> dict[str, str]:
+    """param -> attribute, from `self.attr = param` statements."""
+    out: dict[str, str] = {}
+    for stmt in body:
+        if (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Attribute)
+                and isinstance(stmt.targets[0].value, ast.Name) and stmt.targets[0].value.id == "self"
+                and isinstance(stmt.value, ast.Name)):
+            out.setdefault(stmt.value.id, stmt.targets[0].attr)
+    return out
+
+
+def _fenced_classes(text: str) -> list[NodeContract | None]:
+    found = []
+    for block in _FENCED_CODE.findall(text):
+        try:
+            tree = ast.parse(block)
+        except SyntaxError:
+            continue
+        for cls in (n for n in tree.body if isinstance(n, ast.ClassDef)):
+            init = next((f for f in cls.body if isinstance(f, ast.FunctionDef) and f.name == "__init__"), None)
+            if init is not None:
+                found.append((cls.name, _contract_from(cls.name, init, _assignments(init.body))))
+    return found
+
+
+def _inline_classes(text: str) -> list[tuple[str, NodeContract | None]]:
+    found = []
+    for m in _INLINE_CLASS.finditer(text):
+        try:  # only the parameter list is parsed - as a function signature, never run
+            init = ast.parse(f"def __init__(self, {m.group(2) or ''}): pass").body[0]
+        except SyntaxError:
+            found.append((m.group(1), None))
+            continue
+        rest = text[m.end():]
+        end = _INLINE_BODY_END.search(rest)
+        body = rest[: end.start()] if end else rest
+        assigned: dict[str, str] = {}
+        for attr, param in _SELF_ASSIGN.findall(body):
+            assigned.setdefault(param, attr)
+        found.append((m.group(1), _contract_from(m.group(1), init, assigned)))
+    return found
+
+
+def node_contract(question: str) -> NodeContract | None:
+    """The node class the question defines, or None: none defined, none with exactly one
+    link parameter (next..., nxt..., link... defaulting to None), or several that differ."""
+    text = question or ""
+    # Fenced code is read by the AST; the inline form only outside it.
+    found = _fenced_classes(text) + _inline_classes(_FENCED_CODE.sub(" ", text))
+    contracts = {c for _name, c in found if c is not None}
+    if len(contracts) != 1:
+        return None
+    return contracts.pop()

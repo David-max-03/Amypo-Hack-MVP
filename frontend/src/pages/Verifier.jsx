@@ -20,8 +20,13 @@ const fmt = (v, d = 3) => (typeof v === 'number' ? v.toFixed(d) : '—');
 function useVerifiedItems(job) {
   const [reports, setReports] = useState([]);
   const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
   const load = useCallback(() => {
-    api.validationReports().then((d) => { setReports(d.reports || []); setError(null); }).catch((e) => setError(e.message));
+    setLoading(true);
+    api.validationReports()
+      .then((d) => { setReports(d.reports || []); setError(null); })
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
   }, []);
   useEffect(load, [load]);
   // Refresh when a job finishes, so its persisted reports appear.
@@ -54,7 +59,7 @@ function useVerifiedItems(job) {
     });
     return out;
   }, [job, reports]);
-  return { items, error, reload: load };
+  return { items, error, loading, reload: load };
 }
 
 function Detail({ item, taxonomy }) {
@@ -121,7 +126,7 @@ function Detail({ item, taxonomy }) {
 
 function Inspector() {
   const { job, jobRunning, taxonomy } = useAppData();
-  const { items, error, reload } = useVerifiedItems(job);
+  const { items, error, loading, reload } = useVerifiedItems(job);
   const [filters, setFilters] = useState({ area: '', difficulty: '' });
   const [decision, setDecision] = useState('');
   const [verdict, setVerdict] = useState('');
@@ -136,7 +141,7 @@ function Inspector() {
     <div className="panel" data-testid="ps2-inspector">
       <div className="toolbar">
         <h2>PS2-checked candidates <span className="status-pill">{rows.length} of {items.length}</span></h2>
-        <div className="actions"><button className="ghost" onClick={reload}>Refresh</button></div>
+        <div className="actions"><button className="ghost" onClick={reload} disabled={loading}>Refresh</button></div>
       </div>
       {jobRunning && (
         <div className="notice ok" role="status" data-testid="ps2-live">
@@ -161,8 +166,10 @@ function Inspector() {
           </select>
         </div>
       </div>
-      {error && <div className="error">{error}</div>}
-      {!rows.length ? (
+      {error && <div className="error" role="alert">{error}</div>}
+      {loading && !items.length ? (
+        <div className="empty" aria-busy="true" data-testid="ps2-loading">Loading PS2-checked candidates…</div>
+      ) : !rows.length ? (
         <div className="empty">No PS2-checked candidates match. Run a job on Generate &amp; Verify — every candidate lands here automatically.</div>
       ) : (
         <div className="inspect">
@@ -247,7 +254,7 @@ function CustomVerify() {
               <span style={{ fontSize: 12, color: 'var(--dim)' }}>Demo cases:</span>
               {fixtures.map((f) => (
                 <button key={f.id} className="chip" title={f.expect}
-                  onClick={() => { setText(f.response_text); setResult(null); }}>
+                  onClick={() => { setText(f.response_text); setResult(null); setError(null); }}>
                   {f.label}
                 </button>
               ))}
@@ -256,7 +263,7 @@ function CustomVerify() {
         </div>
       </div>
 
-      {error && <div className="error">{error}</div>}
+      {error && <div className="error" role="alert">{error}</div>}
 
       {result && (
         <div className="panel">

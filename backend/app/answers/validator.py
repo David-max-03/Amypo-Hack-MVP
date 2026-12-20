@@ -29,6 +29,7 @@ from ..schemas import AnswerValidation, Candidate, PremiseValidation, Reliabilit
 from . import input_format
 from . import premise as premise_check
 from . import reference as refs
+from . import requirements
 from .sandbox import SandboxUnavailable, sandbox
 
 logger = logging.getLogger(__name__)
@@ -521,7 +522,9 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False, 
     shown_format = f"; input format: {fmt.describe()}" if fmt.kind != "none" else ""
     # Read from the answer only to compare with the question's format, never to set it -
     # and only on positive evidence: an answer that ignores its argument is not a mismatch.
-    walks = bool(_POINTER_USE.search(code))
+    # The node class the question defines (if any) reaches both sides' execution.
+    contract = input_format.node_contract(candidate.question)
+    walks = bool(_POINTER_USE.search(code)) or bool(contract and re.search(rf"\.{contract.pointer}\b", code))
     as_list = any(_treats_as_list(code, params[i]) for i in heads)
     mismatch = (fmt.linked and as_list and not walks) or (fmt.kind == "plain" and walks)
     getters = pure_getters(code, name) if ops else []
@@ -543,7 +546,7 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False, 
     # this - never the answer's outputs, never whether the two agree - so a replacement
     # cannot steer the verdict.
     discarded: list[str] = []
-    chosen, qualified = None, False
+    chosen, qualified, added = None, False, ""
     for attempt in range(max(1, settings.reference_max_attempts)):
         ref = refs.reference("python", candidate.question, signature=signature, ops=ops, attempt=attempt,
                              input_rules=rules, client=client)
@@ -551,26 +554,46 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False, 
             discarded.append("no reference was produced")
             continue
         own, malformed = _reference_cases(ref, params, linked, ops, getters, fmt, heads)
+        # Added after the reference's own inputs (which alone qualify the reference) and
+        # before the listed tests; derived from the question and those inputs only.
+        extra, extra_why = augmented_cases(ref, candidate.question, params, ops, getters, fmt, own)
         started = time.perf_counter()
-        run = sandbox.run({"mode": "python", "entry": name, "candidate": code,
-                           "reference": ref["reference_code"], "cases": own + listed})
+        job = {"mode": "python", "entry": name, "candidate": code,
+               "reference": ref["reference_code"], "cases": own + extra + listed}
+        if contract is not None:
+            job["contract"] = contract.job()
+        run = sandbox.run(job)
         elapsed = (time.perf_counter() - started) * 1000
         if not run.get("ok"):
             return _result("UNVERIFIABLE", "execution", language="Python", execution_time_ms=round(elapsed, 1),
                            failure_reason=f"the sandbox could not run the check: {run.get('error')}")
         cand, refr = run["result"].get("candidate", {}), run["result"].get("reference", {})
+        if "contract_conflict" in cand:
+            # A different node representation from the question's class: never a FAIL, nor a PASS.
+            return _result("UNVERIFIABLE", "execution", language="Python", execution_time_ms=round(elapsed, 1),
+                           failure_reason=(f"the answer {cand['contract_conflict']} the question defines; with the "
+                                           f"representations differing, the answer is neither passed nor failed"))
         if "load_error" in cand and not mismatch:
+            undefined = _UNDEFINED.search(cand["load_error"])
+            if undefined and contract is None and _question_class(candidate.question, undefined.group(1)):
+                # A class only the question defines, which could not be read from it: the
+                # answer may rely on it legitimately, so its absence is not the answer's error.
+                return _result("UNVERIFIABLE", "execution", language="Python", execution_time_ms=round(elapsed, 1),
+                               failure_reason=(f"the answer uses `{undefined.group(1)}`, a class the question defines "
+                                               f"but whose definition could not be read from the question"))
             return _result("FAIL", "execution", language="Python", execution_failures=1,
                            execution_time_ms=round(elapsed, 1),
                            failure_reason=f"the answer's code does not run: {cand['load_error']}")
         ran, why = _reference_problem(refr, len(own), len(malformed))
         if chosen is None or ran > chosen[0] or why is None:
-            chosen = (ran, own, malformed, cand, refr, elapsed)
+            chosen = (ran, own + extra, malformed, cand, refr, elapsed)
+            added = (f"; {len(extra)} input(s) added - {extra_why}" if extra else "")
         if why is None:
             qualified = True
             break
         discarded.append(why)
     tried = _tried_note(discarded, qualified)
+    shown_format += added
     if mismatch:
         # The answer works on a different representation from the one the question defines.
         # The question's format may itself be misread, so this is never a FAIL - nor a PASS.
@@ -597,6 +620,29 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False, 
                        execution_failures=1, timeouts=len(cases) if cand.get("timeout") else 0,
                        execution_time_ms=round(elapsed, 1),
                        failure_reason=f"the answer's code was stopped before finishing: {cand.get('error', 'no output')}")
+    if not ops and qualified:
+        # Requirements the question states explicitly are checked on the answer's own
+        # behaviour - no reference can confirm or overrule what the answer itself did. Only
+        # on the inputs of a qualified reference: an unusable one proposes nothing.
+        broken = _requirement_failure(requirements.read(candidate.question), cases[:first_supplied],
+                                      cand["results"], refr["results"], elapsed, tried + shown_format)
+        if broken is not None:
+            result, judged = broken
+            # Every input still leaves one evidence row (none disappears without a trace).
+            rows = []
+            for case, why in malformed:
+                reason = f"malformed reference input, not run: {why}"
+                rows.append({"input": _show(case), "expected": None, "actual": None, "passed": False,
+                             "status": "excluded", "reason": reason, "note": f"not compared: {reason}"})
+            for i in range(first_supplied):
+                if i not in judged:
+                    reason = (_exclusion(cand["results"][i], refr["results"][i])
+                              or f"the answer did not run on this input: {cand['results'][i].get('error', 'no result')}")
+                    rows.append(_row(cases[i], refr["results"][i], cand["results"][i], "excluded", reason))
+            _listed_not_judged(rows, supplied, unreadable + unusable, cases, first_supplied, cand,
+                               "the answer breaks an explicit requirement, so its listed tests were not judged")
+            result.evidence = result.evidence + rows
+            return result
 
     unordered = not strict and not _ORDER_WORDS.search(candidate.question) and not ops
     void = void_methods(cases, cand["results"]) if ops else set()
@@ -728,6 +774,62 @@ def validate_python(candidate: Candidate, client=None, *, strict: bool = False, 
     return _result("PASS", "execution", **common)
 
 
+def _requirement_failure(req: requirements.Requirements, cases: list[dict], cand_results: list[dict],
+                         ref_results: list[dict], elapsed: float,
+                         note: str) -> tuple[AnswerValidation, set[int]] | None:
+    """A FAIL when the answer's own behaviour breaks a requirement the question states
+    explicitly (see requirements.py), with the inputs it was judged on; or None. Judged only
+    on inputs the reference ran on and the answer ran on; with none, nothing is checked."""
+    if not (req.preserve_inputs or req.must_return):
+        return None
+    qualified = [i for i, case in enumerate(cases)
+                 if i < len(cand_results) and i < len(ref_results)
+                 and ref_results[i].get("ok") and not ref_results[i].get("build_error")
+                 and cand_results[i].get("ok") and not cand_results[i].get("build_error")]
+    if not qualified:
+        return None
+    common = dict(language="Python", execution_time_ms=round(elapsed, 1),
+                  reference_agreement="checked on the answer's own behaviour" + note)
+
+    if req.preserve_inputs:
+        seen = [i for i in qualified if "args_before" in cand_results[i]]
+        changed = [i for i in seen if cand_results[i]["args_before"] != cand_results[i].get("args_after")]
+        if changed:
+            evidence = []
+            for i in seen:
+                c = cand_results[i]
+                kept = i not in changed
+                evidence.append({
+                    "input": _show(cases[i]),
+                    "expected": "argument unchanged: " + json.dumps(c["args_before"], default=str)[:140],
+                    "actual": "argument afterwards: " + json.dumps(c.get("args_after"), default=str)[:140],
+                    "passed": kept, "status": "passed" if kept else "failed",
+                    "note": ("the answer left its input unchanged" if kept
+                             else "the answer modified its input, which the question forbids")})
+            return _result("FAIL", "execution", tests_run=len(seen), tests_passed=len(seen) - len(changed),
+                           tests_failed=len(changed), evidence=evidence, **common,
+                           failure_reason=(f"the question requires the input to stay unchanged; the answer modified "
+                                           f"it on {len(changed)} of {len(seen)} inputs (question: {req.evidence})")
+                           ), set(seen)
+
+    if req.must_return:
+        returned_nothing = all(_canon(cand_results[i].get("value")) is None for i in qualified)
+        expected_value = any(_canon(ref_results[i].get("value")) is not None for i in qualified)
+        if returned_nothing and expected_value:
+            evidence = [_row(cases[i], ref_results[i], cand_results[i],
+                             "failed" if _canon(ref_results[i].get("value")) is not None else "passed")
+                        for i in qualified]
+            failed = sum(1 for e in evidence if e["status"] == "failed")
+            return _result("FAIL", "execution", tests_run=len(qualified), tests_passed=len(qualified) - failed,
+                           tests_failed=failed, evidence=evidence, **common,
+                           failure_reason=(f"the question requires the result to be returned; the answer returns "
+                                           f"nothing (question: {req.evidence})")), set(qualified)
+    return None
+
+
+_HARNESS_NODE_ERROR = re.compile(r"^AttributeError: 'ListNode' object has no attribute ")
+
+
 def _exclusion(c: dict, r: dict) -> str | None:
     """Why an input cannot be used to judge the answer, or None if it can. A reference
     that cannot run, or an input the harness cannot build, says nothing about the answer."""
@@ -737,7 +839,19 @@ def _exclusion(c: dict, r: dict) -> str | None:
         return f"the reference could not run on this input: {r.get('error', 'no result')}"
     if c.get("build_error"):
         return f"the input could not be built for the answer: {c['build_error']}"
+    if not c.get("ok") and c.get("node_source") == "harness" and _HARNESS_NODE_ERROR.match(c.get("error") or ""):
+        # The answer got the harness's stand-in ListNode (the question defines no node class
+        # and the answer none of its own) and looks for another field: an input-construction
+        # mismatch, not the answer's failure.
+        return (f"the answer expects node fields the question does not define "
+                f"({c['error'][:120]})")
     return None
+
+
+def _question_class(question: str, name: str) -> bool:
+    """Does the question present `name` as a class?"""
+    n = re.escape(name)
+    return bool(re.search(rf"\bclass\s+`?{n}\b|`?\b{n}`?\s+class\b", question or ""))
 
 
 def _reference_cases(ref: dict, params: list[str], linked: bool, ops: bool, getters: list[str],
@@ -764,11 +878,157 @@ def _reference_cases(ref: dict, params: list[str], linked: bool, ops: bool, gett
     return cases, malformed
 
 
+# ----------------------------------------------------------------------
+# Augmented inputs (E1.3 S6 P1-1: input coverage)
+# ----------------------------------------------------------------------
+# A reference model chooses few, non-adversarial inputs: a prime test checked on 29, 30, 2,
+# 1, 97, 100, 23, 24 never meets a prime square, and a min-stack checked on sequences that
+# never push the current minimum twice never meets a duplicate minimum. A few more inputs
+# are therefore derived DETERMINISTICALLY from the question and from the reference's own
+# inputs - never from the answer. They are qualified exactly like the reference's inputs:
+# an input the reference cannot run is excluded, never counted against the answer; they do
+# not count towards qualifying the reference; and a disagreement on one is settled by the
+# usual tie-break (a FAIL still needs two references that agree with each other and not
+# with the answer). They can only add inputs to compare on, never relax a comparison.
+_NUM = r"[-−]?\d+"
+_RANGE_RES = (
+    # "between 2 and 100, inclusive" (bounds included only when the question says so)
+    (re.compile(rf"\bbetween\s+({_NUM})\s+and\s+({_NUM})\b(?P<inc>\s*,?\s*\(?\s*(?:both\s+)?inclusive\b)?", re.I),
+     None),
+    # "from 1 to 50 (inclusive)"
+    (re.compile(rf"\bfrom\s+({_NUM})\s+to\s+({_NUM})\b(?P<inc>\s*,?\s*\(?\s*(?:both\s+)?inclusive\b)?", re.I), None),
+    # "1 <= n <= 100", "1 ≤ n ≤ 100"
+    (re.compile(rf"({_NUM})\s*(?:<=|≤)\s*[A-Za-z_]\w*\s*(?:<=|≤)\s*({_NUM})"), True),
+    # "in the range [1, 100]"
+    (re.compile(rf"\brange\s*(?:of\s*)?\[\s*({_NUM})\s*,\s*({_NUM})\s*\]", re.I), True),
+)
+_MAX_RANGE_SPAN = 10_000
+_MAX_AUGMENTED_VALUES = 16
+_MAX_AUGMENTED_SEQUENCES = 6
+# Stack / queue insertions: a duplicate is always a valid element of a stack or a queue.
+_INSERT_OPS = {"push", "pushback", "pushfront", "enqueue", "append", "appendleft", "offer"}
+_CONTAINER_WORDS = re.compile(r"\b(?:stack|stacks|queue|queues|deque)\b", re.I)
+_NO_DUPLICATES = re.compile(r"\b(?:unique|distinct)\b|\bno\s+duplicates?\b|\bwithout\s+duplicates?\b"
+                            r"|\bduplicates?\s+(?:are|is|will)\s+(?:not|never)\b|\bnever\s+(?:contain|have)s?\s+duplicates?",
+                            re.I)
+
+
+def _int(text: str) -> int:
+    return int(text.replace("−", "-"))
+
+
+def stated_int_range(question: str) -> tuple[int, int, bool] | None:
+    """The one integer range the question states for its input - (low, high, bounds
+    included) - or None when it states none, several different ones, or one too wide to be
+    a small domain. Bounds count as allowed inputs only when the question says so
+    ("inclusive", "<=", "[a, b]"); otherwise only values strictly inside are used."""
+    found: dict[tuple[int, int], bool] = {}
+    for pattern, inclusive in _RANGE_RES:
+        for m in pattern.finditer(question or ""):
+            lo, hi = _int(m.group(1)), _int(m.group(2))
+            inc = inclusive if inclusive is not None else bool(m.group("inc"))
+            found[(lo, hi)] = found.get((lo, hi), False) or inc
+    if len(found) != 1:
+        return None
+    (lo, hi), inc = next(iter(found.items()))
+    if not 0 < hi - lo <= _MAX_RANGE_SPAN:
+        return None
+    return lo, hi, inc
+
+
+def _plain_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _range_values(question: str, params: list[str], own: list[dict]) -> tuple[list[int], str]:
+    """Boundary values and perfect squares of the question's stated integer range, for an
+    entry point taking one integer, when every input the reference chose is one integer and
+    at least one lies inside the range (so the range is the input's domain)."""
+    stated = stated_int_range(question)
+    if stated is None or len(params) != 1 or not own:
+        return [], ""
+    args = [c.get("args") for c in own]
+    if not all(isinstance(a, list) and len(a) == 1 and _plain_int(a[0]) for a in args):
+        return [], ""
+    lo, hi, inc = stated
+    first, last = (lo, hi) if inc else (lo + 1, hi - 1)
+    if first > last or not any(first <= a[0] <= last for a in args):
+        return [], ""
+    values = [first, first + 1, last - 1, last]
+    k = 2
+    while k * k <= last and len(values) < 4 + 10:
+        if k * k >= first:
+            values.append(k * k)  # the edge of every square-root bound (prime tests, isqrt ...)
+        k += 1
+    used = {a[0] for a in args}
+    out = sorted({v for v in values if first <= v <= last and v not in used})[:_MAX_AUGMENTED_VALUES]
+    span = f"{lo}..{hi}" + (" inclusive" if inc else " (bounds excluded)")
+    return out, f"boundaries and perfect squares of the question's stated range {span}"
+
+
+def _duplicate_extremes(item: dict) -> dict | None:
+    """The reference's own operation sequence with every insertion of a new running minimum
+    or maximum value done twice (push(3); push(1) -> push(3); push(3); push(1); push(1)).
+    Every later call stays valid: the object only holds more elements. None when nothing
+    changes."""
+    ops, args = [item["ops"][0]], [item["args"][0]]
+    low = high = None
+    changed = False
+    for op, a in zip(item["ops"][1:], item["args"][1:]):
+        ops.append(op)
+        args.append(a)
+        if not (isinstance(op, str) and op.lower().replace("_", "") in _INSERT_OPS and len(a) == 1):
+            continue
+        v = a[0]
+        if not isinstance(v, (int, float)) or isinstance(v, bool):
+            continue
+        if low is None or v <= low or v >= high:
+            ops.append(op)
+            args.append(list(a))
+            changed = True
+        low = v if low is None else min(low, v)
+        high = v if high is None else max(high, v)
+    return {"ops": ops, "args": args} if changed else None
+
+
+def augmented_cases(ref: dict, question: str, params: list[str], ops: bool, getters: list[str],
+                    fmt: input_format.InputFormat | None, own: list[dict]) -> tuple[list[dict], str]:
+    """Extra sandbox cases derived from the question and the reference's OWN inputs (the
+    answer plays no part), and a description of where they come from ("" when none)."""
+    if ops:
+        if not _CONTAINER_WORDS.search(question or "") or _NO_DUPLICATES.search(question or ""):
+            return [], ""
+        seen = {json.dumps(c, sort_keys=True) for c in own}
+        extra = []
+        for item in ref.get("inputs") or []:
+            if not (isinstance(item, dict) and isinstance(item.get("ops"), list) and isinstance(item.get("args"), list)
+                    and len(item["ops"]) == len(item["args"]) and item["ops"]):
+                continue
+            variant = _duplicate_extremes(
+                {"ops": item["ops"], "args": [a if isinstance(a, list) else [a] for a in item["args"]]})
+            if variant is None:
+                continue
+            case = observe(variant, getters)
+            key = json.dumps(case, sort_keys=True)
+            if key not in seen:
+                seen.add(key)
+                extra.append(case)
+            if len(extra) >= _MAX_AUGMENTED_SEQUENCES:
+                break
+        return extra, ("the reference's own sequences with each new minimum or maximum pushed twice" if extra else "")
+    if fmt is None or fmt.linked:
+        return [], ""
+    values, why = _range_values(question, params, own)
+    return [{"args": [v]} for v in values], why
+
+
 def _reference_problem(refr: dict, own: int, malformed: int) -> tuple[int, str | None]:
     """How many of its own inputs the reference ran on, and why it cannot be used (None if
     it can). Reads the reference's results ONLY: the answer plays no part."""
     if "load_error" in refr:
         return 0, f"the reference does not load ({str(refr['load_error'])[:120]})"
+    if "contract_conflict" in refr:
+        return 0, f"the reference {str(refr['contract_conflict'])[:120]} the question defines"
     if "results" not in refr:
         return 0, f"the reference did not run ({str(refr.get('error', 'no output'))[:120]})"
     results = refr["results"][:own]
@@ -843,8 +1103,12 @@ def _another_reference(candidate, name, signature, ops, cases, ran_first, client
         if not ref or not isinstance(ref.get("reference_code"), str):
             discarded.append("no reference was produced")
             continue
-        run = sandbox.run({"mode": "python", "entry": name, "candidate": ref["reference_code"],
-                           "cases": [cases[i] for i in ran_first]})
+        job = {"mode": "python", "entry": name, "candidate": ref["reference_code"],
+               "cases": [cases[i] for i in ran_first]}
+        contract = input_format.node_contract(candidate.question)
+        if contract is not None:
+            job["contract"] = contract.job()
+        run = sandbox.run(job)
         got = run.get("result", {}).get("candidate", {}) if run.get("ok") else {}
         if "results" not in got:
             note = f"the {label} reference did not run"
@@ -1040,11 +1304,26 @@ def _first_sentence(text: str) -> str:
 
 _REJECTED_RE = re.compile(r"\b(?:instead of|rather than|not|incorrect(?:ly)?|wrong(?:ly)?)\b.*$", re.I)
 
+# "decrease by 2", "rose by 5%", "multiplied by 3": the quantity after "by" is the size of a
+# change or an operand, not a stated result. "increased by 5 to 30" states 30.
+_CHANGE_VERB = (r"(?:increas|decreas|reduc|declin|chang)(?:e|es|ed|ing)"
+                r"|(?:rise|rises|rose|risen|rising)|(?:fall|falls|fell|fallen|falling)"
+                r"|(?:drop|drops|dropped|dropping)|(?:grow|grows|grew|grown|growing)"
+                r"|(?:go|goes|went|gone|going)\s+(?:up|down)"
+                r"|(?:multipl|divid)(?:y|ies|ied|ying|e|es|ed|ing)")
+_CHANGE_BY_RE = re.compile(
+    rf"\b(?:{_CHANGE_VERB})\s+by\s+(?:a\s+factor\s+of\s+)?[-+−]?\$?\s*\d+(?:[.,]\d+)*"
+    r"(?:\s*(?:%|percent\b|per\s+cent\b))?(?P<to>\s+to\b)?", re.I)
+
+
+def _drop_changes(clause: str) -> str:
+    return _CHANGE_BY_RE.sub(lambda m: " is" if m.group("to") else " ", clause)
+
 
 def _results_in(sentence: str) -> list[str]:
     # "the root x = 2 instead of x = 1 and x = 3": what follows is rejected, not stated.
     # Cut per clause, so "x = 3 is not valid; x = 4" keeps x = 4.
-    clauses = [_REJECTED_RE.sub("", c) for c in sentence.split(";")
+    clauses = [_drop_changes(_REJECTED_RE.sub("", c)) for c in sentence.split(";")
                if not re.search(r"\b(?:is|are)\s+not\b", c, re.I)]  # "x = 3 is not valid"
     out = []
     for piece in [p for c in clauses for p in re.split(r"\s+(?:or|and|by)\s+", c)]:  # "2 m by 3 m"
@@ -1120,22 +1399,35 @@ def validate_math(candidate: Candidate, client=None) -> AnswerValidation:
     # with the asked-for one ("C'(3) = 26"), or open with a final value its own working
     # contradicts ("19" ... "= 29"). Both stated results are checked.
     other = concluding if opening and concluding and concluding != opening else []
-    other_match = None
+    other_match, res_other = None, {}
     if other:
         run2 = sandbox.run({"mode": "math", "program": ref["program"], "candidate": other})
-        other_match = bool(run2.get("ok") and run2.get("result", {}).get("match"))
+        res_other = run2.get("result", {}) if run2.get("ok") else {}
+        other_match = bool(res_other.get("match"))
         evidence.append({"input": "concluding result", "expected": ", ".join(res.get("reference", [])),
                          "actual": ", ".join(other), "passed": other_match})
-    # Two stated results contradict only when they share no value: "19" vs "29" does,
-    # "3" vs "2, 3" is a partial statement, not a contradiction.
-    contradictory = (bool(other) and _is_number(opening) and _is_number(other)
-                     and not {v.replace(" ", "") for v in opening} & {v.replace(" ", "") for v in other})
+    # A stated value that matches no value of the calculation (the sandbox's `extra`) is a
+    # wrong value, whether it is a number or an expression. A statement that leaves values
+    # out ("4" of "1, 4") states nothing wrong. An expression in the variable followed by a
+    # number ("C'(x) = 8x + 2" ... "= 26") is a working step, not a second result.
+    opening_extra = res.get("extra") or []
+    other_extra = res_other.get("extra") or []
+    opening_symbolic = not _is_number(res.get("candidate") or [])
+    other_symbolic = bool(res_other.get("candidate")) and not _is_number(res_other["candidate"])
+    if res.get("match"):
+        # The opening is right; a wrong conclusion contradicts it - unless the conclusion is
+        # an expression after a numeric opening (a working step, as above, mirrored).
+        two_results = bool(other_extra) and not (other_symbolic and not opening_symbolic)
+    else:
+        # The conclusion is right; a wrong opening contradicts it - unless it is an
+        # intermediate expression before a numeric conclusion.
+        two_results = bool(other_match and opening_extra) and not (opening_symbolic and not other_symbolic)
+    if two_results:
+        return _result("FAIL", "math", tests_run=1, tests_failed=1, **common, evidence=evidence,
+                       reference_agreement="independent SymPy calculation",
+                       failure_reason=(f"the answer states two different results, {', '.join(opening)} and "
+                                       f"{', '.join(other)}; the correct one is {', '.join(res.get('reference', []))}"))
     if res.get("match") or other_match:
-        if contradictory and not (res.get("match") and other_match):
-            return _result("FAIL", "math", tests_run=1, tests_failed=1, **common, evidence=evidence,
-                           reference_agreement="independent SymPy calculation",
-                           failure_reason=(f"the answer states two different results, {', '.join(opening)} and "
-                                           f"{', '.join(other)}; the correct one is {', '.join(res.get('reference', []))}"))
         return _result("PASS", "math", tests_run=1, tests_passed=1, **common, evidence=evidence,
                        reference_agreement="independent SymPy calculation")
     second = refs.reference("math", candidate.question, second_opinion=True, client=client)

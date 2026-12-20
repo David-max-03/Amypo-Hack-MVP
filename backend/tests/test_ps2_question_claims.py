@@ -14,6 +14,7 @@ from backend.app.ps2 import engine
 from backend.app.ps2.response_analyzer import (
     classify_answer_sentence,
     classify_claim,
+    classify_response_sentence,
     classify_question_sentence,
     extract_claims,
     instance_tokens,
@@ -173,9 +174,12 @@ class TestCodeMasking:
 
 
 class TestOnlyGeneratedCandidatesAreAffected:
-    def test_free_text_sent_to_verify_is_classified_exactly_as_before(self):
+    def test_free_text_sent_to_verify_is_classified_by_the_free_text_rules(self):
+        # Free text keeps the free-text classifier (P3-A3: classify_response_sentence, which
+        # checks a declarative sentence whose verb is not on the factual-verb list); none of
+        # the generated-candidate labels below may appear.
         text = "Check if the number 37 is prime. Each member has an email address. This query groups the rows."
-        assert [c.claim_type for c in extract_claims(text)] == [classify_claim(s) for s in
+        assert [c.claim_type for c in extract_claims(text)] == [classify_response_sentence(s) for s in
                                                                ("Check if the number 37 is prime.", "Each member has an email address.", "This query groups the rows.")]
         result = engine.verify_text(text, question="What does it do?", answer_text=text)
         assert all(c.claim_type not in {"instruction", "setup", "explanation"} for c in result.claims)

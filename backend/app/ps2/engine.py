@@ -78,6 +78,11 @@ def verify_text(
             hallucination.hallucination_probability,
             claims=claims,
             answer_text=answer_text,
+            fabricated_references=hallucination_detector.fabricated_references(
+                verifications,
+                trusted_texts=[*(source_context or []),
+                               *(e.searchable for e in source_verification.corpus.load())],
+            ),
         )
 
     reasons = [*scored.reasons, *hallucination.reasons]

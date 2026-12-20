@@ -8,7 +8,10 @@ import { AreaSelect, DifficultySelect } from '../components/TaxonomyFilters.jsx'
 import { useToast } from '../components/Toast.jsx';
 import { areaLabel, useAppData } from '../state/AppData.jsx';
 
-const MAX_COUNT = 15;
+// PS8: up to 60 variations per seed (the backend accepts 1-60).
+const MAX_COUNT = 60;
+// Above this a run takes long on a laptop-class local model; say so before it starts.
+const LONG_RUN_COUNT = 15;
 // About a minute per candidate on a laptop: 3 is a useful first run, not a 10-minute wait.
 const DEFAULT_COUNT = 3;
 
@@ -238,6 +241,9 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
                     onChange={(e) => setCount(e.target.value)} onBlur={() => setCount((c) => clamp(parseInt(c, 10)))} />
                   <button type="button" onClick={() => setCount((c) => clamp(Number(c) + 1))} disabled={busy || Number(count) >= MAX_COUNT} aria-label="More candidates"><Icon name="plus" size={16} /></button>
                 </div>
+                {Number(count) > LONG_RUN_COUNT && (
+                  <p className="hint" role="note">Large runs take several minutes per batch of candidates on a local model.</p>
+                )}
               </div>
               <div>
                 <span className="label" id="regen-label">Gate recovery</span>

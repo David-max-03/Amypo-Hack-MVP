@@ -78,7 +78,7 @@ export function AppDataProvider({ children, pollMs = 1500 }) {
         .catch((e) => {
           if (cancelled) return;
           // 404: the backend restarted and forgot the job - stop tracking it.
-          if (/No job/.test(e.message)) { setJobId(null); storeJobId(null); setJobError(null); return; }
+          if (e.status === 404 || /No job/.test(e.message)) { setJobId(null); storeJobId(null); setJobError(null); return; }
           setJobError(e.message);
         });
     };
@@ -103,6 +103,7 @@ export function AppDataProvider({ children, pollMs = 1500 }) {
     taxonomy, taxonomyError, health, healthError, refreshHealth,
     job, jobError, jobRunning: !!job && !TERMINAL.has(job.status),
     startJob, startDemoJob, clearJob, cancelJob,
+    pollMs,   // pages that poll their own jobs (Assessment) use the same interval
   };
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
 }

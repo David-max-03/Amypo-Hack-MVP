@@ -162,7 +162,11 @@ export default function BankPage({ onGenerate }) {
                           ) : '—'}
                         </td>
                         <td data-label="Decision"><DecisionBadge decision={x.decision} /></td>
-                        <td className="col-status" data-label="Validation status"><span className={`status-pill ${verified.tone}`}><i className={`dot ${verified.tone}`} />{verified.label}</span></td>
+                        <td className="col-status" data-label="Validation status"><span className={`status-pill ${verified.tone}`}><i className={`dot ${verified.tone}`} />{verified.label}</span>
+                          {/* Human approval does not verify the answer: keep its machine status visible. */}
+                          {verified.tone === 'human' && x.answer_validation?.status && (
+                            <div className="sub" data-testid="bank-answer-status">answer {x.answer_validation.status === 'PASS' ? 'verified' : x.answer_validation.status.toLowerCase()}</div>
+                          )}</td>
                         <td data-label="Details">
                           <button className="icon-btn bordered" aria-expanded={isOpen} aria-controls={`bank-d-${x.id}`}
                             aria-label={`${isOpen ? 'Hide' : 'Show'} details for question ${n}`} onClick={() => setExpanded(isOpen ? null : x.id)}>

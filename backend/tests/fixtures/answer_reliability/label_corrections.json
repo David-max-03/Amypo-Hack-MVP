@@ -1,0 +1,15 @@
+{
+  "note": "Approved label corrections applied ON TOP of cases.json, which is kept unchanged as the historical record. Each entry states the original expectation, the corrected one, the exact requirement and the reasoning. test_answer_reliability.py applies these and checks every entry still matches the original fixture.",
+  "corrections": [
+    {
+      "case": "investigation_04_q_2c09d80967",
+      "item_id": "q_2c09d80967",
+      "original_expected_status": "PASS",
+      "corrected_expected_status": "FAIL",
+      "requirement": "The original list must not be modified. Instead, create a new list to build the reversed one.",
+      "reasoning": "The answer reverses the list recursively in place (head.next.next = head; head.next = None), re-linking the caller's nodes, so the original list is modified. That violates the explicit requirement. Under the E1.3 S2 labelling standard (decision D1: explicit observable requirements) the answer is wrong; the E1.3 A1 requirement check now detects it deterministically.",
+      "approved_by": "project owner (user decision, E1.3 Stage A integration)",
+      "approved_on": "2026-12-19"
+    }
+  ]
+}

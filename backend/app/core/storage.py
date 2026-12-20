@@ -67,8 +67,16 @@ def read_json(name: str, default: Any = None) -> Any:
     try:
         with p.open(encoding="utf-8") as fh:
             return json.load(fh)
-    except json.JSONDecodeError as exc:
-        logger.error("Corrupt store %s (%s); returning empty default", p, exc)
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        # Never let the next write silently replace unreadable history: move the corrupt
+        # file aside (kept, never deleted) and continue from the empty default.
+        backup = p.with_name(f"{p.name}.corrupt-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}")
+        try:
+            os.replace(p, backup)
+            logger.error("Corrupt store %s (%s); preserved as %s, continuing from an empty default", p, exc, backup)
+        except OSError as move_exc:
+            logger.error("Corrupt store %s (%s); could not preserve it (%s)", p, exc, move_exc)
+            raise
         return json.loads(json.dumps(fallback))
 
 

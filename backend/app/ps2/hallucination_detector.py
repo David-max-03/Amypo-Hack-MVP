@@ -61,6 +61,49 @@ _SIGNAL_WEIGHTS = {
 }
 
 
+_ATTRIBUTION_LEAD_RE = re.compile(
+    r"^(?:[Aa]ccording to|[Aa]s (?:stated|defined|reported|shown) in)\s+(?:[Tt]he\s+)?"
+)
+
+
+def _normalised(text: str) -> str:
+    return " ".join((text or "").lower().split())
+
+
+def fabricated_references(verifications, trusted_texts: list[str] | None = None) -> list:
+    """Citation claims that attribute a precise figure to a named source ("According to the
+    2019 Stanford Algorithms Report, this approach is 47.3% faster ...") which no trusted
+    source confirms or even mentions.
+
+    Both fingerprints must sit in the same sentence: a named-authority attribution (the
+    invented-citation marker) AND an unusually precise statistic. It is never a fabricated
+    reference when
+      * a trusted source confirms the claim (status "supported"), or contradicts it (that
+        is already a contradiction);
+      * a trusted text - the caller's source_context or the reference corpus, given as
+        `trusted_texts` - names the cited source or states the figure: the reference is
+        then known to the trusted sources, even if the entailment model could not confirm
+        the exact sentence.
+    A citation without a precise figure, or a bare figure without an attribution, stays an
+    unconfirmed claim (unverifiable), not a fabrication.
+    """
+    trusted = [_normalised(t) for t in (trusted_texts or []) if t and t.strip()]
+    found = []
+    for v in verifications:
+        if v.claim.claim_type != "citation" or v.status not in {"unsupported", "partially_supported"}:
+            continue
+        citation = _INVENTED_CITATION_RE.search(v.claim.text)
+        figures = [m.group(0) for m in _PRECISE_STAT_RE.finditer(v.claim.text)]
+        if not citation or not figures:
+            continue
+        source = _normalised(_ATTRIBUTION_LEAD_RE.sub("", citation.group(0)))
+        named = [source] + [_normalised(f) for f in figures]
+        if any(n and n in t for n in named for t in trusted):
+            continue
+        found.append(v)
+    return found
+
+
 @dataclass
 class HallucinationResult:
     hallucination_probability: float

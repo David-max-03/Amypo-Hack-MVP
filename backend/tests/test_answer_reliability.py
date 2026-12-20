@@ -29,7 +29,32 @@ from backend.app.schemas import TestCase as Case
 
 from .conftest import REPO_ROOT
 
-FIXTURES = json.loads((Path(__file__).parent / "fixtures" / "answer_reliability" / "cases.json").read_text())["cases"]
+_FIXTURE_DIR = Path(__file__).parent / "fixtures" / "answer_reliability"
+ORIGINAL_FIXTURES = json.loads((_FIXTURE_DIR / "cases.json").read_text())["cases"]
+# Approved label corrections are kept in their own file, so cases.json stays the historical
+# record: each one names the original expectation, the corrected one, the requirement and why.
+LABEL_CORRECTIONS = json.loads((_FIXTURE_DIR / "label_corrections.json").read_text())["corrections"]
+
+
+def _corrected(cases: list[dict], corrections: list[dict]) -> list[dict]:
+    by_case = {c["case"]: c for c in corrections}
+    return [{**case, "expected_status": by_case[case["name"]]["corrected_expected_status"],
+             "why": f"{case['why']} [approved label correction: {by_case[case['name']]['reasoning']}]"}
+            if case["name"] in by_case else case for case in cases]
+
+
+FIXTURES = _corrected(ORIGINAL_FIXTURES, LABEL_CORRECTIONS)
+
+
+def test_every_label_correction_is_recorded_against_the_original_fixture():
+    names = {c["name"]: c for c in ORIGINAL_FIXTURES}
+    for corr in LABEL_CORRECTIONS:
+        original = names.get(corr["case"])
+        assert original is not None, f"correction for unknown case {corr['case']}"
+        assert original["expected_status"] == corr["original_expected_status"], corr["case"]
+        assert corr["corrected_expected_status"] != corr["original_expected_status"]
+        assert corr["requirement"] and corr["requirement"] in original["question"], corr["case"]
+        assert corr["reasoning"] and corr["approved_by"] and corr["approved_on"]
 STATUSES = {"passed", "failed", "excluded", "not_checked"}
 QUESTION = "Write a function rev(head) that reverses a singly linked list and returns the new head."
 INPUTS = [[{"linked_list": []}], [{"linked_list": [1]}], [{"linked_list": [1, 2]}],

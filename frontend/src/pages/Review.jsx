@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { AttemptTimeline, EvidenceTable, RegenerationDetail } from '../components/CandidateCard.jsx';
 import FlaggedSpans from '../components/FlaggedSpans.jsx';
-import PageHeader from '../components/PageHeader.jsx';
+import PageHeader, { Skeleton } from '../components/PageHeader.jsx';
 import ScoreBar from '../components/ScoreBar.jsx';
 import { useToast } from '../components/Toast.jsx';
 import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
+import { VerificationPanel } from '../components/ValidationReport.jsx';
+import { answerView } from '../verification.js';
 import { areaLabel, areaOf, matchesFilters, useAppData } from '../state/AppData.jsx';
 
 export default function ReviewPage() {
@@ -14,13 +16,15 @@ export default function ReviewPage() {
   const [tf, setTf] = useState({ area: '', difficulty: '' });
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [notes, setNotes] = useState({});
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState(null);
 
   const load = useCallback(() => {
     setError(null);
-    api.reviewQueue().then(setData).catch((e) => setError(e.message));
+    setLoading(true);
+    api.reviewQueue().then(setData).catch((e) => setError(e.message)).finally(() => setLoading(false));
   }, []);
   useEffect(load, [load]);
 
@@ -42,11 +46,13 @@ export default function ReviewPage() {
     }
   }
 
+  const shown = [...(data?.items || [])].reverse().filter((it) => matchesFilters(it, tf));
+
   return (
     <>
     <PageHeader eyebrow="Human in the loop" title="Review Queue"
       description="Candidates the system could not confirm either way are routed to a human instead of being discarded. Approve moves a question into the bank; reject records the decision.">
-      <button className="btn ghost" onClick={load}>Refresh</button>
+      <button className="btn ghost" onClick={load} disabled={loading}>Refresh</button>
     </PageHeader>
     <div className="panel" data-testid="review">
       <div className="toolbar">
@@ -58,12 +64,16 @@ export default function ReviewPage() {
       </div>
 
       {message && <div className="notice ok" role="status">{message}</div>}
-      {error && <div className="error">{error}</div>}
+      {error && <div className="error" role="alert">{error}</div>}
 
-      {!data?.items?.length ? (
+      {loading && !data ? (
+        <div aria-busy="true" data-testid="review-loading"><Skeleton lines={3} /></div>
+      ) : !data ? null : !data.items?.length ? (   /* load failed: the error above says why */
         <div className="empty">Review queue is empty.</div>
+      ) : !shown.length ? (
+        <div className="empty">No review items match these filters ({data.items.length} waiting in total).</div>
       ) : (
-        [...data.items].reverse().filter((it) => matchesFilters(it, tf)).map((item) => (
+        shown.map((item) => (
           <div className="card REVIEW" key={item.id} data-testid="review-item">
             <div className="card-head">
               <div>
@@ -105,6 +115,13 @@ export default function ReviewPage() {
                 No PS2 score — PS8 structural validation failed on the final attempt.
               </div>
             )}
+
+            {/* The answer gate's own result: a reviewer must see that an answer was never
+                verified (or why it failed) before approving it into the bank. */}
+            <div style={{ marginTop: 12 }}>
+              <VerificationPanel engine="ans" tag="ANSWER" title="Answer verification" testId="review-answer"
+                view={answerView(item.answer_validation)} />
+            </div>
 
             {item.flagged_spans?.length > 0 && (
               <section className="spans-panel" aria-label="Flagged spans">

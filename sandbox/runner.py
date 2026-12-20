@@ -15,6 +15,18 @@ Modes:
 
 It never decides PASS or FAIL. It reports what each program produced; the backend
 compares.
+
+The answer under test must not be able to see, forge or disturb the reference it is
+compared with (A5-M6), although both run in this one container as the same user:
+  * the job arrives in the environment (AMYPO_JOB), not on the command line, and this
+    process makes itself non-dumpable first - so /proc/1/{environ,fd,mem} are closed to
+    the programs it starts, which therefore cannot read the other side's code or write
+    into this process's output;
+  * it ignores the signals a program could send it (PID 1 then cannot be interrupted);
+  * each side runs in its own process, the reference BEFORE the answer, and only the
+    side's own process can report that side's results;
+  * after every program, every process it left behind is killed and /tmp is emptied;
+  * SQL runs read-only after the schema and data are loaded.
 """
 
 import base64
@@ -22,9 +34,12 @@ import json
 import math
 import os
 import resource
+import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 CASE_TIMEOUT_S = 4
 CHILD_MEMORY = 200 * 1024 * 1024
@@ -38,8 +53,67 @@ def _limits():  # runs in the child before exec
     os.setsid()
 
 
+IN_CONTAINER = os.getpid() == 1  # only the sandbox's PID 1 may sweep processes and /tmp
+REAPED = [0]
+
+
+def _harden_self() -> None:
+    """Close this process to the programs it runs: non-dumpable (its /proc entries other
+    than cmdline become root-owned and unreadable), and deaf to signals: the kernel drops
+    a signal sent from inside the namespace to its PID 1 when the action is the default,
+    so the one handler Python installs (SIGINT) goes back to the default. Children inherit
+    default dispositions, exactly as before."""
+    import ctypes
+
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.prctl(4, 0, 0, 0, 0) != 0:  # PR_SET_DUMPABLE, 0
+        raise OSError(ctypes.get_errno(), "prctl(PR_SET_DUMPABLE) failed")
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+
+def _reap_strays() -> None:
+    """Kill every process except this one, reap the orphans, and empty /tmp: nothing a
+    program started may outlive it and meet the next program. Inside the sandbox only."""
+    if not IN_CONTAINER:
+        return
+    for _ in range(200):
+        others = [int(p) for p in os.listdir("/proc") if p.isdigit() and int(p) != 1]
+        for pid in others:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
+        while True:  # PID 1 inherits every orphan: reap them, or they hold PIDs as zombies
+            try:
+                pid, _status = os.waitpid(-1, os.WNOHANG)
+            except ChildProcessError:
+                break
+            if pid == 0:
+                break
+            REAPED[0] += 1
+        if not others:
+            break
+        time.sleep(0.002)
+    for name in os.listdir("/tmp"):
+        path = os.path.join("/tmp", name)
+        try:
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path, ignore_errors=True)
+            else:
+                os.unlink(path)
+        except OSError:
+            pass
+
+
 def _child(script: str, payload: dict, timeout: float) -> dict:
     """Run `script` in a fresh interpreter with `payload` on stdin; parse its JSON reply."""
+    try:
+        return _child_run(script, payload, timeout)
+    finally:
+        _reap_strays()
+
+
+def _child_run(script: str, payload: dict, timeout: float) -> dict:
     with tempfile.TemporaryDirectory(dir="/tmp") as work:
         path = os.path.join(work, "job.py")
         with open(path, "w") as fh:
@@ -113,6 +187,43 @@ def norm(v, depth=0):
 POINTERS = ("next", "next_node", "nxt", "link")
 _PAYLOAD = {}  # node class -> the attribute that holds the value (recorded when inputs are built)
 
+# The node class the QUESTION defines (the backend's input_format.node_contract), as names
+# and literal defaults only. Its source is written here from those names - no question text
+# is ever executed - and put into the code's namespace before the code, so code relying on
+# the question's class loads; code redefining the class (same name) overrides it.
+CONTRACT = job.get("contract") or None
+CONTRACT_TYPES = set()  # the classes that are the question's node type on this side
+
+def _ident(s):
+    import keyword
+    return isinstance(s, str) and s.isidentifier() and not keyword.iskeyword(s)
+
+def _contract_source(c):
+    params = c.get("params") or []
+    fields = c.get("payload_fields") or []
+    if not (_ident(c.get("class_name")) and _ident(c.get("pointer")) and params and fields
+            and all(isinstance(p, dict) and _ident(p.get("name")) and _ident(p.get("attr")) for p in params)
+            and all(_ident(f) for f in fields)
+            and c["pointer"] in [p["attr"] for p in params]):
+        return None
+    sig, body = [], []
+    for p in params:
+        if "default" in p:
+            d = p["default"]
+            if not (d is None or isinstance(d, (bool, int, float, str))):
+                return None
+            sig.append(f"{p['name']}={d!r}")
+        else:
+            sig.append(p["name"])
+        body.append(f"        self.{p['attr']} = {p['name']}")
+    return (f"class {c['class_name']}:\n    def __init__(self, {', '.join(sig)}):\n" + "\n".join(body) + "\n")
+
+CONTRACT_SOURCE = _contract_source(CONTRACT) if CONTRACT else None
+if CONTRACT_SOURCE is None:
+    CONTRACT = None
+elif CONTRACT["pointer"] not in POINTERS:
+    POINTERS = POINTERS + (CONTRACT["pointer"],)
+
 def _pointer_attr(v):
     if v is None or isinstance(v, (type, bool, int, float, str, bytes, list, tuple, dict, set, frozenset)):
         return None
@@ -129,6 +240,12 @@ def _pointer_attr(v):
     return None
 
 def _payload(node, ptr):
+    if type(node) in CONTRACT_TYPES:
+        # The question's node: its payload fields, by name (one field: its value).
+        fields = CONTRACT["payload_fields"]
+        if len(fields) == 1:
+            return getattr(node, fields[0], None)
+        return {f: getattr(node, f, None) for f in fields}
     name = _PAYLOAD.get(type(node))
     if name is not None and hasattr(node, name):
         return getattr(node, name)
@@ -150,6 +267,13 @@ def _alarm(signum, frame):
 
 signal.signal(signal.SIGALRM, _alarm)
 ns = {"__name__": "candidate"}
+CONTRACT_CLASS = None
+if CONTRACT:
+    try:
+        exec(compile(CONTRACT_SOURCE, "<question node class>", "exec"), ns)
+        CONTRACT_CLASS = ns[CONTRACT["class_name"]]
+    except Exception:
+        CONTRACT, CONTRACT_CLASS = None, None
 try:
     with contextlib.redirect_stdout(io.StringIO()):
         signal.alarm(TIMEOUT)
@@ -169,8 +293,7 @@ class ListNode:
 class _BuildError(Exception):
     """The harness could not build an input - never the code's failure."""
 
-def _class_pointer(cls):
-    """The link attribute a node class sets up (next, next_node, ...), or None."""
+def _class_names(cls):
     names = set(getattr(cls, "__dataclass_fields__", None) or ())
     names |= set(getattr(cls, "__slots__", ()) or ())
     try:
@@ -178,7 +301,32 @@ def _class_pointer(cls):
         names |= set(code.co_names) | set(code.co_varnames)
     except AttributeError:
         pass
+    return names
+
+def _class_pointer(cls):
+    """The link attribute a node class sets up (next, next_node, ...), or None."""
+    names = _class_names(cls)
     return next((p for p in POINTERS if p in names), None)
+
+# The node type this side's inputs are built with when the question defines one: the
+# question's class, or this side's own same-name redefinition if it links by the same
+# attribute. A redefinition with another link is a different representation: reported,
+# never run (the backend treats it as unverifiable, not as a failure).
+NODE_TYPE = None
+if CONTRACT:
+    own = ns.get(CONTRACT["class_name"])
+    if own is CONTRACT_CLASS:
+        NODE_TYPE = CONTRACT_CLASS
+    elif isinstance(own, type) and CONTRACT["pointer"] in _class_names(own):
+        NODE_TYPE = own
+    else:
+        link = _class_pointer(own) if isinstance(own, type) else None
+        print(json.dumps({"contract_conflict": (
+            f"the code redefines {CONTRACT['class_name']} "
+            + (f"with the link {link!r} instead of {CONTRACT['pointer']!r}" if link
+               else f"without the link {CONTRACT['pointer']!r}"))}))
+        sys.exit(0)
+    CONTRACT_TYPES.update({CONTRACT_CLASS, NODE_TYPE})
 
 def node_class():
     """The code's own node class (a class it defines whose constructor sets up a link to
@@ -230,13 +378,49 @@ def make_node(cls, value):
     setattr(node, ptr, None)
     return node
 
+def make_contract_node(cls, value):
+    """One node of the question's type holding `value`: a dict by field name, a list or tuple
+    positionally when it has one entry per payload field, anything else in the first field."""
+    fields = CONTRACT["payload_fields"]
+    by_param = {p["name"]: p["attr"] for p in CONTRACT["params"]}
+    values = {f: None for f in fields}
+    if isinstance(value, dict):
+        unknown = [k for k in value if k not in fields and by_param.get(k) not in fields]
+        if unknown:
+            raise TypeError(f"the input names fields {unknown} that {CONTRACT['class_name']} does not define")
+        for k, x in value.items():
+            values[k if k in fields else by_param[k]] = x
+    elif isinstance(value, (list, tuple)) and len(fields) > 1 and len(value) == len(fields):
+        values.update(zip(fields, value))
+    else:
+        values[fields[0]] = value
+    kwargs = {p["name"]: (None if p["attr"] == CONTRACT["pointer"] else values.get(p["attr"]))
+              for p in CONTRACT["params"]}
+    try:
+        node = cls(**kwargs)
+    except Timeout:
+        raise
+    except Exception:
+        node = cls.__new__(cls)
+    for f in fields:
+        setattr(node, f, values[f])
+    setattr(node, CONTRACT["pointer"], None)
+    return node
+
+BUILT = []  # where this case's nodes came from: "contract", "own" or "harness"
+
 def build(arg):
     if isinstance(arg, dict) and "linked_list" in arg and len(arg) == 1:
-        cls = node_class()
-        ptr = _class_pointer(cls) or "next"
+        if NODE_TYPE is not None:
+            cls, ptr, make, source = NODE_TYPE, CONTRACT["pointer"], make_contract_node, "contract"
+        else:
+            cls = node_class()
+            ptr, make = _class_pointer(cls) or "next", make_node
+            source = "harness" if cls is ListNode else "own"
+        BUILT.append(source)
         head = None
         for value in reversed(arg["linked_list"] or []):
-            node = make_node(cls, value)
+            node = make(cls, value)
             setattr(node, ptr, head)
             head = node
         return head
@@ -252,6 +436,8 @@ for case in job["cases"]:
         results.append({"ok": False, "error": "not run: timed out on two earlier inputs", "timeout": True})
         continue
     out = io.StringIO()
+    before = None
+    del BUILT[:]
     try:
         signal.alarm(TIMEOUT)
         with contextlib.redirect_stdout(out):
@@ -286,31 +472,42 @@ for case in job["cases"]:
                     raise
                 except Exception as exc:
                     raise _BuildError(f"{type(exc).__name__}: {str(exc)[:200]}")
+                # The arguments as built, before the call: whether the code changed its input
+                # is then read from its own behaviour.
+                before = norm(args)
                 value = norm(fn(*args))
                 after = norm(args)
         signal.alarm(0)
-        results.append({"ok": True, "value": value, "args_after": after, "stdout": out.getvalue()[-500:]})
+        row = {"ok": True, "value": value, "args_after": after, "stdout": out.getvalue()[-500:]}
+        if before is not None:
+            row["args_before"] = before
     except Timeout:
         timeouts += 1
-        results.append({"ok": False, "error": "timeout", "timeout": True})
+        row = {"ok": False, "error": "timeout", "timeout": True}
     except _BuildError as exc:
         signal.alarm(0)
         # The input could not be built for this implementation: it says nothing about the code.
-        results.append({"ok": False, "build_error": str(exc), "error": f"input could not be built: {exc}"})
+        row = {"ok": False, "build_error": str(exc), "error": f"input could not be built: {exc}"}
     except BaseException as exc:
         signal.alarm(0)
-        results.append({"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:200]}"})
+        row = {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+    if BUILT:
+        row["node_source"] = BUILT[0]
+    results.append(row)
 print(json.dumps({"results": results}))
 '''
 
 
 def run_python(job: dict) -> dict:
     out = {}
-    for side in ("candidate", "reference"):
+    # The reference first: by the time the answer's code runs, the reference's process,
+    # its files and its output are gone, and nothing the answer leaves behind survives it.
+    for side in ("reference", "candidate"):
         code = job.get(side)
         if code is None:
             continue
-        payload = {"code": code, "entry": job["entry"], "cases": job["cases"], "case_timeout": CASE_TIMEOUT_S}
+        payload = {"code": code, "entry": job["entry"], "cases": job["cases"], "case_timeout": CASE_TIMEOUT_S,
+                   "contract": job.get("contract")}
         out[side] = _child(PY_HARNESS, payload, timeout=CASE_TIMEOUT_S * (len(job["cases"]) + 2))
     return out
 
@@ -331,8 +528,11 @@ for dataset in job["datasets"]:
         results.append({"setup_error": f"{type(exc).__name__}: {str(exc)[:200]}"})
         db.close()
         continue
+    # Read-only from here: a query that writes (e.g. "WITH a AS (SELECT 1) DELETE FROM t")
+    # fails instead of changing the data the other query reads.
+    db.execute("PRAGMA query_only = ON")
     entry = {}
-    for side in ("candidate", "reference"):
+    for side in ("reference", "candidate"):
         try:
             cur = db.execute(job[side])
             rows = [[(round(c, 6) if isinstance(c, float) else c) for c in row] for row in cur.fetchmany(1000)]
@@ -413,11 +613,23 @@ def run_math(job: dict) -> dict:
     return _child(MATH_HARNESS, job, timeout=30)
 
 
+def _read_job() -> dict:
+    raw = os.environ.pop("AMYPO_JOB", None)
+    if raw is None and len(sys.argv) > 1:
+        raw = sys.argv[1]  # older backends pass the job as the argument
+    if raw is None:
+        raise ValueError("no job given")
+    return json.loads(base64.b64decode(raw).decode())
+
+
 def main() -> None:
     try:
-        job = json.loads(base64.b64decode(sys.argv[1]).decode())
+        if IN_CONTAINER:
+            _harden_self()
+        job = _read_job()
         handler = {"python": run_python, "sql": run_sql, "math": run_math}[job["mode"]]
-        print(json.dumps({"ok": True, "result": handler(job)}))
+        result = handler(job)
+        print(json.dumps({"ok": True, "result": result, "reaped": REAPED[0]}))
     except Exception as exc:  # the runner itself failed - reported, never hidden
         print(json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"[:300]}))
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 Verdict = Literal[
     "trustworthy", "partially_reliable", "misleading", "fabricated", "unverifiable"
@@ -354,6 +354,14 @@ class VerifyRequest(BaseModel):
     question: str | None = Field(
         default=None, description="Optional question the text is answering."
     )
+
+    @field_validator("response_text")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        # Whitespace alone is no response: reject it (422) rather than score it.
+        if not v.strip():
+            raise ValueError("response_text must contain text, not only whitespace")
+        return v
 
 
 class VerifyResponse(BaseModel):

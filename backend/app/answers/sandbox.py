@@ -9,8 +9,10 @@ container from the `amypo-sandbox` image with:
   * every capability dropped, no-new-privileges, an unprivileged user
   * an empty environment and nothing from the host mounted
 
-The job travels as a command-line argument; the result comes back on stdout. The
-container is deleted afterwards whatever happened. The Docker Engine API is spoken
+The job travels in the container's environment (AMYPO_JOB) - not on its command line,
+which every process inside could read from /proc/1/cmdline; the runner makes itself
+unreadable before it starts any program, then removes the variable. The result comes back
+on stdout. The container is deleted afterwards whatever happened. The Docker Engine API is spoken
 directly over its unix socket, so no extra client library is needed.
 """
 
@@ -90,6 +92,11 @@ class Sandbox:
                     self._status = (True, f"docker sandbox ({settings.sandbox_image})")
         except Exception as exc:
             self._status = (False, f"{type(exc).__name__}: {exc}"[:200])
+        if self._status[0]:
+            try:  # at most once a minute (the status cache), best effort
+                self.sweep()
+            except Exception as exc:  # pragma: no cover - never blocks the health check
+                logger.warning("sandbox sweep failed: %s", exc)
         return self._status
 
     @property
@@ -104,8 +111,10 @@ class Sandbox:
         arg = base64.b64encode(json.dumps(job).encode()).decode()
         body = {
             "Image": settings.sandbox_image,
-            "Cmd": [arg],
-            "Env": [],
+            # The job, for the runner only: the programs it starts get an empty environment.
+            "Env": [f"AMYPO_JOB={arg}"],
+            # Lets a leftover container be found (docker ps -a --filter label=amypo.sandbox).
+            "Labels": {"amypo.sandbox": "1"},
             "NetworkDisabled": True,
             "HostConfig": {
                 "NetworkMode": "none",
@@ -137,10 +146,44 @@ class Sandbox:
                     return {"ok": False, "error": "sandbox produced no output"}
                 return json.loads(lines[-1])
             finally:
-                try:
-                    client.delete(f"/containers/{cid}", params={"force": 1})
-                except Exception:  # pragma: no cover - best effort cleanup
-                    logger.warning("could not remove sandbox container %s", cid[:12])
+                self._remove(client, cid)
+
+    def _remove(self, client: httpx.Client, cid: str) -> bool:
+        """Delete one container. The connection that ran the job may be the thing that broke
+        (the host slept, the Docker VM's socket forward dropped), so later attempts use a
+        fresh connection. Whatever still fails is left to sweep()."""
+        for attempt in range(3):
+            fresh = None
+            try:
+                use = client if attempt == 0 else (fresh := self._client(15))
+                if use.delete(f"/containers/{cid}", params={"force": 1}).status_code in (204, 404):
+                    return True
+            except Exception:
+                pass
+            finally:
+                if fresh is not None:
+                    fresh.close()
+            time.sleep(0.5 * (attempt + 1))
+        logger.warning("could not remove sandbox container %s; sweep() will retry", cid[:12])
+        return False
+
+    def sweep(self, older_than_s: float = 600.0) -> int:
+        """Remove sandbox containers this code labelled and then abandoned: not running and
+        older than `older_than_s` (a backend killed mid-job, a host that slept between create
+        and delete). Running containers and anything without the label are never touched."""
+        filters = json.dumps({"label": ["amypo.sandbox=1"], "status": ["created", "exited", "dead"]})
+        removed = 0
+        with self._client(10) as client:
+            listed = client.get("/containers/json", params={"all": 1, "filters": filters})
+            listed.raise_for_status()
+            cutoff = time.time() - older_than_s
+            for item in listed.json():
+                if item.get("Created", cutoff) < cutoff and (item.get("Labels") or {}).get("amypo.sandbox") == "1":
+                    if self._remove(client, item["Id"]):
+                        removed += 1
+        if removed:
+            logger.info("removed %d abandoned sandbox container(s)", removed)
+        return removed
 
 
 sandbox = Sandbox()

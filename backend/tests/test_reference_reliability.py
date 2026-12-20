@@ -362,7 +362,10 @@ class TestFixBSafety:
 
     def test_the_answer_output_does_not_decide_whether_a_third_is_asked(self, monkeypatch):
         # The first two references disagree with each other; two wrong answers with different outputs.
-        for answer in (_stack_bug("next"), "def rev(head):\n    return None\n"):
+        # E1.3 A1: QUESTION says "returns the new head", so an answer returning None on every
+        # input now FAILs on that explicit requirement before any tie-break; the second wrong
+        # answer therefore returns something (its input, unreversed).
+        for answer in (_stack_bug("next"), "def rev(head):\n    return head\n"):
             script = Scripted(monkeypatch, [CANON], [CUT], [CANON_2])
             assert _check(answer).status == "FAIL" and script.attempts(2) == [0]
 

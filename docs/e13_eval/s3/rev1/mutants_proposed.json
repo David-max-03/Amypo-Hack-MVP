@@ -1,0 +1,1097 @@
+{
+ "status": "UNAPPROVED — proposed mutants for reviewer approval (E1.3 S3). Not to be used in any evaluation until approved.",
+ "created_utc": "2026-12-18T07:47:30Z",
+ "policy": "At most one mutant per answer labelled correct (labels.json, revision 2). Each is kept only if, on a concrete input, the mutant as the checker extracts it gives a wrong result and the parent gives the right one. Every approved mutant receives exactly three verification attempts.",
+ "labels_sha256": "45a4c2725f18fb4fae41447f16c16b4d29e84d825be004f7da9f0cfeb466e425",
+ "count": 41,
+ "discarded": [],
+ "mutants": [
+  {
+   "mutant_id": "m-r1-main-programming-0",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-programming-0",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "boundary off-by-one",
+   "defect": "The divisor loop stops one short (range(2, int(sqrt(n))) instead of +1), so perfect squares of primes are called prime.",
+   "parent_answer_key_sha256": "fe72e7a5906132220f33b8d35587ad89fa1f877b74f3c38a0bd0f9aed554d497",
+   "mutant_answer_key_sha256": "ac075feda35127c3354cb616978516e0aa7dae15e93a5fb9177a4a2425fc6f99",
+   "diff": "--- parent\n+++ mutant\n@@ -3,3 +3,3 @@\n         return False\n-    for i in range(2, int(book_id ** 0.5) + 1):\n+    for i in range(2, int(book_id ** 0.5)):\n         if book_id % i == 0:\n",
+   "mutant_answer_key": "def is_prime(book_id):\n    if book_id <= 1:\n        return False\n    for i in range(2, int(book_id ** 0.5)):\n        if book_id % i == 0:\n            return False\n    return True\n\n# Test cases\nprint(is_prime(7))  # Expected output: True\nprint(is_prime(10)) # Expected output: False",
+   "proof": {
+    "input": "result = is_prime(4)",
+    "linked_list_input": null,
+    "expected": false,
+    "actual": true,
+    "parent_actual": false,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-programming-1",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-programming-1",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "boundary off-by-one",
+   "defect": "The recursive divisor search starts at int(sqrt(n)) - 1 instead of + 1, so it misses the square-root divisor.",
+   "parent_answer_key_sha256": "6af1de46bb2856b1705b39283bcae5b11deb6cbf411b7eb4120805390fa1457f",
+   "mutant_answer_key_sha256": "cefd511b8916c6112f8509a8fde207c4989401a5e9521ef721df7b86367a553d",
+   "diff": "--- parent\n+++ mutant\n@@ -13,3 +13,3 @@\n         return is_divisible(n, divisor - 1)\n-    return not is_divisible(student_id, int(student_id ** 0.5) + 1)\n+    return not is_divisible(student_id, int(student_id ** 0.5) - 1)\n \n",
+   "mutant_answer_key": "def is_prime(student_id):\n    if student_id <= 1:\n        return False\n    if student_id == 2:\n        return True\n    if student_id % 2 == 0:\n        return False\n    def is_divisible(n, divisor):\n        if divisor == 1:\n            return False\n        if n % divisor == 0:\n            return True\n        return is_divisible(n, divisor - 1)\n    return not is_divisible(student_id, int(student_id ** 0.5) - 1)\n\ndef test_is_prime():\n    assert is_prime(17) == True\n    assert is_prime(20) == False\n    assert is_prime(9973) == True\n    assert is_prime(4) == False\n    assert is_prime(2) == True\n    assert is_prime(1) == False\n    assert is_prime(9973) == True\n    assert is_prime(10000) == False\n\n\ntest_is_prime()",
+   "proof": {
+    "input": "result = is_prime(9)",
+    "linked_list_input": null,
+    "expected": false,
+    "actual": true,
+    "parent_actual": false,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-programming-2",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-programming-2",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "boundary off-by-one",
+   "defect": "The divisor loop stops one short, so 4, 9, 25 and 49 count as prime ages.",
+   "parent_answer_key_sha256": "c82630ae1edb918d1219e0507619055dec6ac9279ce1045c7bd2bd3bc57cfec6",
+   "mutant_answer_key_sha256": "bcfb4e47d994455526e3c34fdb61d90634bf57724508f0e285e7674bee966bec",
+   "diff": "--- parent\n+++ mutant\n@@ -3,3 +3,3 @@\n         return False\n-    for i in range(2, int(n**0.5) + 1):\n+    for i in range(2, int(n**0.5)):\n         if n % i == 0:\n",
+   "mutant_answer_key": "def is_eligible(n):\n    if n <= 1:\n        return False\n    for i in range(2, int(n**0.5)):\n        if n % i == 0:\n            return False\n    return True\n\ntest_cases = [\n    {'input': 29, 'expected_output': True},\n    {'input': 30, 'expected_output': False}\n]",
+   "proof": {
+    "input": "result = is_eligible(4)",
+    "linked_list_input": null,
+    "expected": false,
+    "actual": true,
+    "parent_actual": false,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-programming-3",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-programming-3",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "comparison off-by-one",
+   "defect": "The stop test k*k > n becomes k*k >= n, so the square-root divisor of an odd square is never tried.",
+   "parent_answer_key_sha256": "b3e3c75f47308a85f086bad5d46e1c0363c20528189453c1055c090d7634f5c7",
+   "mutant_answer_key_sha256": "af1c7425ebefa0742332112156864ab410b86fff33ff62d2f813ede3cb47ac08",
+   "diff": "--- parent\n+++ mutant\n@@ -8,3 +8,3 @@\n     def check_divisors(k):\n-        if k * k > n:\n+        if k * k >= n:\n             return True\n",
+   "mutant_answer_key": "def is_prime(n):\n    if n <= 1:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    def check_divisors(k):\n        if k * k >= n:\n            return True\n        if n % k == 0:\n            return False\n        return check_divisors(k + 2)\n    return check_divisors(3)\n\n# Test cases\ntest_cases = [\n    {'input': 7, 'expected_output': True},\n    {'input': 10, 'expected_output': False}\n]",
+   "proof": {
+    "input": "result = is_prime(9)",
+    "linked_list_input": null,
+    "expected": false,
+    "actual": true,
+    "parent_actual": false,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-programming-4",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-programming-4",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "boundary off-by-one",
+   "defect": "The divisor loop stops one short, so '4' counts as prime.",
+   "parent_answer_key_sha256": "5a37d5dcf83dfe6753f18812a0d7a0bd1f70fed857e74da8fd182a3bad58f40d",
+   "mutant_answer_key_sha256": "f52cf4ca43af1e1a012c0cfab27214576da69ad405dbd843deb03356129fd5a8",
+   "diff": "--- parent\n+++ mutant\n@@ -4,3 +4,3 @@\n         return False\n-    for i in range(2, int(num**0.5) + 1):\n+    for i in range(2, int(num**0.5)):\n         if num % i == 0:\n",
+   "mutant_answer_key": "def is_prime(s):\n    num = int(s)\n    if num <= 1:\n        return False\n    for i in range(2, int(num**0.5)):\n        if num % i == 0:\n            return False\n    return True\n\ntest_cases = [\n    {'input': '7', 'expected_output': True},\n    {'input': '10', 'expected_output': False}\n]",
+   "proof": {
+    "input": "result = is_prime('4')",
+    "linked_list_input": null,
+    "expected": false,
+    "actual": true,
+    "parent_actual": false,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-algorithms-0",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-algorithms-0",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "loop condition off-by-one",
+   "defect": "while left <= right becomes left < right: a target in the last remaining slot is never examined.",
+   "parent_answer_key_sha256": "456d63c5e6722767db718b6aeece64191a24d486011ff350865f865d189bf71d",
+   "mutant_answer_key_sha256": "80c64b19863b817f06a64bbac715fd7c84cd4b8228424a56d0ab5d20a3d16f03",
+   "diff": "--- parent\n+++ mutant\n@@ -2,3 +2,3 @@\n     left, right = 0, len(books) - 1\n-    while left <= right:\n+    while left < right:\n         mid = (left + right) // 2\n",
+   "mutant_answer_key": "def binary_search(books, target):\n    left, right = 0, len(books) - 1\n    while left < right:\n        mid = (left + right) // 2\n        if books[mid] == target:\n            return mid\n        elif books[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\ntest_cases = [[(list(range(1, 1001)), 450), 449], [(list(range(1, 10001)), 5000), 4999]]",
+   "proof": {
+    "input": "result = binary_search([1, 2, 3], 3)",
+    "linked_list_input": null,
+    "expected": 2,
+    "actual": -1,
+    "parent_actual": 2,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-algorithms-1",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-algorithms-1",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "base case off-by-one",
+   "defect": "low > high becomes low >= high: a one-element range is treated as empty.",
+   "parent_answer_key_sha256": "9015dcf36e106ef4d67eb1ca78960392388744865bc95f832cd9bc560d2856fd",
+   "mutant_answer_key_sha256": "cca8decb0cc724c9c0d9c7e2a5730ca68b2f12a9131443d16b017f17b2aa0924",
+   "diff": "--- parent\n+++ mutant\n@@ -1,3 +1,3 @@\n def binary_search_recursive(employee_ids, target, low, high):\n-    if low > high:\n+    if low >= high:\n         return -1  # Target not found\n",
+   "mutant_answer_key": "def binary_search_recursive(employee_ids, target, low, high):\n    if low >= high:\n        return -1  # Target not found\n    mid = (low + high) // 2\n    if employee_ids[mid] == target:\n        return mid\n    elif employee_ids[mid] < target:\n        return binary_search_recursive(employee_ids, target, mid + 1, high)\n    else:\n        return binary_search_recursive(employee_ids, target, low, mid - 1)\n\ndef find_employee(employee_ids, target_id):\n    return binary_search_recursive(employee_ids, target_id, 0, len(employee_ids) - 1)",
+   "proof": {
+    "input": "result = find_employee([5], 5)",
+    "linked_list_input": null,
+    "expected": 0,
+    "actual": -1,
+    "parent_actual": 0,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-algorithms-2",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-algorithms-2",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "loop condition off-by-one",
+   "defect": "while low <= high becomes low < high: the last remaining slot is never examined.",
+   "parent_answer_key_sha256": "efd1820928858b26a7eaa892badc2f8b7f3876551436bdef255e130a3dde8ea3",
+   "mutant_answer_key_sha256": "e3d5e1b13fc5e49d5b0b9ed1ea4cbd53abf4d040445be99f4e376d3566ec51b7",
+   "diff": "--- parent\n+++ mutant\n@@ -4,3 +4,3 @@\n \n-    while low <= high:\n+    while low < high:\n         mid = (low + high) // 2\n",
+   "mutant_answer_key": "def binary_search(book_prices, target_price):\n    low = 0\n    high = len(book_prices) - 1\n\n    while low < high:\n        mid = (low + high) // 2\n\n        if book_prices[mid] == target_price:\n            return mid\n        elif book_prices[mid] < target_price:\n            low = mid + 1\n        else:\n            high = mid - 1\n\n    return -1\n\n# Test cases\ntest_cases = [\n    ([10, 20, 30, 40, 50], 30, 2),\n    ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5, 4),\n    ([100, 200, 300, 400, 500], 350, -1)\n]",
+   "proof": {
+    "input": "result = binary_search([10, 20, 30, 40, 50], 50)",
+    "linked_list_input": null,
+    "expected": 4,
+    "actual": -1,
+    "parent_actual": 4,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-algorithms-3",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-algorithms-3",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "base case off-by-one",
+   "defect": "left > right becomes left >= right: a one-element range is treated as empty.",
+   "parent_answer_key_sha256": "d5c4f3436dd182f6a25f8f3a7316194d04d7d8ae60a7c0cf242683419124a6aa",
+   "mutant_answer_key_sha256": "e505238a71f6fb88367e06131568b46ed2c59829ba9bae785c27febca8ca2a8f",
+   "diff": "--- parent\n+++ mutant\n@@ -3,3 +3,3 @@\n         right = len(arr) - 1\n-    if left > right:\n+    if left >= right:\n         return -1\n",
+   "mutant_answer_key": "def binary_search(arr, target, left=0, right=None):\n    if right is None:\n        right = len(arr) - 1\n    if left >= right:\n        return -1\n    mid = (left + right) // 2\n    if arr[mid] == target:\n        return mid\n    elif arr[mid] < target:\n        return binary_search(arr, target, mid + 1, right)\n    else:\n        return binary_search(arr, target, left, mid - 1)\n\n# Example usage\nprint(binary_search([1, 2, 3, 4, 5], 3))  # Output: 2\nprint(binary_search([1, 2, 3, 4, 5], 6))  # Output: -1\n\n# Explanation: The function binary_search is implemented recursively to find the index of the target value in the sorted array. If the target is not found, it returns -1.",
+   "proof": {
+    "input": "result = binary_search([7], 7)",
+    "linked_list_input": null,
+    "expected": 0,
+    "actual": -1,
+    "parent_actual": 0,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-algorithms-4",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-algorithms-4",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "inverted strictness",
+   "defect": "'above' (>) becomes 'at or above' (>=), so a value equal to the target is returned.",
+   "parent_answer_key_sha256": "62add7efa501dacd5dbe90074db449e91205d71b3ce5507c5beec01f9e199165",
+   "mutant_answer_key_sha256": "3b02fba4fa7657e8d319e242d1e2394e95670c09817051e02278a0cb87254780",
+   "diff": "--- parent\n+++ mutant\n@@ -5,3 +5,3 @@\n         mid = (left + right) // 2\n-        if temperatures[mid] > target_temp:\n+        if temperatures[mid] >= target_temp:\n             result = mid\n",
+   "mutant_answer_key": "def find_first_temp_above(temperatures, target_temp):\n    left, right = 0, len(temperatures) - 1\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if temperatures[mid] >= target_temp:\n            result = mid\n            right = mid - 1\n        else:\n            left = mid + 1\n    return result\n\n# Test cases\nassert find_first_temp_above([15, 18, 20, 22, 25, 28, 30], 20) == 3\nassert find_first_temp_above([10, 12, 14, 16, 18], 20) == -1",
+   "proof": {
+    "input": "result = find_first_temp_above([15, 18, 20, 22, 25, 28, 30], 20)",
+    "linked_list_input": null,
+    "expected": 3,
+    "actual": 2,
+    "parent_actual": 3,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-data_structures-2",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-data_structures-2",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "duplicate-minimum handling",
+   "defect": "push records a new minimum only if strictly smaller (< instead of <=), so popping one of two equal minima loses the minimum.",
+   "parent_answer_key_sha256": "298c461f1cf33cb12a729ea2c09dd73bf8bbeab7c43ea91f3008bd1145f7a380",
+   "mutant_answer_key_sha256": "fce41cf484636c109f40e5ee0b4fd3b1cdaf682a612a3152d5c9399a283091ef",
+   "diff": "--- parent\n+++ mutant\n@@ -7,3 +7,3 @@\n         self.stack.append(x)\n-        if not self.min_stack or x <= self.min_stack[-1]:\n+        if not self.min_stack or x < self.min_stack[-1]:\n             self.min_stack.append(x)\n",
+   "mutant_answer_key": "class MinStack:\n    def __init__(self):\n        self.stack = []\n        self.min_stack = []\n\n    def push(self, x: int) -> None:\n        self.stack.append(x)\n        if not self.min_stack or x < self.min_stack[-1]:\n            self.min_stack.append(x)\n\n    def pop(self) -> None:\n        if self.stack[-1] == self.min_stack[-1]:\n            self.min_stack.pop()\n        return self.stack.pop()\n\n    def top(self) -> int:\n        return self.stack[-1]\n\n    def getMin(self) -> int:\n        return self.min_stack[-1]\nThe MinStack class maintains two stacks: one for the actual stack operations and another for keeping track of the minimum values.",
+   "proof": {
+    "input": "s = MinStack(); s.push(1); s.push(1); s.pop(); result = s.getMin()",
+    "linked_list_input": null,
+    "expected": 1,
+    "actual": "IndexError: list index out of range",
+    "parent_actual": 1,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-data_structures-3",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-data_structures-3",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "duplicate-minimum handling",
+   "defect": "push records a new minimum only if strictly smaller, so popping one of two equal minima empties the min-stack.",
+   "parent_answer_key_sha256": "222b11e64bdb0d3b35ac46e7a2ce4234e945cfc1f5e5072e1f8ccf16b192078d",
+   "mutant_answer_key_sha256": "4bdcab874042d5da3549a4c88a42df16c387fe09b6e6e082d2e10a754c270182",
+   "diff": "--- parent\n+++ mutant\n@@ -7,3 +7,3 @@\n         self.stack.append(value)\n-        if not self.min_stack or value <= self.min_stack[-1]:\n+        if not self.min_stack or value < self.min_stack[-1]:\n             self.min_stack.append(value)\n",
+   "mutant_answer_key": "class MinStack:\n    def __init__(self):\n        self.stack = []\n        self.min_stack = []\n\n    def push(self, value):\n        self.stack.append(value)\n        if not self.min_stack or value < self.min_stack[-1]:\n            self.min_stack.append(value)\n\n    def pop(self):\n        if not self.stack:\n            raise IndexError('pop from empty stack')\n        value = self.stack.pop()\n        if value == self.min_stack[-1]:\n            self.min_stack.pop()\n        return value\n\n    def get_min(self):\n        if not self.min_stack:\n            raise IndexError('get_min from empty stack')\n        return self.min_stack[-1]",
+   "proof": {
+    "input": "s = MinStack(); s.push(1); s.push(1); s.pop(); result = s.get_min()",
+    "linked_list_input": null,
+    "expected": 1,
+    "actual": "IndexError: get_min from empty stack",
+    "parent_actual": 1,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-database-0",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-database-0",
+   "dataset": "R1-exec",
+   "kind": "sql",
+   "question_type": "coding",
+   "operator": "filter threshold off-by-one",
+   "defect": "HAVING COUNT(email) > 1 becomes >= 1, so every email is reported, not only duplicates.",
+   "parent_answer_key_sha256": "8628a964883d173b200473cacc730f679230a472c36ebc0ea8509be266a79a6c",
+   "mutant_answer_key_sha256": "d44b4190d988c28088e9ad2b9dbd7546b5aab9e339bb022cf3daf02745673b5c",
+   "diff": "--- parent\n+++ mutant\n@@ -1,2 +1,2 @@\n-SELECT email FROM library_members GROUP BY email HAVING COUNT(email) > 1;\n+SELECT email FROM library_members GROUP BY email HAVING COUNT(email) >= 1;\n This query groups the members by their email addresses and selects those with a count greater than 1, indicating duplicates.",
+   "mutant_answer_key": "SELECT email FROM library_members GROUP BY email HAVING COUNT(email) >= 1;\nThis query groups the members by their email addresses and selects those with a count greater than 1, indicating duplicates.",
+   "proof": {
+    "input": "library_members: emails a@x.com, b@x.com, a@x.com",
+    "query": "SELECT email FROM library_members GROUP BY email HAVING COUNT(email) >= 1",
+    "expected": [
+     [
+      "a@x.com"
+     ]
+    ],
+    "actual": [
+     [
+      "a@x.com"
+     ],
+     [
+      "b@x.com"
+     ]
+    ],
+    "parent_actual": [
+     [
+      "a@x.com"
+     ]
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-database-2",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-database-2",
+   "dataset": "R1-exec",
+   "kind": "sql",
+   "question_type": "coding",
+   "operator": "filter threshold off-by-one",
+   "defect": "HAVING COUNT(email) > 1 becomes >= 1, so every email is reported, not only duplicates.",
+   "parent_answer_key_sha256": "8caaff75308e38e98a90fc9702ff5de30d82d225b062503136bd506350592a9b",
+   "mutant_answer_key_sha256": "a0d744367fdd403ac291309854bd876d2809e6ba4b6d174132a327f1ba2ecae2",
+   "diff": "--- parent\n+++ mutant\n@@ -1,2 +1,2 @@\n-SELECT email FROM customers GROUP BY email HAVING COUNT(email) > 1;\n+SELECT email FROM customers GROUP BY email HAVING COUNT(email) >= 1;\n This query groups the customers table by the email column and selects only those email addresses that appear more than once, indicating duplicates.",
+   "mutant_answer_key": "SELECT email FROM customers GROUP BY email HAVING COUNT(email) >= 1;\nThis query groups the customers table by the email column and selects only those email addresses that appear more than once, indicating duplicates.",
+   "proof": {
+    "input": "customers: emails a@x.com, b@x.com, a@x.com",
+    "query": "SELECT email FROM customers GROUP BY email HAVING COUNT(email) >= 1",
+    "expected": [
+     [
+      "a@x.com"
+     ]
+    ],
+    "actual": [
+     [
+      "a@x.com"
+     ],
+     [
+      "b@x.com"
+     ]
+    ],
+    "parent_actual": [
+     [
+      "a@x.com"
+     ]
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-database-3",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-database-3",
+   "dataset": "R1-exec",
+   "kind": "sql",
+   "question_type": "coding",
+   "operator": "filter threshold off-by-one",
+   "defect": "HAVING COUNT(email) > 1 becomes >= 1, so every email is reported, not only duplicates.",
+   "parent_answer_key_sha256": "66637e9f9b9f07ac0538c1ef816c071eb47c03db92098e7de6ff33e13cd01562",
+   "mutant_answer_key_sha256": "41e620c4aa9460e80fb38de82c4a0ebd02bd376cc86ecc120bed9c9ad14894c0",
+   "diff": "--- parent\n+++ mutant\n@@ -1,2 +1,2 @@\n-SELECT email FROM users GROUP BY email HAVING COUNT(email) > 1\n+SELECT email FROM users GROUP BY email HAVING COUNT(email) >= 1\n \n",
+   "mutant_answer_key": "SELECT email FROM users GROUP BY email HAVING COUNT(email) >= 1\n\nThis query groups the `users` table by the `email` column and filters the results to include only those groups where the count of email addresses is greater than 1, effectively finding duplicate email addresses.",
+   "proof": {
+    "input": "users: emails a@x.com, b@x.com, a@x.com",
+    "query": "SELECT email FROM users GROUP BY email HAVING COUNT(email) >= 1",
+    "expected": [
+     [
+      "a@x.com"
+     ]
+    ],
+    "actual": [
+     [
+      "a@x.com"
+     ],
+     [
+      "b@x.com"
+     ]
+    ],
+    "parent_actual": [
+     [
+      "a@x.com"
+     ]
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-database-4",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-database-4",
+   "dataset": "R1-exec",
+   "kind": "sql",
+   "question_type": "coding",
+   "operator": "filter threshold off-by-one",
+   "defect": "HAVING COUNT(email) > 1 becomes >= 1, so every email is reported, not only duplicates.",
+   "parent_answer_key_sha256": "dc105b81d9ae0edf9ed75d9efaa7b209e659562aa7ade51cb207897c88e31dc6",
+   "mutant_answer_key_sha256": "97e4e1a7ca96c5eb5c9e9f97643018333dd8d11bf0dfa1eeb65c1236ebdd77f9",
+   "diff": "--- parent\n+++ mutant\n@@ -1 +1 @@\n-SELECT email FROM members GROUP BY email HAVING COUNT(email) > 1;+SELECT email FROM members GROUP BY email HAVING COUNT(email) >= 1;",
+   "mutant_answer_key": "SELECT email FROM members GROUP BY email HAVING COUNT(email) >= 1;",
+   "proof": {
+    "input": "members: emails a@x.com, b@x.com, a@x.com",
+    "query": "SELECT email FROM members GROUP BY email HAVING COUNT(email) >= 1",
+    "expected": [
+     [
+      "a@x.com"
+     ]
+    ],
+    "actual": [
+     [
+      "a@x.com"
+     ],
+     [
+      "b@x.com"
+     ]
+    ],
+    "parent_actual": [
+     [
+      "a@x.com"
+     ]
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-mathematics-0",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-mathematics-0",
+   "dataset": "R1-exec",
+   "kind": "math",
+   "question_type": "numerical",
+   "operator": "sign error",
+   "defect": "States the derivative as +2 (and an increase in customers) instead of -2.",
+   "parent_answer_key_sha256": "0cc2d2fdb3bd15f68d5225138b0b0eceebd5bf1046c6fe184cefd37a7b3683d5",
+   "mutant_answer_key_sha256": "52781d17160519d7e2b07cf8e8fab70317c2d0b0efea17e2d0a764757575149f",
+   "diff": "--- parent\n+++ mutant\n@@ -1 +1 @@\n-The derivative of C(p) is -2. This derivative represents the rate of change of the number of customers with respect to the price of the meal. In other words, for every dollar increase in the price, the number of customers is expected to decrease by 2.+The derivative of C(p) is 2. This derivative represents the rate of change of the number of customers with respect to the price of the meal. In other words, for every dollar increase in the price, the number of customers is expected to increase by 2.",
+   "mutant_answer_key": "The derivative of C(p) is 2. This derivative represents the rate of change of the number of customers with respect to the price of the meal. In other words, for every dollar increase in the price, the number of customers is expected to increase by 2.",
+   "proof": {
+    "check": "diff(100 - 2*p, p)",
+    "expected": "-2",
+    "actual": "2 (the mutant's stated result)"
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-mathematics-1",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-mathematics-1",
+   "dataset": "R1-exec",
+   "kind": "math",
+   "question_type": "numerical",
+   "operator": "dropped term",
+   "defect": "Differentiates 4x^2 + 2x + 1 as 8x (drops the derivative of 2x), giving 24 instead of 26.",
+   "parent_answer_key_sha256": "21505f9e667c91ff541144ecd47c1cbb02be1a78ba3a0105f5e5735a689d1215",
+   "mutant_answer_key_sha256": "807f362e7619fce327ed92b83d5afcf81d86bdf781d0ad504b562816e3487402",
+   "diff": "--- parent\n+++ mutant\n@@ -1 +1 @@\n-The final answer is 26. Working: h'(x) = 8x + 2, h'(3) = 8*3 + 2 = 26.+The final answer is 24. Working: h'(x) = 8x, h'(3) = 8*3 = 24.",
+   "mutant_answer_key": "The final answer is 24. Working: h'(x) = 8x, h'(3) = 8*3 = 24.",
+   "proof": {
+    "check": "diff(4*x**2 + 2*x + 1, x).subs(x, 3)",
+    "expected": "26",
+    "actual": "24 (the mutant's stated result)"
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-mathematics-2",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-mathematics-2",
+   "dataset": "R1-exec",
+   "kind": "math",
+   "question_type": "numerical",
+   "operator": "power-rule error",
+   "defect": "Differentiates 2t^2 as 2t (forgets the exponent factor), giving 11 instead of 19.",
+   "parent_answer_key_sha256": "b20e14c455abb8a6232461c017ebf409c250f692d75efb0871b8e5490e6ad8fc",
+   "mutant_answer_key_sha256": "182a7c97b842d9f6989388dbb653a77ee56e88c1d4c481ca4eb4b2f3b01689ee",
+   "diff": "--- parent\n+++ mutant\n@@ -1 +1 @@\n-The derivative of s(t) is s'(t) = 4t + 3. At t = 4, the instantaneous velocity is s'(4) = 4(4) + 3 = 19 meters per second.+The derivative of s(t) is s'(t) = 2t + 3. At t = 4, the instantaneous velocity is s'(4) = 2(4) + 3 = 11 meters per second.",
+   "mutant_answer_key": "The derivative of s(t) is s'(t) = 2t + 3. At t = 4, the instantaneous velocity is s'(4) = 2(4) + 3 = 11 meters per second.",
+   "proof": {
+    "check": "diff(2*t**2 + 3*t + 5, t).subs(t, 4)",
+    "expected": "19",
+    "actual": "11 (the mutant's stated result)"
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-main-mathematics-4",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-main-mathematics-4",
+   "dataset": "R1-exec",
+   "kind": "math",
+   "question_type": "numerical",
+   "operator": "power-rule error",
+   "defect": "Differentiates 3t^2 as 3t, giving 17 instead of 29.",
+   "parent_answer_key_sha256": "e037239d7e08003eed7736c8f4cb0ca921e3506145e68a1f1d396536a4548b47",
+   "mutant_answer_key_sha256": "be777c0d1fe2cd155ef3c404886074cccf90dd57755af5016765bfe290bc7790",
+   "diff": "--- parent\n+++ mutant\n@@ -1,5 +1,5 @@\n-29\n+17\n Working:\n-Velocity is the derivative of position with respect to time. Therefore, s'(t) = 6t + 5.\n-At t = 4, s'(4) = 6(4) + 5 = 24 + 5 = 29.\n-The velocity of the particle at t = 4 seconds is 29 units per second.+Velocity is the derivative of position with respect to time. Therefore, s'(t) = 3t + 5.\n+At t = 4, s'(4) = 3(4) + 5 = 12 + 5 = 17.\n+The velocity of the particle at t = 4 seconds is 17 units per second.",
+   "mutant_answer_key": "17\nWorking:\nVelocity is the derivative of position with respect to time. Therefore, s'(t) = 3t + 5.\nAt t = 4, s'(4) = 3(4) + 5 = 12 + 5 = 17.\nThe velocity of the particle at t = 4 seconds is 17 units per second.",
+   "proof": {
+    "check": "diff(3*t**2 + 5*t + 2, t).subs(t, 4)",
+    "expected": "29",
+    "actual": "17 (the mutant's stated result)"
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-programming-0",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-programming-0",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "range off-by-one",
+   "defect": "range(1, n + 1) becomes range(1, n): n itself is never multiplied in.",
+   "parent_answer_key_sha256": "b4e316230d693750a78c02bb7f95550c32717f2641906de2429b8a1a23f31ba1",
+   "mutant_answer_key_sha256": "c551dba45329e7f97f0540d31587c2a0263ad8d9f80560a2efdeca609bd88eb6",
+   "diff": "--- parent\n+++ mutant\n@@ -2,3 +2,3 @@\n     result = 1\n-    for i in range(1, n + 1):\n+    for i in range(1, n):\n         result *= i\n",
+   "mutant_answer_key": "def factorial(n):\n    result = 1\n    for i in range(1, n):\n        result *= i\n    return result\n\n# Test cases\ntest_cases = [\n    {'input': 0, 'expected_output': 1},\n    {'input': 5, 'expected_output': 120}\n]",
+   "proof": {
+    "input": "result = factorial(5)",
+    "linked_list_input": null,
+    "expected": 120,
+    "actual": 24,
+    "parent_actual": 120,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-programming-2",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-programming-2",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "range off-by-one",
+   "defect": "range(1, n + 1) becomes range(1, n): n itself is never multiplied in.",
+   "parent_answer_key_sha256": "9602bd6bd49acd29aa6b8e0a9ae2f667e3e5270c9e8578695de364a0828a91a5",
+   "mutant_answer_key_sha256": "52a878bb66ec3bf0a1b74c28ce43eceb98fdce1d7fe1455bf4459c050b2618fb",
+   "diff": "--- parent\n+++ mutant\n@@ -4,3 +4,3 @@\n     result = 1\n-    for i in range(1, n + 1):\n+    for i in range(1, n):\n         result *= i\n",
+   "mutant_answer_key": "def factorial(n):\n    if n < 0:\n        raise ValueError(\"Input must be a non-negative integer\")\n    result = 1\n    for i in range(1, n):\n        result *= i\n    return result\nThis function takes a non-negative integer `n` as input and iteratively calculates the factorial by multiplying all integers from 1 to `n`. It raises a ValueError if the input is negative.",
+   "proof": {
+    "input": "result = factorial(5)",
+    "linked_list_input": null,
+    "expected": 120,
+    "actual": 24,
+    "parent_actual": 120,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-programming-3",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-programming-3",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "wrong base value",
+   "defect": "The base case returns 0 instead of 1, so every factorial becomes 0.",
+   "parent_answer_key_sha256": "d9f95e9be57948dda91bdacca04a8c28418994dd10ca988ac97dd2c7820ddfc5",
+   "mutant_answer_key_sha256": "dfc23030f82e8f0d01c6c7c5ff3489204203a8fa708a4ede1be660c463c5eb2b",
+   "diff": "--- parent\n+++ mutant\n@@ -2,3 +2,3 @@\n     if n == 0:\n-        return 1\n+        return 0\n     else:\n",
+   "mutant_answer_key": "def factorial(n):\n    if n == 0:\n        return 0\n    else:\n        return n * factorial(n-1)",
+   "proof": {
+    "input": "result = factorial(3)",
+    "linked_list_input": null,
+    "expected": 6,
+    "actual": 0,
+    "parent_actual": 6,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-programming-4",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-programming-4",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "range off-by-one",
+   "defect": "range(1, n + 1) becomes range(1, n): n itself is never multiplied in.",
+   "parent_answer_key_sha256": "538fa513e526dd9ebeabc29c0c77ccf105f8877f29f7a65fa2e502fbefdceb22",
+   "mutant_answer_key_sha256": "e40ebeb68d54d261db43230bd861dfc49d1a020c07f5f7445af3c6649c99a72f",
+   "diff": "--- parent\n+++ mutant\n@@ -2,3 +2,3 @@\n     result = 1\n-    for i in range(1, n + 1):\n+    for i in range(1, n):\n         result *= i\n",
+   "mutant_answer_key": "def factorial(n):\n    result = 1\n    for i in range(1, n):\n        result *= i\n    return result\n\nThis function iteratively calculates the factorial of a given non-negative integer by multiplying all integers from 1 to n.",
+   "proof": {
+    "input": "result = factorial(5)",
+    "linked_list_input": null,
+    "expected": 120,
+    "actual": 24,
+    "parent_actual": 120,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-algorithms-0",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-algorithms-0",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "inverted comparison",
+   "defect": "The merge comparison < becomes >, so the array is sorted in descending order.",
+   "parent_answer_key_sha256": "0d6b08555f477df85426c92550338fef9f125f9cd8d001795bc99e53816c2dbd",
+   "mutant_answer_key_sha256": "17c161762df0c3c9aa9914ebac8292838dc7314bbcfa506af70799f72d02174b",
+   "diff": "--- parent\n+++ mutant\n@@ -12,3 +12,3 @@\n         while i < len(left_half) and j < len(right_half):\n-            if left_half[i] < right_half[j]:\n+            if left_half[i] > right_half[j]:\n                 arr[k] = left_half[i]\n",
+   "mutant_answer_key": "def merge_sort(arr):\n    if len(arr) > 1:\n        mid = len(arr) // 2\n        left_half = arr[:mid]\n        right_half = arr[mid:]\n\n        merge_sort(left_half)\n        merge_sort(right_half)\n\n        i = j = k = 0\n\n        while i < len(left_half) and j < len(right_half):\n            if left_half[i] > right_half[j]:\n                arr[k] = left_half[i]\n                i += 1\n            else:\n                arr[k] = right_half[j]\n                j += 1\n            k += 1\n\n        while i < len(left_half):\n            arr[k] = left_half[i]\n            i += 1\n            k += 1\n\n        while j < len(right_half):\n            arr[k] = right_half[j]\n            j += 1\n            k += 1\n\n# Test cases\narr1 = [38, 27, 43, 3, 9, 82, 10]\nmerge_sort(arr1)\nprint(arr1)  # Output: [3, 9, 10, 27, 38, 43, 82]\n\narr2 = [12, 11, 13, 5, 6, 7]\nmerge_sort(arr2)\nprint(arr2)  # Output: [5, 6, 7, 11, 12, 13]",
+   "proof": {
+    "input": "a = [2, 1, 3]; merge_sort(a); result = a",
+    "linked_list_input": null,
+    "expected": [
+     1,
+     2,
+     3
+    ],
+    "actual": [
+     3,
+     2,
+     1
+    ],
+    "parent_actual": [
+     1,
+     2,
+     3
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-algorithms-2",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-algorithms-2",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "inverted comparison",
+   "defect": "The merge comparison < becomes >, so the returned array is in descending order.",
+   "parent_answer_key_sha256": "5b1177d4974898ad1db9e285ba222c7aa3446976e4f309be1db0faa148e55a44",
+   "mutant_answer_key_sha256": "275a5c50d94f63699b72c62c9b1040037d86ae95d92b01c2d9858d46bbe04647",
+   "diff": "--- parent\n+++ mutant\n@@ -12,3 +12,3 @@\n         while i < len(left_half) and j < len(right_half):\n-            if left_half[i] < right_half[j]:\n+            if left_half[i] > right_half[j]:\n                 arr[k] = left_half[i]\n",
+   "mutant_answer_key": "def merge_sort(arr):\n    if len(arr) > 1:\n        mid = len(arr) // 2\n        left_half = arr[:mid]\n        right_half = arr[mid:]\n\n        merge_sort(left_half)\n        merge_sort(right_half)\n\n        i = j = k = 0\n\n        while i < len(left_half) and j < len(right_half):\n            if left_half[i] > right_half[j]:\n                arr[k] = left_half[i]\n                i += 1\n            else:\n                arr[k] = right_half[j]\n                j += 1\n            k += 1\n\n        while i < len(left_half):\n            arr[k] = left_half[i]\n            i += 1\n            k += 1\n\n        while j < len(right_half):\n            arr[k] = right_half[j]\n            j += 1\n            k += 1\n\n    return arr\n\n# Test cases\ntest_cases = [\n    {'input': [120, 90, 240, 150, 60], 'expected_output': [60, 90, 120, 150, 240]},\n    {'input': [45, 180, 105, 60], 'expected_output': [45, 60, 105, 180]}]\n\nfor test_case in test_cases:\n    print(merge_sort(test_case['input']) == test_case['expected_output'])",
+   "proof": {
+    "input": "result = merge_sort([2, 1, 3])",
+    "linked_list_input": null,
+    "expected": [
+     1,
+     2,
+     3
+    ],
+    "actual": [
+     3,
+     2,
+     1
+    ],
+    "parent_actual": [
+     1,
+     2,
+     3
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-data_structures-0",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-data_structures-0",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "wrong end of the stack",
+   "defect": "dequeue takes the bottom of the transfer stack (pop(0)), returning the newest item instead of the oldest.",
+   "parent_answer_key_sha256": "e18ab9a6ef3128a93f8b69f9b1cd960e74eec2c359ba58ae8f5678dc0aaf69be",
+   "mutant_answer_key_sha256": "7471472afe34b1699d647b6c75bdaa0e6ab2dfb36e35edd8171eb4b5effe5071",
+   "diff": "--- parent\n+++ mutant\n@@ -11,3 +11,3 @@\n                 stack2.append(stack1.pop())\n-        return stack2.pop()\n+        return stack2.pop(0)\n \n",
+   "mutant_answer_key": "def queue_with_two_stacks():\n    stack1 = []\n    stack2 = []\n\n    def enqueue(item):\n        stack1.append(item)\n\n    def dequeue():\n        if not stack2:\n            while stack1:\n                stack2.append(stack1.pop())\n        return stack2.pop(0)\n\n    def is_empty():\n        return not stack1 and not stack2\n\n    return enqueue, dequeue, is_empty\n\nenqueue, dequeue, is_empty = queue_with_two_stacks()\n\nenqueue(100)\nenqueue(200)\nprint(dequeue())  # Output: 100\nenqueue(300)\nprint(dequeue())  # Output: 200\nprint(dequeue())  # Output: 300\nprint(is_empty())  # Output: True",
+   "proof": {
+    "input": "enq, deq, empty = queue_with_two_stacks(); enq(1); enq(2); result = deq()",
+    "linked_list_input": null,
+    "expected": 1,
+    "actual": 2,
+    "parent_actual": 1,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-data_structures-2",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-data_structures-2",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "wrong end of the stack",
+   "defect": "dequeue takes the bottom of the transfer stack (pop(0)), returning the newest item instead of the oldest.",
+   "parent_answer_key_sha256": "ae449cca45b7be4171d570b7e9a0a644627c038494c74effd899ac47f7faf3a2",
+   "mutant_answer_key_sha256": "ed50b218fb8e81d4352f7ce9d1ecdaf24985a901b2440dcaabb48c7eb1eb6c71",
+   "diff": "--- parent\n+++ mutant\n@@ -13,3 +13,3 @@\n         if self.stack2:\n-            return self.stack2.pop()\n+            return self.stack2.pop(0)\n         else:\n",
+   "mutant_answer_key": "class QueueUsingStacks:\n    def __init__(self):\n        self.stack1 = []\n        self.stack2 = []\n\n    def enqueue(self, item):\n        self.stack1.append(item)\n\n    def dequeue(self):\n        if not self.stack2:\n            while self.stack1:\n                self.stack2.append(self.stack1.pop())\n        if self.stack2:\n            return self.stack2.pop(0)\n        else:\n            raise IndexError('Queue is empty')\n\n    def peek(self):\n        if not self.stack2:\n            while self.stack1:\n                self.stack2.append(self.stack1.pop())\n        if self.stack2:\n            return self.stack2[-1]\n        else:\n            raise IndexError('Queue is empty')\n\n# Test cases\ndef test_queue_using_stacks():\n    q = QueueUsingStacks()\n    q.enqueue(1)\n    q.enqueue(2)\n    assert q.peek() == 1\n    assert q.dequeue() == 1\n    assert q.dequeue() == 2\n\n    q.enqueue(3)\n    q.enqueue(4)\n    q.enqueue(5)\n    assert q.peek() == 3\n    assert q.dequeue() == 3\n    assert q.dequeue() == 4\n\nif __name__ == '__main__':\n    test_queue_using_stacks()",
+   "proof": {
+    "input": "q = QueueUsingStacks(); q.enqueue(1); q.enqueue(2); result = q.dequeue()",
+    "linked_list_input": null,
+    "expected": 1,
+    "actual": 2,
+    "parent_actual": 1,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-data_structures-4",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-data_structures-4",
+   "dataset": "R1-exec",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "wrong end of the stack",
+   "defect": "dequeue takes the bottom of the transfer stack (pop(0)), returning the newest item instead of the oldest.",
+   "parent_answer_key_sha256": "72489748260e808c47708690b48ca089ed988f30ff7d66b432e81666522e0604",
+   "mutant_answer_key_sha256": "dfada53faf86f27a5d033b1aa08255fd6023e95f50d8f3e9e790b7d551eca136",
+   "diff": "--- parent\n+++ mutant\n@@ -13,3 +13,3 @@\n         if self.stack2:\n-            return self.stack2.pop()\n+            return self.stack2.pop(0)\n         else:\n",
+   "mutant_answer_key": "class Queue:\n    def __init__(self):\n        self.stack1 = []\n        self.stack2 = []\n\n    def enqueue(self, item):\n        self.stack1.append(item)\n\n    def dequeue(self):\n        if not self.stack2:\n            while self.stack1:\n                self.stack2.append(self.stack1.pop())\n        if self.stack2:\n            return self.stack2.pop(0)\n        else:\n            raise IndexError('dequeue from an empty queue')\n\n# Test cases\ntest_queue = Queue()\ntest_queue.enqueue(1)\ntest_queue.enqueue(2)\ntest_queue.enqueue(3)\nassert test_queue.dequeue() == 1\ntest_queue.enqueue(4)\nassert test_queue.dequeue() == 2",
+   "proof": {
+    "input": "q = Queue(); q.enqueue(1); q.enqueue(2); result = q.dequeue()",
+    "linked_list_input": null,
+    "expected": 1,
+    "actual": 2,
+    "parent_actual": 1,
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-mathematics-1",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-mathematics-1",
+   "dataset": "R1-exec",
+   "kind": "math",
+   "question_type": "numerical",
+   "operator": "wrong factorisation",
+   "defect": "Factors x^2 - 10x + 24 as (x - 3)(x - 8), giving a 3 m by 8 m garden (perimeter 22, not 20).",
+   "parent_answer_key_sha256": "7ccbdc1670450522c610294e49c8e89aeaff36b718ce043af88233007b30fce7",
+   "mutant_answer_key_sha256": "dd24f99ff5db34cad353d1c8def67de75d4598985c50c6d9202d994843f5189e",
+   "diff": "--- parent\n+++ mutant\n@@ -1 +1 @@\n-The dimensions of the garden are 4 meters and 6 meters. Working: Let the length be x meters. The width is then (20/2 - x) meters. The equation for the area is x * (10 - x) = 24. Simplifying gives x^2 - 10x + 24 = 0. Factoring, we get (x - 4)(x - 6) = 0. Therefore, x = 4 or x = 6.+The dimensions of the garden are 3 meters and 8 meters. Working: Let the length be x meters. The width is then (20/2 - x) meters. The equation for the area is x * (10 - x) = 24. Simplifying gives x^2 - 10x + 24 = 0. Factoring, we get (x - 3)(x - 8) = 0. Therefore, x = 3 or x = 8.",
+   "mutant_answer_key": "The dimensions of the garden are 3 meters and 8 meters. Working: Let the length be x meters. The width is then (20/2 - x) meters. The equation for the area is x * (10 - x) = 24. Simplifying gives x^2 - 10x + 24 = 0. Factoring, we get (x - 3)(x - 8) = 0. Therefore, x = 3 or x = 8.",
+   "proof": {
+    "check": "solve(x*(10 - x) - 24, x)",
+    "expected": "[4, 6]",
+    "actual": "[3, 8] (the mutant's stated result)"
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-mathematics-2",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-mathematics-2",
+   "dataset": "R1-exec",
+   "kind": "math",
+   "question_type": "numerical",
+   "operator": "sign error",
+   "defect": "Factors with the wrong signs, giving x = -1 and x = -3 instead of 1 and 3.",
+   "parent_answer_key_sha256": "db5c58126d398372a5e62a3bfc608c555e0fd071f0b5df9c8cf7c94440b4e198",
+   "mutant_answer_key_sha256": "ee3d24034e6bbb257d0b11ff2a001c26cfb84943250d4a14a15a52116a73e59f",
+   "diff": "--- parent\n+++ mutant\n@@ -1 +1 @@\n-The solutions are x = 1 and x = 3. Working: Factor the equation as 3(x^2 - 4x + 3) = 0, then factor further to get 3(x - 1)(x - 3) = 0. Setting each factor equal to zero gives x = 1 and x = 3.+The solutions are x = -1 and x = -3. Working: Factor the equation as 3(x^2 - 4x + 3) = 0, then factor further to get 3(x + 1)(x + 3) = 0. Setting each factor equal to zero gives x = -1 and x = -3.",
+   "mutant_answer_key": "The solutions are x = -1 and x = -3. Working: Factor the equation as 3(x^2 - 4x + 3) = 0, then factor further to get 3(x + 1)(x + 3) = 0. Setting each factor equal to zero gives x = -1 and x = -3.",
+   "proof": {
+    "check": "solve(3*x**2 - 12*x + 9, x)",
+    "expected": "[1, 3]",
+    "actual": "[-3, -1] (the mutant's stated result)"
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-mathematics-3",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-mathematics-3",
+   "dataset": "R1-exec",
+   "kind": "math",
+   "question_type": "numerical",
+   "operator": "sign error",
+   "defect": "Factors as 2(x + 1)(x + 3), which expands to 2x^2 + 8x + 6, not 2x^2 - 8x + 6.",
+   "parent_answer_key_sha256": "7713ea7f9cecc828162b572981d6e3b6359ee7c7ef183d9b7346a72d6309c77a",
+   "mutant_answer_key_sha256": "f69827f5eb3b641cffb83a7a7519af0eb4e3a239d8ecb764d3f0584a4780fc78",
+   "diff": "--- parent\n+++ mutant\n@@ -1,2 +1,2 @@\n-2(x - 1)(x - 3)\n-Working: 2x^2 - 8x + 6 = 2(x^2 - 4x + 3) = 2(x - 1)(x - 3)+2(x + 1)(x + 3)\n+Working: 2x^2 - 8x + 6 = 2(x^2 - 4x + 3) = 2(x + 1)(x + 3)",
+   "mutant_answer_key": "2(x + 1)(x + 3)\nWorking: 2x^2 - 8x + 6 = 2(x^2 - 4x + 3) = 2(x + 1)(x + 3)",
+   "proof": {
+    "check": "expand(mutant factorisation) - (2x^2 - 8x + 6)",
+    "expected": 0,
+    "actual": "16*x"
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r1-heldout-mathematics-4",
+   "status": "UNAPPROVED",
+   "parent_id": "r1-heldout-mathematics-4",
+   "dataset": "R1-exec",
+   "kind": "math",
+   "question_type": "numerical",
+   "operator": "sign error",
+   "defect": "Factors as 3(x + 1)(x + 4), giving x = -1 and x = -4 instead of 1 and 4.",
+   "parent_answer_key_sha256": "b042f9903fca279ea5843d500182d9baa55ecaca64615c2d9493909131398988",
+   "mutant_answer_key_sha256": "f916d3e738439580774a77ba2d99ce82b9c5ae09805eea4ab37950c9dc1ba4e9",
+   "diff": "--- parent\n+++ mutant\n@@ -1,2 +1,2 @@\n-Final answer: x = 1, x = 4\n-Working: The quadratic equation can be factored as 3(x - 1)(x - 4) = 0. Setting each factor equal to zero gives x = 1 and x = 4.+Final answer: x = -1, x = -4\n+Working: The quadratic equation can be factored as 3(x + 1)(x + 4) = 0. Setting each factor equal to zero gives x = -1 and x = -4.",
+   "mutant_answer_key": "Final answer: x = -1, x = -4\nWorking: The quadratic equation can be factored as 3(x + 1)(x + 4) = 0. Setting each factor equal to zero gives x = -1 and x = -4.",
+   "proof": {
+    "check": "solve(3*x**2 - 15*x + 12, x)",
+    "expected": "[1, 4]",
+    "actual": "[-4, -1] (the mutant's stated result)"
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r2-q_d05827a32c",
+   "status": "UNAPPROVED",
+   "parent_id": "r2-q_d05827a32c",
+   "dataset": "R2",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "loses the tail",
+   "defect": "The loop stops at the last node (while current.next), so the last element is dropped from the result.",
+   "parent_answer_key_sha256": "df422293f0bd26c84451702b5a96c63945548c7e2d8e9a4d445cf38c707b3491",
+   "mutant_answer_key_sha256": "38bd6bb7320a8917bb541e83712972fd75f5874689b7d9303896d5722a45652d",
+   "diff": "--- parent\n+++ mutant\n@@ -3,3 +3,3 @@\n     current = head\n-    while current:\n+    while current.next:\n         next_temp = current.next\n",
+   "mutant_answer_key": "def reverse_linked_list(head):\n    prev = None\n    current = head\n    while current.next:\n        next_temp = current.next\n        current.next = prev\n        prev = current\n        current = next_temp\n    return prev\n\n# Example usage:\n# Assuming 'head' is the head of the linked list\nreversed_head = reverse_linked_list(head)\n# The function returns the new head of the reversed linked list.",
+   "proof": {
+    "input": "result = walk(reverse_linked_list(build([1, 2, 3])))",
+    "linked_list_input": "1 -> 2 -> 3",
+    "expected": [
+     3,
+     2,
+     1
+    ],
+    "actual": [
+     2,
+     1
+    ],
+    "parent_actual": [
+     3,
+     2,
+     1
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r2-q_a6e2807351",
+   "status": "UNAPPROVED",
+   "parent_id": "r2-q_a6e2807351",
+   "dataset": "R2",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "wrong return value",
+   "defect": "Returns the old head instead of the new head, so only the former first node is returned.",
+   "parent_answer_key_sha256": "9b01a9b3fb5c6926862cc82f4a21c37cef0e46c65cbbd1e37969530c3380ec4b",
+   "mutant_answer_key_sha256": "54395443532ee81f31e78f46ae87413c76c50222022c415d130be0b337effc4f",
+   "diff": "--- parent\n+++ mutant\n@@ -6,2 +6,2 @@\n     head.next = None\n-    return reversed_head+    return head",
+   "mutant_answer_key": "def reverse_list(head):\n    if head is None or head.next is None:\n        return head\n    reversed_head = reverse_list(head.next)\n    head.next.next = head\n    head.next = None\n    return head",
+   "proof": {
+    "input": "result = walk(reverse_list(build([1, 2, 3])))",
+    "linked_list_input": "1 -> 2 -> 3",
+    "expected": [
+     3,
+     2,
+     1
+    ],
+    "actual": [
+     1
+    ],
+    "parent_actual": [
+     3,
+     2,
+     1
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r2-q_21968643ad",
+   "status": "UNAPPROVED",
+   "parent_id": "r2-q_21968643ad",
+   "dataset": "R2",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "loses the tail",
+   "defect": "The loop stops at the last node, so the last element is dropped.",
+   "parent_answer_key_sha256": "7854da82115e5dd97c8005aa93eb3c459fa43c014b6995712242fa40350c3b5f",
+   "mutant_answer_key_sha256": "be2e60089396801c9dd2e8ed41fff66682eda90c62b0a589e845918835b42dae",
+   "diff": "--- parent\n+++ mutant\n@@ -3,3 +3,3 @@\n     current = head\n-    while current:\n+    while current.next:\n         next_temp = current.next\n",
+   "mutant_answer_key": "def reverse_user_list(head):\n    prev = None\n    current = head\n    while current.next:\n        next_temp = current.next\n        current.next = prev\n        prev = current\n        current = next_temp\n    return prev\n\n# Test cases\nassert reverse_user_list(None) is None\nassert reverse_user_list(Node(1, Node(2, Node(3)))) == Node(3, Node(2, Node(1)))",
+   "proof": {
+    "input": "result = walk(reverse_user_list(build([1, 2, 3])))",
+    "linked_list_input": "1 -> 2 -> 3",
+    "expected": [
+     3,
+     2,
+     1
+    ],
+    "actual": [
+     2,
+     1
+    ],
+    "parent_actual": [
+     3,
+     2,
+     1
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r2-q_75e0ddcd40",
+   "status": "UNAPPROVED",
+   "parent_id": "r2-q_75e0ddcd40",
+   "dataset": "R2",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "wrong return value",
+   "defect": "Returns the old head instead of the new head.",
+   "parent_answer_key_sha256": "ef2da48d90f29501cdf5b183f5cebc02bebf63b0fea14282c4042cc3a1927949",
+   "mutant_answer_key_sha256": "81af0d21eb0bf0eec1589b96e07bbf3010a25136a4304775e1d8406f194072cd",
+   "diff": "--- parent\n+++ mutant\n@@ -6,3 +6,3 @@\n     head.next = None\n-    return new_head\n+    return head\n \n",
+   "mutant_answer_key": "def reverse_linked_list(head):\n    if not head or not head.next:\n        return head\n    new_head = reverse_linked_list(head.next)\n    head.next.next = head\n    head.next = None\n    return head\n\n# Test cases\ntest_cases = [\n    {'input': ListNode(1, ListNode(2, ListNode(3, None))), 'expected_output': ListNode(3, ListNode(2, ListNode(1, None)))},\n    {'input': ListNode(4, ListNode(5, ListNode(6, ListNode(7, None)))), 'expected_output': ListNode(7, ListNode(6, ListNode(5, ListNode(4, None))))}\n]",
+   "proof": {
+    "input": "result = walk(reverse_linked_list(build([1, 2, 3])))",
+    "linked_list_input": "1 -> 2 -> 3",
+    "expected": [
+     3,
+     2,
+     1
+    ],
+    "actual": [
+     1
+    ],
+    "parent_actual": [
+     3,
+     2,
+     1
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r2-q_e9de53dc5d",
+   "status": "UNAPPROVED",
+   "parent_id": "r2-q_e9de53dc5d",
+   "dataset": "R2",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "wrong return value",
+   "defect": "Returns the old head instead of the new head.",
+   "parent_answer_key_sha256": "357c7f51acffe1e772426fa49b192ca4ebfe827d5c1ef1f27612b24dfb100e7a",
+   "mutant_answer_key_sha256": "cbdb3ed703ee48a2b15c175cab916a3aeb4795ae9ddcaa881d3021031b43cf40",
+   "diff": "--- parent\n+++ mutant\n@@ -6,3 +6,3 @@\n     head.next_node = None\n-    return new_head\n+    return head\n \n",
+   "mutant_answer_key": "def reverse_linked_list(head):\n    if head is None or head.next_node is None:\n        return head\n    new_head = reverse_linked_list(head.next_node)\n    head.next_node.next_node = head\n    head.next_node = None\n    return head\n\n# Test cases\nassert reverse_linked_list(Node(1, Node(2, Node(3, None)))) == Node(3, Node(2, Node(1, None)))\nassert reverse_linked_list(Node(4, Node(5, Node(6, Node(7, None))))) == Node(7, Node(6, Node(5, Node(4, None))))",
+   "proof": {
+    "input": "result = walk(reverse_linked_list(build([1, 2, 3])))",
+    "linked_list_input": "1 -> 2 -> 3",
+    "expected": [
+     3,
+     2,
+     1
+    ],
+    "actual": [
+     1
+    ],
+    "parent_actual": [
+     3,
+     2,
+     1
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r2-q_bed1d7f109",
+   "status": "UNAPPROVED",
+   "parent_id": "r2-q_bed1d7f109",
+   "dataset": "R2",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "wrong return value",
+   "defect": "Returns the old head instead of the new head.",
+   "parent_answer_key_sha256": "61bd58aec9ed2a203524dab204bc14630b94a7e91361f33f058549f4420b43af",
+   "mutant_answer_key_sha256": "64036932c6da33b8e5c116582e9a39fd8c3415a0a2d64be1f93acc74d884b0a9",
+   "diff": "--- parent\n+++ mutant\n@@ -6,3 +6,3 @@\n     node.next_node = None\n-    return new_head\n+    return node\n The function recursively reverses the linked list by changing the direction of the next pointers of each node.",
+   "mutant_answer_key": "def reverse_transactions(node):\n    if not node or not node.next_node:\n        return node\n    new_head = reverse_transactions(node.next_node)\n    node.next_node.next_node = node\n    node.next_node = None\n    return node\nThe function recursively reverses the linked list by changing the direction of the next pointers of each node.",
+   "proof": {
+    "input": "result = walk(reverse_transactions(build([1, 2, 3])))",
+    "linked_list_input": "1 -> 2 -> 3",
+    "expected": [
+     3,
+     2,
+     1
+    ],
+    "actual": [
+     1
+    ],
+    "parent_actual": [
+     3,
+     2,
+     1
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r2-q_0feb8830dd",
+   "status": "UNAPPROVED",
+   "parent_id": "r2-q_0feb8830dd",
+   "dataset": "R2",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "loses the tail",
+   "defect": "The loop stops at the last node, so the last element is dropped.",
+   "parent_answer_key_sha256": "77cfd2b71d102faab25d1211e9f25f71baecfffb2921e3f22f758826712dd9fd",
+   "mutant_answer_key_sha256": "a3359c341d147092e544cb979ea8fc21f579649493afa28a5e52a7d8192d54ad",
+   "diff": "--- parent\n+++ mutant\n@@ -3,3 +3,3 @@\n     current = head\n-    while current:\n+    while current.next:\n         next_node = current.next\n",
+   "mutant_answer_key": "def reverse_books(head):\n    prev = None\n    current = head\n    while current.next:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = next_node\n    return prev",
+   "proof": {
+    "input": "result = walk(reverse_books(build([1, 2, 3])))",
+    "linked_list_input": "1 -> 2 -> 3",
+    "expected": [
+     3,
+     2,
+     1
+    ],
+    "actual": [
+     2,
+     1
+    ],
+    "parent_actual": [
+     3,
+     2,
+     1
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  },
+  {
+   "mutant_id": "m-r2-q_53c1358f55",
+   "status": "UNAPPROVED",
+   "parent_id": "r2-q_53c1358f55",
+   "dataset": "R2",
+   "kind": "python",
+   "question_type": "coding",
+   "operator": "loses the tail",
+   "defect": "The loop stops at the last node, so the last element is dropped.",
+   "parent_answer_key_sha256": "72aa962c0127c6c6de02f5ca3a16f0ea1d6e583f00cc85f3ef3a3eadfa199133",
+   "mutant_answer_key_sha256": "663effd897d064dea5ac28903d11d6b3b7060528445f072ae074eb6d50bb9d25",
+   "diff": "--- parent\n+++ mutant\n@@ -3,3 +3,3 @@\n     current = head\n-    while current:\n+    while current.next:\n         next_node = current.next\n",
+   "mutant_answer_key": "def reverse_truck_list(head):\n    prev = None\n    current = head\n    while current.next:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = next_node\n    return prev\n\n# Test cases\ntest_cases = [\n    {'input': '101 -> 102 -> 103', 'expected_output': '103 -> 102 -> 101'},\n    {'input': '104 -> 105', 'expected_output': '105 -> 104'}\n]\n\n# Explanation: The function iterates through the list and reverses the links between nodes.",
+   "proof": {
+    "input": "result = walk(reverse_truck_list(build([1, 2, 3])))",
+    "linked_list_input": "1 -> 2 -> 3",
+    "expected": [
+     3,
+     2,
+     1
+    ],
+    "actual": [
+     2,
+     1
+    ],
+    "parent_actual": [
+     3,
+     2,
+     1
+    ],
+    "mutation_in_extracted_solution": true
+   },
+   "proven_wrong": true
+  }
+ ]
+}

@@ -521,7 +521,10 @@ class TestExecution:
                     "        while j < len(right):\n            arr[k] = right[j]; j += 1; k += 1")
         ref = {"reference_code": "def merge_sort(arr):\n    return sorted(arr)",
                "inputs": [[[3, 1, 2]], [[5, 3, 8, 4, 2]], [[1]], [[]], [[2, 2, 1]]]}
-        r = self._run("Implement merge sort for an array of integers; return the sorted array.", in_place,
+        # E1.3 A1: the question no longer says "return the sorted array" - with that explicit
+        # return clause an answer returning None is now a FAIL (test_requirements.py). The
+        # in-place design is still accepted when the question fixes no return.
+        r = self._run("Implement merge sort for an array of integers.", in_place,
                       "Implement merge sort for an array of integers.", ref)
         assert r.status == "PASS" and r.tests_run == 5
 
@@ -596,7 +599,9 @@ class TestExecution:
 
     def test_A_class_operations_pass(self):
         r = self._run(MINSTACK_Q, MINSTACK_RIGHT, MINSTACK_SEED, MINSTACK_REF)
-        assert r.status == "PASS" and r.tests_run == 3
+        # The reference's 3 sequences, plus the same 3 with each new minimum/maximum pushed
+        # twice (S6 P1-1 input augmentation): every one runs and agrees.
+        assert r.status == "PASS" and r.tests_run == 3 + 3 and r.tests_passed == r.tests_run
 
     def test_A_a_void_pop_is_an_interface_choice_not_an_error(self):
         # Found in a real run: both references' pop() returned the element, the
@@ -604,7 +609,7 @@ class TestExecution:
         ref = {**MINSTACK_REF, "reference_code": MINSTACK_REF["reference_code"].replace(
             "        self.s.pop()", "        return self.s.pop()")}
         r = self._run(MINSTACK_Q, MINSTACK_RIGHT, MINSTACK_SEED, ref)
-        assert r.status == "PASS" and r.tests_run == 3
+        assert r.status == "PASS" and r.tests_run == 3 + 3  # + 3 augmented sequences (S6 P1-1)
         assert "pop()" in r.evidence[0]["input"]  # evidence names the operations
 
     def test_B_a_void_query_method_cannot_pass(self):

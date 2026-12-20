@@ -1,146 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1300" viewBox="0 0 1600 1300" font-family="Helvetica, Arial, sans-serif">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
     <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker>
     <style>
-      .t{font-size:30px;font-weight:700;fill:#0f172a}
-      .s{font-size:16px;fill:#475569}
-      .h{font-size:17px;font-weight:700;fill:#0f172a}
-      .b{font-size:13.5px;fill:#334155}
-      .g{font-size:14px;font-weight:700;letter-spacing:1px}
-      .ln{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#a)}
-      .rl{stroke:#b91c1c;stroke-width:2.2;fill:none;stroke-dasharray:7 5;marker-end:url(#r)}
+      .t{font-size:15px;font-weight:700;fill:#0f172a}
+      .s{font-size:12.5px;fill:#334155}
+      .h{font-size:13px;font-weight:700;letter-spacing:1px}
+      .box{fill:#ffffff;stroke:#94a3b8;stroke-width:1.2}
+      .ln{stroke:#334155;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .rl{stroke:#b91c1c;stroke-width:1.6;fill:none;stroke-dasharray:6 4;marker-end:url(#r)}
     </style>
   </defs>
-  <rect width="1600" height="1000" fill="#ffffff"/>
-  <text x="40" y="52" class="t">Code Titans — PS8 + PS2 Question Trust Pipeline</text>
-  <text x="40" y="80" class="s">HackWithAMYPO 2026 · Stage 2 MVP · everything runs locally — no paid third-party APIs</text>
+  <rect width="1600" height="1300" fill="#f8fafc"/>
+  <text x="40" y="48" font-size="26" font-weight="700" fill="#0f172a">Code Titans — AMYPO: integrated PS8 + PS2 Question Trust Pipeline</text>
+  <text x="40" y="74" font-size="14" fill="#475569">HackWithAMYPO 2026 · integrated build (Tier 1 + Bundles A, B, C) · everything runs locally — no paid third-party APIs</text>
 
-  <rect x="40" y="120" width="220" height="110" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-  <text x="56" y="148" class="h">React + Vite UI</text>
-  <text x="56" y="172" class="b">Pipeline · PS2 verifier</text>
-  <text x="56" y="192" class="b">Question bank · Review queue</text>
-  <text x="56" y="212" class="b">Flagged-span highlights</text>
+  <rect x="40" y="100" width="1520" height="70" fill="#eef2ff" stroke="#6366f1" rx="10"/>
+  <text x="60" y="126" class="t">React + Vite UI  (nginx · 127.0.0.1:5173 · 512 KiB body cap)</text>
+  <text x="60" y="150" class="s">Generate &amp; Verify · Assessment · PS2 Verifier · Review Queue (answer-verification panel) · Question Bank (answer status kept after approval) · Reports</text>
 
-  <rect x="40" y="270" width="220" height="130" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-  <text x="56" y="298" class="h">FastAPI  /api/v1</text>
-  <text x="56" y="322" class="b">POST /generate  (PS8)</text>
-  <text x="56" y="342" class="b">POST /verify  (PS2)</text>
-  <text x="56" y="362" class="b">POST /generate-and-verify</text>
-  <text x="56" y="382" class="b">GET /domains /health /export</text>
-  <path class="ln" d="M150,230 L150,268"/>
+  <rect x="40" y="190" width="1520" height="88" fill="#f1f5f9" stroke="#64748b" rx="10"/>
+  <text x="60" y="215" class="t">FastAPI  /api/v1  (127.0.0.1:8000)</text>
+  <text x="60" y="238" class="s">POST /generate (PS8 contract) · POST /verify (PS2 contract) · POST /jobs, /generate-and-verify · POST /assessments/jobs · GET /domains /health /questions /export /validation-reports</text>
+  <rect x="60" y="248" width="1480" height="24" fill="#fee2e2" stroke="#ef4444" rx="5"/>
+  <text x="72" y="265" class="s" fill="#7f1d1d">Request guard: Host allow-list (400) · JSON bodies only (415) · body ≤ 512 KiB (413) · ≤ 2 active generation jobs (429 + Retry-After) · validation errors do not echo input (422)</text>
 
-  <rect x="300" y="110" width="760" height="300" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-  <text x="318" y="136" class="g" fill="#1d4ed8">PS8 · GENERATION ENGINE</text>
+  <rect x="40" y="300" width="370" height="330" fill="#ecfdf5" stroke="#10b981" rx="10"/>
+  <text x="58" y="326" class="h" fill="#047857">PS8 · GENERATION</text>
+  <rect x="58" y="338" width="334" height="58" rx="8" class="box"/><text x="70" y="360" class="t">Seed Parser → Variation Planner</text><text x="70" y="380" class="s">domain, concept, difficulty; strategy × method</text>
+  <rect x="58" y="404" width="334" height="58" rx="8" class="box"/><text x="70" y="426" class="t">Prompt Builder</text><text x="70" y="446" class="s">seed + plan + avoid-list + rejection feedback</text>
+  <rect x="58" y="470" width="334" height="58" rx="8" class="box"/><text x="70" y="492" class="t">Ollama · Qwen2.5-Coder 7B (local)</text><text x="70" y="512" class="s">JSON mode · OLLAMA_NUM_PARALLEL = 4</text>
+  <rect x="58" y="536" width="334" height="80" rx="8" class="box"/><text x="70" y="558" class="t">Candidate Builder</text><text x="70" y="578" class="s">tolerant JSON repair, metadata fill-in;</text><text x="70" y="596" class="s">/jobs: one variation at a time · /generate: waves of 4</text>
 
-  <rect x="320" y="152" width="170" height="104" rx="8" fill="#fff" stroke="#2563eb"/>
-  <text x="332" y="176" class="h">Seed Parser</text>
-  <text x="332" y="198" class="b">domain, topic, concept,</text>
-  <text x="332" y="216" class="b">type, difficulty 0–1,</text>
-  <text x="332" y="234" class="b">learning objective</text>
+  <rect x="430" y="300" width="350" height="330" fill="#f0fdf4" stroke="#22c55e" rx="10"/>
+  <text x="448" y="326" class="h" fill="#15803d">PS8 · STRUCTURAL VALIDATION</text>
+  <rect x="448" y="338" width="314" height="58" rx="8" class="box"/><text x="460" y="360" class="t">Concept &amp; learning objective</text><text x="460" y="380" class="s">keyword overlap / MiniLM + anchors</text>
+  <rect x="448" y="404" width="314" height="58" rx="8" class="box"/><text x="460" y="426" class="t">Difficulty · Variation</text><text x="460" y="446" class="s">±0.20 of seed; not a paraphrase</text>
+  <rect x="448" y="470" width="314" height="58" rx="8" class="box"/><text x="460" y="492" class="t">Duplicate detector</text><text x="460" y="512" class="s">Jaccard + MiniLM vs seed, run, bank</text>
+  <rect x="448" y="536" width="314" height="80" rx="8" class="box"/><text x="460" y="558" class="t">Answer key · Method</text><text x="460" y="578" class="s">coding key must be real code;</text><text x="460" y="596" class="s">planned method visible in the code</text>
 
-  <rect x="510" y="152" width="190" height="104" rx="8" fill="#fff" stroke="#2563eb"/>
-  <text x="522" y="176" class="h">Variation Planner</text>
-  <text x="522" y="198" class="b">5 strategies × 4 methods</text>
-  <text x="522" y="216" class="b">(iterative · recursive ·</text>
-  <text x="522" y="234" class="b">stack · rebuild), rotated</text>
+  <rect x="800" y="300" width="370" height="330" fill="#fff7ed" stroke="#f97316" rx="10"/>
+  <text x="818" y="326" class="h" fill="#c2410c">PS2 · RELIABILITY VERIFICATION</text>
+  <rect x="818" y="338" width="334" height="58" rx="8" class="box"/><text x="830" y="360" class="t">Response Analyzer</text><text x="830" y="380" class="s">claims typed factual / opinion / assumption / inference</text>
+  <rect x="818" y="404" width="334" height="58" rx="8" class="box"/><text x="830" y="426" class="t">Source Verification</text><text x="830" y="446" class="s">MiniLM + NLI vs local corpus (150) + source_context</text>
+  <rect x="818" y="470" width="334" height="58" rx="8" class="box"/><text x="830" y="492" class="t">Contradiction Detection</text><text x="830" y="512" class="s">internal + corpus: Big-O, negation, numbers</text>
+  <rect x="818" y="536" width="334" height="80" rx="8" class="box"/><text x="830" y="558" class="t">Hallucination + Reliability Scoring</text><text x="830" y="578" class="s">fabricated-citation markers, flagged spans,</text><text x="830" y="596" class="s">5 verdicts, reasons, recommendations</text>
 
-  <rect x="720" y="152" width="160" height="104" rx="8" fill="#fff" stroke="#2563eb"/>
-  <text x="732" y="176" class="h">Prompt Builder</text>
-  <text x="732" y="198" class="b">seed + strategy +</text>
-  <text x="732" y="216" class="b">method + avoid-list +</text>
-  <text x="732" y="234" class="b">rejection feedback</text>
+  <rect x="1190" y="300" width="370" height="330" fill="#fef2f2" stroke="#ef4444" rx="10"/>
+  <text x="1208" y="326" class="h" fill="#b91c1c">ANSWER VERIFICATION</text>
+  <rect x="1208" y="338" width="334" height="58" rx="8" class="box"/><text x="1220" y="360" class="t">Independent reference</text><text x="1220" y="380" class="s">written by a separate model call (key hidden)</text>
+  <rect x="1208" y="404" width="334" height="124" rx="8" class="box"/><text x="1220" y="426" class="t">Docker sandbox  amypo-sandbox:4</text><text x="1220" y="446" class="s">no network · read-only root · uid 10001</text><text x="1220" y="464" class="s">no capabilities · seccomp · 256 MiB · 64 PIDs</text><text x="1220" y="482" class="s">reference runs first; job not readable by the</text><text x="1220" y="500" class="s">candidate; leftover processes killed; SQL read-only</text><text x="1220" y="518" class="s">after load; leaked containers retried and swept</text>
+  <rect x="1208" y="536" width="334" height="80" rx="8" class="box"/><text x="1220" y="558" class="t">Python · SQL · SymPy maths</text><text x="1220" y="578" class="s">FAIL needs two agreeing references;</text><text x="1220" y="596" class="s">anything uncheckable → UNVERIFIABLE</text>
 
-  <rect x="900" y="152" width="145" height="104" rx="8" fill="#fff" stroke="#2563eb"/>
-  <text x="912" y="176" class="h">Ollama</text>
-  <text x="912" y="198" class="b">Qwen2.5-Coder 7B</text>
-  <text x="912" y="216" class="b">local, JSON mode,</text>
-  <text x="912" y="234" class="b">parallel waves of N</text>
+  <path class="ln" d="M225,278 L225,300"/>
+  <path class="ln" d="M985,278 L985,300"/>
+  <path class="ln" d="M410,465 L430,465"/>
+  <path class="ln" d="M780,465 L800,465"/>
+  <path class="ln" d="M1170,465 L1190,465"/>
 
-  <rect x="720" y="290" width="325" height="100" rx="8" fill="#fff" stroke="#2563eb"/>
-  <text x="732" y="314" class="h">Candidate Builder</text>
-  <text x="732" y="336" class="b">tolerant JSON repair, one parse retry,</text>
-  <text x="732" y="354" class="b">fence stripping, seed metadata fill-in,</text>
-  <text x="732" y="372" class="b">every repair recorded as a warning</text>
+  <rect x="430" y="660" width="740" height="92" fill="#e0f2fe" stroke="#0284c7" rx="10"/>
+  <text x="450" y="688" class="t">Decision Engine  →  PASS · REVIEW · REJECT</text>
+  <text x="450" y="710" class="s">PASS only if PS8 passed, PS2 not fabricated / misleading / unverifiable, reliability ≥ 0.70, hallucination ≤ 0.35,</text>
+  <text x="450" y="728" class="s">answer not FAIL / UNVERIFIABLE. A failed gate never becomes PASS; at the regeneration cap REJECT becomes REVIEW.</text>
+  <path class="ln" d="M605,630 L705,660"/>
+  <path class="ln" d="M985,630 L900,660"/>
+  <path class="ln" d="M1375,630 L1100,660"/>
 
-  <path class="ln" d="M260,190 L318,190"/>
-  <path class="ln" d="M490,204 L508,204"/>
-  <path class="ln" d="M700,204 L718,204"/>
-  <path class="ln" d="M880,204 L898,204"/>
-  <path class="ln" d="M972,256 L972,288"/>
+  <path class="rl" d="M430,706 L225,706 L225,630"/>
+  <text x="240" y="672" class="s" fill="#b91c1c">REJECT (≤ 2 regenerations) with</text>
+  <text x="240" y="690" class="s" fill="#b91c1c">PS8 + PS2 + answer feedback</text>
 
-  <rect x="300" y="440" width="560" height="220" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-  <text x="318" y="466" class="g" fill="#1d4ed8">PS8 · STRUCTURAL VALIDATION</text>
-  <g class="b">
-    <rect x="320" y="480" width="255" height="80" rx="8" fill="#fff" stroke="#2563eb"/>
-    <text x="332" y="502" class="h">Concept</text>
-    <text x="332" y="522">keyword overlap / MiniLM +</text>
-    <text x="332" y="540">data-structure anchor</text>
-    <rect x="590" y="480" width="255" height="80" rx="8" fill="#fff" stroke="#2563eb"/>
-    <text x="602" y="502" class="h">Difficulty · Variation</text>
-    <text x="602" y="522">difficulty ±0.20 of seed;</text>
-    <text x="602" y="540">not a paraphrase (≤0.80 / 0.86)</text>
-    <rect x="320" y="570" width="255" height="76" rx="8" fill="#fff" stroke="#2563eb"/>
-    <text x="332" y="592" class="h">Duplicate detector</text>
-    <text x="332" y="612">Jaccard + MiniLM vs seed,</text>
-    <text x="332" y="630">this run and the stored bank</text>
-    <rect x="590" y="570" width="255" height="76" rx="8" fill="#fff" stroke="#2563eb"/>
-    <text x="602" y="592" class="h">Answer key · Method</text>
-    <text x="602" y="612">coding key must be real code;</text>
-    <text x="602" y="630">planned method verified in code</text>
-  </g>
-  <path class="ln" d="M882,390 L882,420 L580,420 L580,438"/>
+  <rect x="40" y="790" width="360" height="104" fill="#ffffff" stroke="#16a34a" rx="10"/>
+  <text x="58" y="816" class="t">Question bank (PASS)</text>
+  <text x="58" y="838" class="s">question_bank.json · JSON / CSV export;</text>
+  <text x="58" y="856" class="s">CSV keeps answer_status, machine_decision,</text>
+  <text x="58" y="874" class="s">review_decision, reviewed_at, job_id</text>
+  <rect x="420" y="790" width="360" height="104" fill="#ffffff" stroke="#ca8a04" rx="10"/>
+  <text x="438" y="816" class="t">Review queue (REVIEW)</text>
+  <text x="438" y="838" class="s">answer-verification panel + reasons;</text>
+  <text x="438" y="856" class="s">approve → bank (history and answer status</text>
+  <text x="438" y="874" class="s">preserved) · reject → resolved</text>
+  <rect x="800" y="790" width="360" height="104" fill="#ffffff" stroke="#0284c7" rx="10"/>
+  <text x="818" y="816" class="t">Validation reports</text>
+  <text x="818" y="838" class="s">validation_report.json (last 200);</text>
+  <text x="818" y="856" class="s">PASS / REVIEW / REJECT statistics per run</text>
+  <text x="818" y="874" class="s">audit_logs.json · corrupt stores kept aside</text>
+  <path class="ln" d="M560,752 L220,790"/>
+  <path class="ln" d="M700,752 L600,790"/>
+  <path class="ln" d="M900,752 L980,790"/>
+  <path class="ln" d="M420,842 L400,842"/>
 
-  <rect x="900" y="440" width="660" height="220" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
-  <text x="918" y="466" class="g" fill="#6d28d9">PS2 · RELIABILITY VERIFICATION</text>
-  <g class="b">
-    <rect x="920" y="480" width="200" height="80" rx="8" fill="#fff" stroke="#7c3aed"/>
-    <text x="932" y="502" class="h">Response Analyzer</text>
-    <text x="932" y="522">claims → factual, answer,</text>
-    <text x="932" y="540">citation, opinion, inference</text>
-    <rect x="1135" y="480" width="200" height="80" rx="8" fill="#fff" stroke="#7c3aed"/>
-    <text x="1147" y="502" class="h">Source Verification</text>
-    <text x="1147" y="522">MiniLM + keyword grounding</text>
-    <text x="1147" y="540">vs local reference corpus</text>
-    <rect x="1350" y="480" width="195" height="80" rx="8" fill="#fff" stroke="#7c3aed"/>
-    <text x="1362" y="502" class="h">Contradiction</text>
-    <text x="1362" y="522">self + corpus: Big-O,</text>
-    <text x="1362" y="540">negation, numbers</text>
-    <rect x="920" y="570" width="305" height="76" rx="8" fill="#fff" stroke="#7c3aed"/>
-    <text x="932" y="592" class="h">Hallucination Detector</text>
-    <text x="932" y="612">unsupported-claim rate, fabrication</text>
-    <text x="932" y="630">markers, optional self-consistency</text>
-    <rect x="1240" y="570" width="305" height="76" rx="8" fill="#fff" stroke="#7c3aed"/>
-    <text x="1252" y="592" class="h">Reliability Scoring</text>
-    <text x="1252" y="612">score, confidence, verdict (5 classes),</text>
-    <text x="1252" y="630">flagged spans with reasons</text>
-  </g>
-  <path class="ln" d="M860,550 L898,550"/>
-  <path class="ln" d="M260,342 L280,342 L280,700 L1230,700 L1230,662"/>
-  <text x="640" y="692" class="b" fill="#6d28d9">POST /verify — standalone PS2 path (any response text)</text>
+  <rect x="1190" y="660" width="370" height="234" fill="#faf5ff" stroke="#9333ea" rx="10"/>
+  <text x="1208" y="686" class="h" fill="#7e22ce">PS8 · ASSESSMENT GENERATION</text>
+  <text x="1208" y="710" class="s">topic, subtopics, E/M/H mix, total ≤ 60,</text>
+  <text x="1208" y="728" class="s">MCQ · fill-in · coding · descriptive, tags</text>
+  <text x="1208" y="752" class="t" font-size="13.5">Answer-key check by type</text>
+  <text x="1208" y="772" class="s">MCQ / fill-in: same-model solver, key hidden;</text>
+  <text x="1208" y="790" class="s">numbers compared by value</text>
+  <text x="1208" y="808" class="s">coding: sandbox vs independent reference</text>
+  <text x="1208" y="826" class="s">descriptive: PS2 verdict + grounded claims</text>
+  <text x="1208" y="850" class="s">failed → regenerated · reports uncovered</text>
+  <text x="1208" y="868" class="s">subtopics, duplicate rate, JSON / CSV export</text>
 
-  <rect x="560" y="740" width="480" height="92" rx="12" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
-  <text x="578" y="768" class="h">Decision Engine</text>
-  <text x="578" y="792" class="b">PASS ⇔ structural OK AND reliability ≥ 0.70</text>
-  <text x="578" y="812" class="b">unverifiable → REVIEW (a thin corpus is not proof of falsehood)</text>
-  <path class="ln" d="M580,660 L580,738"/>
-  <path class="ln" d="M1420,660 L1420,786 L1042,786"/>
+  <rect x="40" y="920" width="740" height="88" fill="#fff7ed" stroke="#f97316" rx="10"/>
+  <text x="58" y="946" class="t">PS2 standalone: POST /verify and the PS2 Verifier page</text>
+  <text x="58" y="968" class="s">The same PS2 engine on any text (+ optional source_context): reliability, hallucination probability, confidence,</text>
+  <text x="58" y="986" class="s">verdict, flagged spans with reasons, evidence, recommendations. Warm analysis is milliseconds; first call after start ≈ 10 s.</text>
 
-  <rect x="300" y="870" width="220" height="92" rx="10" fill="#f0fdf4" stroke="#16a34a"/>
-  <text x="316" y="896" class="h">PASS → question bank</text>
-  <text x="316" y="918" class="b">JSON / CSV export</text>
-  <rect x="690" y="870" width="220" height="92" rx="10" fill="#fffbeb" stroke="#d97706"/>
-  <text x="706" y="896" class="h">REVIEW → queue</text>
-  <text x="706" y="918" class="b">human decides</text>
-  <rect x="1080" y="870" width="260" height="92" rx="10" fill="#fef2f2" stroke="#b91c1c"/>
-  <text x="1096" y="896" class="h">REJECT → regenerate</text>
-  <text x="1096" y="918" class="b">≤ 2 retries, in parallel rounds;</text>
-  <text x="1096" y="938" class="b">still failing at cap → REVIEW</text>
-  <path class="ln" d="M700,832 L410,868"/>
-  <path class="ln" d="M800,832 L800,868"/>
-  <path class="ln" d="M900,832 L1200,868"/>
-  <path class="rl" d="M1340,916 L1580,916 L1580,95 L800,95 L800,150"/>
-  <text x="1565" y="86" class="b" fill="#b91c1c" font-weight="700" text-anchor="end">exact PS8 reasons + PS2 flagged spans fed back into the prompt</text>
+  <rect x="800" y="920" width="760" height="88" fill="#f1f5f9" stroke="#64748b" rx="10"/>
+  <text x="818" y="946" class="t">Runtime (docker compose up --build)</text>
+  <text x="818" y="968" class="s">backend + nginx frontend on 127.0.0.1 only · sandbox image built and self-tested · Ollama on the host</text>
+  <text x="818" y="986" class="s">Local models: Qwen2.5-Coder 7B (generation, references), MiniLM-L6 embeddings, NLI MiniLM2 cross-encoder</text>
 
-  <text x="40" y="992" class="b" fill="#64748b">Local JSON storage (atomic writes): question_bank · review_queue · validation_report · audit_logs · reference_corpus</text>
+  <rect x="40" y="1030" width="1520" height="140" fill="#fffbeb" stroke="#d97706" rx="10"/>
+  <text x="58" y="1056" class="h" fill="#b45309">MEASURED LIMITS (AC power, Phase 3)</text>
+  <text x="58" y="1082" class="s">• /generate: count 10 → 5 accepted in 432 s; count 20 → 13 accepted in 897 s (19–25 tok/s). 60 variations in &lt; 5 min is not reached on this hardware (≈ 69 min).</text>
+  <text x="58" y="1104" class="s">• Assessments: 20 questions in 181 s. Hand-checked answer keys ≈ 70 % correct; MCQ / fill-in checks use the same model, so agreement is evidence, not proof.</text>
+  <text x="58" y="1126" class="s">• Answer verification (427-attempt regression replay): false PASS 12/72 → 1/72, spurious FAIL 3/41 → 0/41. PS2 accuracy on the organiser benchmark is not yet measured.</text>
+  <text x="58" y="1148" class="s">• The PASS threshold (0.70) is below the trustworthy band (0.75); unverifiable assessment keys are delivered, labelled, without a review queue.</text>
+
+  <text x="40" y="1210" font-size="12.5" fill="#64748b">Arrows: solid = data flow · dashed red = regeneration feedback. Full flow and evidence: docs/INTEGRATION_COMPLIANCE_REPORT.md</text>
 </svg>

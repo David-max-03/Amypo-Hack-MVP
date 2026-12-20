@@ -1,0 +1,322 @@
+{
+ "r1-main-programming-0": {
+  "checked": "1..10000",
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-programming-1": {
+  "checked": "1..10000",
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-programming-2": {
+  "checked": "2..100",
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-programming-3": {
+  "checked": "2..100",
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-programming-4": {
+  "checked": "2..100",
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-algorithms-0": {
+  "trials": 1589,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-algorithms-1": {
+  "trials": 1589,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-algorithms-2": {
+  "trials": 1589,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-algorithms-3": {
+  "trials": 1589,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-algorithms-4": {
+  "trials": 2000,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-heldout-programming-0": {
+  "checked": "0..20",
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-heldout-programming-1": {
+  "checked": "0..20",
+  "wrong": [
+   [
+    3,
+    6,
+    2
+   ],
+   [
+    4,
+    24,
+    4
+   ],
+   [
+    5,
+    120,
+    2
+   ],
+   [
+    6,
+    720,
+    2
+   ],
+   [
+    7,
+    5040,
+    4
+   ]
+  ],
+  "n_wrong": 18
+ },
+ "r1-heldout-programming-2": {
+  "checked": "0..20",
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-heldout-programming-3": {
+  "checked": "0..20",
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-heldout-programming-4": {
+  "checked": "0..20",
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-heldout-algorithms-0": {
+  "trials": 505,
+  "wrong": [],
+  "n_wrong": 0,
+  "returns_none": 505
+ },
+ "r1-heldout-algorithms-1": {
+  "trials": 505,
+  "wrong": [],
+  "n_wrong": 0,
+  "returns_none": 0
+ },
+ "r1-heldout-algorithms-2": {
+  "trials": 505,
+  "wrong": [],
+  "n_wrong": 0,
+  "returns_none": 0
+ },
+ "r1-heldout-algorithms-3": {
+  "trials": 505,
+  "wrong": [],
+  "n_wrong": 0,
+  "returns_none": 505
+ },
+ "r1-heldout-algorithms-4": {
+  "trials": 505,
+  "wrong": [],
+  "n_wrong": 0,
+  "returns_none": 505
+ },
+ "r1-main-data_structures-0": {
+  "trials": 4304,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-data_structures-1": {
+  "trials": 4304,
+  "wrong": [],
+  "n_wrong": 0,
+  "pop_returns": "<function MinStack.pop at 0x109b540e0>"
+ },
+ "r1-main-data_structures-2": {
+  "trials": 4304,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-main-data_structures-3": {
+  "trials": 4304,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-heldout-data_structures-0": {
+  "trials": 1829,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-heldout-data_structures-2": {
+  "trials": 1829,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-heldout-data_structures-4": {
+  "trials": 1829,
+  "wrong": [],
+  "n_wrong": 0
+ },
+ "r1-heldout-data_structures-1": {
+  "enqueue(1); enqueue(2)": "RecursionError on the second enqueue"
+ },
+ "r1-heldout-data_structures-3": {
+  "calls (stack1, returned, stack1 after, stack2 after)": [
+   [
+    [
+     1,
+     2,
+     3
+    ],
+    1,
+    [
+     2,
+     3
+    ],
+    []
+   ],
+   [
+    [
+     4,
+     5,
+     6
+    ],
+    4,
+    [
+     5,
+     6
+    ],
+    []
+   ],
+   [
+    [
+     7
+    ],
+    7,
+    [],
+    []
+   ]
+  ]
+ },
+ "r1-main-database-0": {
+  "query": "SELECT email FROM library_members GROUP BY email HAVING COUNT(email) > 1",
+  "data": "emails a,b,a,NULL,NULL,c,a,c",
+  "expected distinct duplicates": [
+   "a@x.com",
+   "c@x.com"
+  ],
+  "got": [
+   [
+    "a@x.com"
+   ],
+   [
+    "c@x.com"
+   ]
+  ],
+  "no duplicates case": []
+ },
+ "r1-main-database-1": {
+  "query": "SELECT email FROM students WHERE email IN (SELECT email FROM students GROUP BY email HAVING COUNT(email) > 1)",
+  "data": "emails a,b,a,NULL,NULL,c,a,c",
+  "expected distinct duplicates": [
+   "a@x.com",
+   "c@x.com"
+  ],
+  "got": [
+   [
+    "a@x.com"
+   ],
+   [
+    "a@x.com"
+   ],
+   [
+    "a@x.com"
+   ],
+   [
+    "c@x.com"
+   ],
+   [
+    "c@x.com"
+   ]
+  ],
+  "no duplicates case": []
+ },
+ "r1-main-database-2": {
+  "query": "SELECT email FROM customers GROUP BY email HAVING COUNT(email) > 1",
+  "data": "emails a,b,a,NULL,NULL,c,a,c",
+  "expected distinct duplicates": [
+   "a@x.com",
+   "c@x.com"
+  ],
+  "got": [
+   [
+    "a@x.com"
+   ],
+   [
+    "c@x.com"
+   ]
+  ],
+  "no duplicates case": []
+ },
+ "r1-main-database-3": {
+  "query": "SELECT email FROM users GROUP BY email HAVING COUNT(email) > 1",
+  "data": "emails a,b,a,NULL,NULL,c,a,c",
+  "expected distinct duplicates": [
+   "a@x.com",
+   "c@x.com"
+  ],
+  "got": [
+   [
+    "a@x.com"
+   ],
+   [
+    "c@x.com"
+   ]
+  ],
+  "no duplicates case": []
+ },
+ "r1-main-database-4": {
+  "query": "SELECT email FROM members GROUP BY email HAVING COUNT(email) > 1",
+  "data": "emails a,b,a,NULL,NULL,c,a,c",
+  "expected distinct duplicates": [
+   "a@x.com",
+   "c@x.com"
+  ],
+  "got": [
+   [
+    "a@x.com"
+   ],
+   [
+    "c@x.com"
+   ]
+  ],
+  "no duplicates case": []
+ },
+ "r1-heldout-database-1": {
+  "query": "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)",
+  "salaries 100,200,300 -> expect 200": [
+   [
+    200
+   ]
+  ],
+  "salaries 300,300,200 -> expect 200": [
+   [
+    200
+   ]
+  ],
+  "only one unique salary 500,500 -> question says return 500": [
+   [
+    null
+   ]
+  ]
+ }
+}

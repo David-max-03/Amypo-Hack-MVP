@@ -676,6 +676,170 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/assessments/jobs:
+    post:
+      tags:
+      - Assessments
+      summary: Start generating an assessment
+      operationId: start_assessment_job_api_v1_assessments_jobs_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssessmentRequest'
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Start Assessment Job Api V1 Assessments Jobs Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/assessments/jobs/{job_id}:
+    get:
+      tags:
+      - Assessments
+      summary: Live state of one assessment job
+      operationId: get_assessment_job_api_v1_assessments_jobs__job_id__get
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Job Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Assessment Job Api V1 Assessments Jobs  Job Id  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/assessments/jobs/{job_id}/cancel:
+    post:
+      tags:
+      - Assessments
+      summary: Stop an assessment job before its next question
+      operationId: cancel_assessment_job_api_v1_assessments_jobs__job_id__cancel_post
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Job Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Cancel Assessment Job Api V1 Assessments Jobs  Job
+                  Id  Cancel Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/assessments:
+    get:
+      tags:
+      - Assessments
+      summary: Saved assessments, newest first
+      operationId: list_assessments_api_v1_assessments_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: true
+                  type: object
+                type: array
+                title: Response List Assessments Api V1 Assessments Get
+  /api/v1/assessments/{assessment_id}:
+    get:
+      tags:
+      - Assessments
+      summary: One saved assessment
+      operationId: get_assessment_api_v1_assessments__assessment_id__get
+      parameters:
+      - name: assessment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Assessment Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Assessment Api V1 Assessments  Assessment Id  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/assessments/{assessment_id}/export:
+    get:
+      tags:
+      - Assessments
+      summary: Download an assessment as JSON or CSV
+      operationId: export_assessment_api_v1_assessments__assessment_id__export_get
+      parameters:
+      - name: assessment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Assessment Id
+      - name: format
+        in: query
+        required: false
+        schema:
+          enum:
+          - json
+          - csv
+          type: string
+          default: json
+          title: Format
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
 components:
   schemas:
     AnswerValidation:
@@ -767,6 +931,49 @@ components:
         \ UNVERIFIABLE  could not be checked objectively (no executor for the language,\
         \ no\n                usable reference, nothing checkable) - never treated\
         \ as a pass\n  SKIPPED       not run (Demo Mode, or the question already failed)"
+    AssessmentRequest:
+      properties:
+        topic:
+          type: string
+          title: Topic
+        subtopics:
+          items:
+            type: string
+          type: array
+          title: Subtopics
+        domain:
+          type: string
+          title: Domain
+          default: programming
+        total_questions:
+          type: integer
+          maximum: 60.0
+          minimum: 1.0
+          title: Total Questions
+        difficulty_distribution:
+          $ref: '#/components/schemas/DifficultyDistribution'
+        question_types:
+          items:
+            type: string
+            enum:
+            - mcq
+            - fill_in_blank
+            - coding
+            - descriptive
+          type: array
+          minItems: 1
+          title: Question Types
+        verify_answer_keys:
+          type: boolean
+          title: Verify Answer Keys
+          default: true
+      type: object
+      required:
+      - topic
+      - total_questions
+      - difficulty_distribution
+      - question_types
+      title: AssessmentRequest
     Candidate:
       properties:
         id:
@@ -898,6 +1105,29 @@ components:
           title: Job Id
       type: object
       title: DemoRunRequest
+    DifficultyDistribution:
+      properties:
+        easy:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Easy
+        medium:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Medium
+        hard:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Hard
+      type: object
+      required:
+      - easy
+      - medium
+      - hard
+      title: DifficultyDistribution
     DomainInfo:
       properties:
         id:

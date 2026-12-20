@@ -92,7 +92,7 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     answer_verification_enabled: bool = True
     sandbox_enabled: bool = True
-    sandbox_image: str = "amypo-sandbox:2"
+    sandbox_image: str = "amypo-sandbox:4"
     # Empty = find the Docker socket (DOCKER_HOST, /var/run/docker.sock, Colima, Docker Desktop).
     sandbox_docker_socket: str = ""
     sandbox_memory_mb: int = 256
@@ -203,6 +203,16 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     max_variations_per_request: int = 60
     ps2_target_latency_s: float = 10.0
+    # API hardening (A5-H2, A5-M2, A5-M1). A 2,000-word text is ~13 KB; 512 KiB leaves room
+    # for long source context while a 10 MB body (75 s of CPU on /verify) is refused (413).
+    max_request_body_bytes: int = 512 * 1024
+    # Generation work (background jobs + the synchronous generate endpoints) allowed at once;
+    # more is refused with 429 + Retry-After. Each job already runs generation_concurrency
+    # model calls in parallel, so 2 jobs can fill a 4-slot Ollama.
+    max_active_jobs: int = 2
+    # Host header allow-list (DNS rebinding): ports are ignored. "backend" is the Compose
+    # service name; nginx forwards the browser's host ($host); "testserver" is the TestClient.
+    allowed_hosts: list[str] = ["localhost", "127.0.0.1", "::1", "backend", "testserver"]
     log_timings: bool = True
 
     # ------------------------------------------------------------------

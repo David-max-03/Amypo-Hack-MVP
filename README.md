@@ -11,9 +11,16 @@ with an answer key and a trust verdict. Two problem statements work together as 
 - **PS2 — Hallucination Detection & Reliability Scoring.** Splits each response into claims,
   grounds them against a local reference corpus, detects contradictions and fabrication
   markers, and returns a reliability score, a verdict and flagged spans with reasons.
+- **Answer verification.** Python and SQL answer keys are executed in a locked-down Docker
+  sandbox (`amypo-sandbox:3`) against an independent reference; maths results are checked with
+  SymPy (see [Is the answer right?](#is-the-answer-right)).
+- **PS8 — Assessment generator.** Topic + subtopics + Easy/Medium/Hard split + 1–60 questions of
+  MCQ, fill-in-blank, coding and descriptive types, each tagged and with a checked answer key
+  (see [Assessment generator](#assessment-generator)).
 
-Everything runs locally: **Ollama + Qwen2.5-Coder 7B** for generation and
-**all-MiniLM-L6-v2** for embeddings. No paid third-party APIs are used anywhere.
+Everything runs locally: **Ollama + Qwen2.5-Coder 7B** for generation,
+**all-MiniLM-L6-v2** for embeddings and a local entailment cross-encoder
+(`cross-encoder/nli-MiniLM2-L6-H768`) for PS2. No paid third-party APIs are used anywhere.
 
 ![Architecture](docs/architecture.png)
 
@@ -22,7 +29,9 @@ Everything runs locally: **Ollama + Qwen2.5-Coder 7B** for generation and
 ## Measured results
 
 All numbers below come from real runs on an Apple M5 laptop (16 GB) with Qwen2.5-Coder 7B, not
-from estimates. Seed: *"Write a function to reverse a singly linked list."*
+from estimates. Seed for the earlier rows: *"Write a function to reverse a singly linked list."*
+The "current integrated code" rows come from the live end-to-end run recorded in
+[`docs/MVP_COMPLIANCE_REPORT.md`](docs/MVP_COMPLIANCE_REPORT.md).
 
 | Run | Accepted | Duplicate rate | Time |
 |---|---|---|---|
@@ -31,10 +40,16 @@ from estimates. Seed: *"Write a function to reverse a singly linked list."*
 | **Stage 2 acceptance:** `/generate` count=10, Docker stack, battery + Low Power Mode | **10 / 10** | 0.0 | 318.8 s |
 | `/verify` on 10 correct generated questions (acceptance) | 0 `misleading`, 0 `fabricated` | — | 37–514 ms |
 | `/verify` on 5 deliberately problematic responses | all 5 flagged (1–4 spans each); grounded control 0 spans | — | 13–76 ms |
+| **Current integrated code** (with answer execution): `/generate` count=10, AC power, 4 parallel slots | **7 / 10** | 0.0 | 526–582 s |
+| Assessment, 4 questions of 4 types, answer keys checked | 4 / 4, 0 failed keys | — | 53–63 s |
+| `/verify` on 6 demo fixtures (current code) | all fields, every span with a reason | — | 8–572 ms |
 
-The full requirement-by-requirement acceptance report (PASS / PARTIAL / FAIL, with the exact
-command and raw output for each line) is in [`BUILD_STATUS.md`](BUILD_STATUS.md), and the
-evidence is in [`docs/acceptance/`](docs/acceptance/).
+The **current** requirement-by-requirement status against the official PS8 and PS2 statements
+(including the assessment generator, measured performance and test counts) is in
+[`docs/MVP_COMPLIANCE_REPORT.md`](docs/MVP_COMPLIANCE_REPORT.md). The earlier Stage 2
+acceptance report (PASS / PARTIAL / FAIL, with the exact command and raw output for each line)
+is in [`BUILD_STATUS.md`](BUILD_STATUS.md), and its evidence is in
+[`docs/acceptance/`](docs/acceptance/).
 
 - Accepted variations use **four verified solution methods**: iterative, recursive,
   auxiliary stack, and non-destructive rebuild. Each method is checked in the answer-key code,
@@ -58,14 +73,17 @@ evidence is in [`docs/acceptance/`](docs/acceptance/).
 ollama pull qwen2.5-coder:7b
 OLLAMA_NUM_PARALLEL=4 ollama serve          # leave this running
 
-# 2. Backend
+# 2. Answer-execution sandbox (Docker; once). Without it, code answers are UNVERIFIABLE -> REVIEW
+docker build -t amypo-sandbox:3 sandbox
+
+# 3. Backend
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 AMYPO_GENERATION_CONCURRENCY=4 .venv/bin/python -m uvicorn backend.app.main:app --port 8000
 #   API docs:  http://localhost:8000/docs
 #   Health:    http://localhost:8000/api/v1/health   -> "status": "ok"
 
-# 3. Frontend
+# 4. Frontend
 cd frontend && npm install && npm run dev   # http://localhost:5173
 ```
 
@@ -84,7 +102,7 @@ AMYPO_GENERATION_CONCURRENCY=4 docker compose up --build
 #   UI:  http://localhost:5173     API: http://localhost:8000/docs
 ```
 
-Compose also builds `amypo-sandbox:2`, the image answers are executed in (see
+Compose also builds `amypo-sandbox:3`, the image answers are executed in (see
 [Is the answer right?](#is-the-answer-right)), runs one self-test job in it, and gives the
 backend the Docker socket so it can start a throwaway sandbox container per answer. The
 socket gives the **backend** control of Docker; generated code never sees it. Set
@@ -166,6 +184,10 @@ GENERATING (attempt 1) → STRUCTURAL VALIDATION: passed → PS2: reliability 0.
 6. **PS2 Verifier:** pick any verified candidate to inspect its score, verdict, flagged spans,
    claims and evidence. **Question Bank:** shared area/difficulty filters and CSV export.
    **Review Queue:** approve one item and show it arriving in the bank.
+7. **Assessment** (live model): topic and subtopics, Easy/Medium/Hard 25/50/25, all four
+   question types, total 4, **Verify answer keys** on. Show the metadata tags, each question's
+   answer-check status (verified / unverifiable / not checked, with its method) and any
+   shortfall, then export CSV or JSON. Measured: 53–63 s for 4 questions.
 
 ---
 
@@ -190,8 +212,12 @@ The full spec is in [`openapi.yaml`](openapi.yaml), generated from the code with
 | GET | `/api/v1/jobs` · `/jobs/{job_id}` | Recent jobs; one job's status, stage, counts, live results, errors, timings and measured metrics |
 | POST | `/api/v1/jobs/{job_id}/cancel` | Stop a job before its next candidate (decided candidates are kept) |
 | GET | `/api/v1/validation-reports/stats` | PASS / REVIEW / REJECT counts and percentages, and the runs on record; accepts `job_id`, `since_hours` |
-| GET | `/api/v1/taxonomy` | The one shared config: 14 CS subject areas (+ other domains) and Easy/Medium/Hard/Expert |
+| GET | `/api/v1/taxonomy` | The one shared config: 15 CS subject areas (14 specific + Programming general, plus other domains) and Easy/Medium/Hard/Expert |
 | POST | `/api/v1/review-queue/{id}/approve` · `/reject` | Reviewer decision: approve moves the item into the bank; reject records it as resolved |
+| GET | `/api/v1/strategies` · `/demo/problematic-responses` · `/corpus/stats` | Variation strategies; PS2 demo fixtures; reference-corpus statistics |
+| POST | `/api/v1/assessments/jobs` | **PS8 assessment generation** (202): topic, subtopics, Easy/Medium/Hard percentages (sum 100), total (1–60), question types (`mcq`, `fill_in_blank`, `coding`, `descriptive`), `verify_answer_keys` |
+| GET | `/api/v1/assessments/jobs/{job_id}` · POST `/assessments/jobs/{job_id}/cancel` | Assessment job progress and result; cancel |
+| GET | `/api/v1/assessments` · `/assessments/{id}` · `/assessments/{id}/export?format=json\|csv` | Saved assessments (tagged questions + answer keys + answer-check status) and export |
 
 ```bash
 curl -X POST localhost:8000/api/v1/generate -H 'Content-Type: application/json' \
@@ -246,9 +272,14 @@ be overridden with an `AMYPO_*` environment variable. See [`.env.example`](.env.
 ## Tests
 
 ```bash
-docker build -t amypo-sandbox:2 sandbox   # once, for the answer-execution tests (they skip without it)
-.venv/bin/python -m pytest        # 669 backend tests, no generation model needed (generation is faked)
-cd frontend && npm test           # 18 UI tests (vitest + Testing Library, backend mocked)
+docker build -t amypo-sandbox:3 sandbox   # once, for the answer-execution tests (they skip without it)
+.venv/bin/python -m pytest -m "not integration"   # 1205 backend tests, no generation model needed (generation is faked)
+cd frontend && npm test           # 76 UI tests (vitest + Testing Library, backend mocked)
+# Known baseline failure: test_e13_harness.py::test_harness_runs_in_tests_touch_neither_frozen_inputs_nor_the_repo_runs_dir
+# (frozen E1.3 test; its "runs dir does not exist" assertion is false since the E7a evaluation ran -
+#  see docs/e13_eval/LABEL_CORRECTIONS.md; test_e13_harness_post_e7a.py checks the post-E7a property)
+# Model-free regression gate against the E7a baseline (~5-10 min):
+#   .venv/bin/python scripts/e13_replay.py --code-root . --out /tmp/replay --sandbox-image amypo-sandbox:3
 ```
 
 Validation tests use the real MiniLM model. Several regression tests are built from real Qwen
@@ -316,11 +347,15 @@ has passed the question and PS2 has found nothing actively wrong:
 **Where expected outputs come from.** Not from the generator. A separate model call sees
 only the question (and, for code, the signature to match) and writes its own solution plus
 test inputs, never outputs. Expected outputs are what that reference returns when executed.
-If the answer and the reference disagree, a second reference written at a different
-temperature decides. The answer FAILs only when both references agree with each other and
-not with it. If the second reference agrees with the answer, the answer PASSes. Otherwise the
-answer is UNVERIFIABLE. The generator's own listed test cases are also checked, and a wrong
-expected output is a FAIL.
+If the answer and the reference disagree, a second reference decides, and a third is asked
+when the first two disagree with each other. The answer FAILs only when the first reference
+and another one agree with each other and not with it. A reference that sides with the answer
+does not upgrade it to PASS (references and answers can share a bug): those inputs stay
+UNVERIFIABLE. The generator's own listed test cases are also checked, and a wrong expected
+output is a FAIL. As of this README, the checker also tests explicit requirements in the
+question ("the input must stay unchanged", "return the result") and uses the question's own
+linked-list node class on both sides; current figures are in
+[`docs/MVP_COMPLIANCE_REPORT.md`](docs/MVP_COMPLIANCE_REPORT.md).
 
 **Premise.** A "find the error" question is only valid if its material really is wrong.
 The material the question gives (code, a query, or a result it attributes to someone) is
@@ -335,7 +370,7 @@ UNVERIFIABLE turns a would-be PASS into REVIEW. Demo Mode records answers as SKI
 its REJECT → regeneration → PASS story does not depend on Docker.
 
 **Isolation.** Generated code never runs on the host or in the backend container. Each check
-gets a new container from `amypo-sandbox:2` with:
+gets a new container from `amypo-sandbox:3` (`:2` is kept only to reproduce the E7a evaluation) with:
 
 - no network, no mounts and an empty environment;
 - all capabilities dropped, `no-new-privileges`, and user 10001;
@@ -366,6 +401,36 @@ runs in in-memory SQLite inside the same sandbox and never touches any other dat
 
 ---
 
+## Assessment generator
+
+The **Assessment** page (and `POST /api/v1/assessments/jobs`) builds a whole question set
+rather than variations of one seed. Code: `backend/app/ps8/assessment.py`,
+`backend/app/api/routes_assessment.py`, `frontend/src/pages/Assessment.jsx`.
+
+- **Input:** topic, optional subtopics, subject area, Easy / Medium / Hard percentages (must
+  sum to 100), total 1–60, question types `mcq`, `fill_in_blank`, `coding`, `descriptive`,
+  and `verify_answer_keys`.
+- **Generation:** the total is split into slots (difficulty × type × subtopic); each slot is
+  one JSON call to the local model, run with `AMYPO_GENERATION_CONCURRENCY` in parallel.
+  Every question is tagged with topic, subtopic, difficulty and type.
+- **Deterministic validation:** an MCQ needs 4 distinct options and a key naming exactly one;
+  a fill-in needs a blank; a coding key must contain code; a descriptive key must not be a
+  stub; no near-duplicates within the set.
+- **Answer-key check:** MCQ and fill-in by an independent model call that answers **without**
+  the key; coding by execution in `amypo-sandbox:3` against an independent reference;
+  descriptive by PS2 against the corpus. Status: verified / unverifiable / not checked.
+- **A key that fails its check is regenerated** with the reason (max 2 retries). If it keeps
+  failing, the slot is excluded and listed in `summary.shortfall`; the set is never padded.
+- **Storage and export:** `data/assessments.json` keeps the last 50;
+  `GET /api/v1/assessments/{id}/export?format=json|csv` (CSV cells are guarded against
+  spreadsheet formula injection).
+
+Measured live (compliance report): 4 questions of 4 types with key checks in 53–63 s,
+distribution 1/2/1 for 25/50/25, an invalid distribution rejected with 422, 0 failed keys
+delivered.
+
+---
+
 ## Model benchmark
 
 `scripts/benchmark_models.py` runs two or more Ollama models through the identical pipeline
@@ -377,18 +442,25 @@ Qwen2.5-Coder 7B vs Mistral 7B comparison, with its conditions and limits, is in
 
 ## Known limitations
 
-- **Speed.** 60 variations took 30 minutes on an M5 laptop: 15 minutes of first attempts
-  (~15 s each with 4 parallel slots) and 15 minutes of retries. The PS8 Stage 3 target of 60
-  variations in under 5 minutes needs faster hardware or a smaller model.
+- **Speed: 60 variations in under 5 minutes is not met on this hardware.** An earlier 60-variation
+  run took 30 minutes on an M5 laptop (15 minutes of first attempts, 15 of retries). Measured on
+  an Apple M5 (16 GB) with qwen2.5-coder:7b: ~24 tokens/s for one request, ~33 tokens/s
+  aggregate with 4 parallel slots. 60 accepted variations need ~20,000 (ideal) to ~41,000
+  (measured) output tokens, i.e. ≥ 10 min of pure decoding at best; mistral:7b is not faster.
+  Set `AMYPO_GENERATION_CONCURRENCY` to Ollama's `OLLAMA_NUM_PARALLEL` (both 4) and run demos
+  on AC power with nothing else using Ollama.
 - **Diversity runs out at scale.** At 60 variations of one seed, most rejections are
   near-duplicates of other variations (11 of 14 final rejects had that reason), so 46 of 60
   were accepted.
 - **Solution methods exist for coding questions only.** Other domains vary by framing strategy
   alone.
-- **PASS is not a check that the answer is correct.** Code is not executed and arithmetic is
-  not recomputed. PASS means PS8 passed and PS2 found no contradiction, no fabrication marker
-  and no general factual statement the corpus failed to confirm. A question with no such
-  statement passes PS2 with nothing verified, and the result says so.
+- **Answer verification is not perfect.** Python, SQL and maths answer keys are checked by
+  execution against independent references (see *Is the answer right?*); explanations only
+  through PS2 grounding. On the E7a regression set (72 known-wrong, 41 known-correct answers,
+  replayed model-free), the current checker gives 1/72 false PASS, 0/41 spurious FAILs and
+  59/72 wrong answers detected. The remaining false PASS is a SQL reference that repeats the
+  answer's bug; three input-coverage cases are now caught by answer-blind added inputs. Unsupported
+  inputs stay UNVERIFIABLE (→ REVIEW), never PASS.
 - **Explanation-type questions still mostly end in REVIEW.** Their answer keys are paragraphs
   of factual prose, and a paragraph passes only if the 150-entry corpus confirms every
   checkable sentence in it. A topic the corpus does not cover always goes to REVIEW.
@@ -401,8 +473,9 @@ Qwen2.5-Coder 7B vs Mistral 7B comparison, with its conditions and limits, is in
   ratings.
 - **Cold start.** The first MiniLM load takes up to about 20 s. The server warms it in the
   background at startup.
-- **Answer-key correctness** is checked for form (real code, correct method) but the code is not
-  executed against the test cases.
+- **Assessment answer checks are evidence, not proof.** The MCQ / fill-in "independent solver"
+  is the same 7B model called without the key. Coding keys in languages other than Python are
+  not executed (unverifiable).
 - **Complexity checking is rule-based.** Big-O terms are compared per dimension (time vs
   space) between statements about the same subject and the same approach (recursive vs
   iterative), so "O(log n) time" is now caught against "O(n) time" even when both mention
@@ -422,14 +495,16 @@ Qwen2.5-Coder 7B vs Mistral 7B comparison, with its conditions and limits, is in
   limit against the seed even though they are not copies of it.
 - **A concept described but never named is sent back for regeneration.** "Email addresses
   that appear more than once" is flagged for a seed about "duplicate" addresses.
-- **Jobs are held in memory.** A backend restart loses job records (the last 50 are kept).
+- **Jobs are held in memory.** A backend restart loses job and assessment-job records (the last
+  50 are kept); saved assessments persist in `data/assessments.json`.
   Candidates themselves are persisted as before. Records created before the shared
   taxonomy have no `subject_area`, so they only appear under the "All" filter.
-- **Subject areas are labels.** All 14 CS areas run through the `programming` PS8/PS2 rules;
+- **Subject areas are labels.** All 15 CS areas run through the `programming` PS8/PS2 rules;
   the area is recorded and filtered on, but PS2's corpus is not area-specific.
 - **Browser UI validation is partial.** The full workflow was exercised in Chrome (see the
   development log). A regeneration ending in **PASS** was not observed in the browser runs:
-  the ones seen ended in REVIEW.
+  the ones seen ended in REVIEW. The Assessment page is covered by UI tests with a mocked API
+  only; it has not been checked in a live browser.
 
 ---
 
@@ -548,9 +623,9 @@ passing.
 |---|---|---|---|
 | 1 | Git repository with commit history | this repo | ✅ |
 | 2 | README with setup and run instructions | this file | ✅ |
-| 3 | Dockerfile / docker-compose.yml | [`Dockerfile`](Dockerfile), [`frontend/Dockerfile`](frontend/Dockerfile), [`docker-compose.yml`](docker-compose.yml) | ✅ built and verified end to end |
+| 3 | Dockerfile / docker-compose.yml | [`Dockerfile`](Dockerfile), [`frontend/Dockerfile`](frontend/Dockerfile), [`sandbox/Dockerfile`](sandbox/Dockerfile), [`docker-compose.yml`](docker-compose.yml) | ✅ verified end to end on an earlier build; current code: `docker compose build` exit 0, startup not re-run |
 | 4 | OpenAPI spec | [`openapi.yaml`](openapi.yaml) | ✅ generated from code |
-| 5 | Architecture diagram (PNG / PDF) | [`docs/architecture.png`](docs/architecture.png), [`.pdf`](docs/architecture.pdf) | ✅ |
+| 5 | Architecture diagram (PNG / PDF) | [`docs/architecture.png`](docs/architecture.png), [`.pdf`](docs/architecture.pdf) (source [`.svg`](docs/architecture.svg)) | ✅ includes answer verification and the assessment generator |
 | 6 | Model / technique card | [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) | ✅ |
 | 7 | Evaluation report from the provided harness | — | ❌ harness not yet received |
 | 8 | 3–5 minute demo video | — | ❌ not recorded |
@@ -562,20 +637,24 @@ passing.
 
 ```
 backend/app/
-  api/          FastAPI routes (PS8, PS2, pipeline, storage, health)
+  api/          FastAPI routes (PS8, PS2, pipeline, storage, health, jobs, assessments)
   ps8/          seed parser, strategies, methods, planner, prompt builder,
-                generation engine, candidate builder, validation/
+                generation engine, candidate builder, validation/,
+                assessment.py (assessment generator)
   ps2/          response analyzer, source verification, contradiction,
                 hallucination detector, reliability scoring
-  answers/      answer validation: sandbox driver, independent references, validators
+  answers/      answer validation: sandbox driver, independent references, validators,
+                premise check, input format, requirement checks
   decision/     PASS / REVIEW / REJECT engine
   core/         Ollama client, embeddings, storage, timing
   config.py     every threshold and setting (AMYPO_* env overrides)
 backend/tests/  pytest suite
 sandbox/        the answer-execution image (Dockerfile + runner.py)
-frontend/       React + Vite UI
+frontend/       React + Vite UI (Generate, Assessment, Question Bank, Reports,
+                PS2 Verifier, Review Queue)
 data/           reference corpus, demo fixtures, JSON stores
-docs/           architecture diagram, model card, one-page summary
+docs/           architecture diagram, model card, one-page summary,
+                MVP_COMPLIANCE_REPORT.md (current status), evaluation evidence
 docs/acceptance/  raw evidence for the Stage 2 acceptance test
 BUILD_STATUS.md requirement-by-requirement acceptance report
 openapi.yaml    generated API spec

@@ -250,7 +250,8 @@ class JobManager:
                     job["status"] = "completed" if results or not warnings else "failed"
                     if job["status"] == "failed":
                         job["errors"].extend(warnings)
-                    job["current_stage"] = "complete"
+                    # The stage must agree with the status: a failed job is not "complete".
+                    job["current_stage"] = "complete" if job["status"] == "completed" else "failed"
                 logger.info("Job %s %s - metrics: %s", job_id, job["status"], job["metrics"])
         except Exception as exc:  # the job must always end in a terminal state
             logger.exception("Job %s failed", job_id)

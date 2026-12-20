@@ -1212,3 +1212,40 @@ details.health-menu { margin: 0; }
 .regen-step.answer_repair .regen-kind { color: var(--ans-text); }
 .regen-cause { margin: 4px 0; font-size: 12.5px; color: var(--text); overflow-wrap: anywhere; }
 .regen-q-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* ---- PS8 Assessment builder ---- */
+.assess-grid { grid-template-columns: 1.4fr 1fr 1.2fr; }
+.assess-fieldset { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px 14px; margin: 0 0 var(--space-4); min-width: 0; }
+.assess-fieldset legend { padding: 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.assess-mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); gap: var(--space-3); align-items: end; }
+.assess-sum { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 42px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 13px; }
+.assess-sum .k { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.assess-sum b { font-family: var(--head); font-size: 16px; font-variant-numeric: tabular-nums; }
+.assess-sum span:last-child { display: inline-flex; align-items: center; gap: 4px; }
+.assess-sum.ok { background: var(--pass-soft); border-color: var(--pass-border); color: var(--pass-text); }
+.assess-sum.bad { background: var(--reject-soft); border-color: var(--reject-border); color: var(--reject-text); }
+.assess-types { display: flex; flex-wrap: wrap; gap: 8px; }
+label.assess-type { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; }
+label.assess-type input { width: auto; height: auto; min-height: 0; margin: 0; accent-color: var(--primary); }
+.assess-subtopics { margin-top: 8px; }
+.assess-export, .assess-row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.assess-export a, .assess-row-actions a { text-decoration: none; }
+.assess-breakdown { margin-top: var(--space-4); }
+.assess-q { border-top-color: var(--ps8); }
+.assess-qtext { margin: 12px 0 0; font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assess-options { margin: 10px 0 0; padding-left: 26px; display: grid; gap: 6px; font-size: 14px; }
+.assess-options li { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-soft); overflow-wrap: anywhere; }
+.assess-options li.correct { border-color: var(--pass-border); background: var(--pass-soft); color: var(--pass-text); font-weight: 600; }
+.correct-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; font-size: 11.5px; font-weight: 700; }
+.assess-tags { list-style: none; padding: 0; margin: 12px 0 8px; }
+.assess-tags .k { color: var(--muted); font-weight: 600; margin-right: 2px; }
+.assess-gap { margin-top: 12px; }
+.assess-expl { margin: 6px 0 0; font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.assess-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.assess-table td { vertical-align: top; font-size: 13.5px; }
+@media (max-width: 899px) { .assess-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 599px) {
+  .assess-grid { grid-template-columns: 1fr; }
+  .assess-mix { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .assess-sum { grid-column: 1 / -1; }
+}

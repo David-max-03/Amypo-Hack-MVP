@@ -24,16 +24,32 @@ async function request(path, options = {}) {
     let detail = `HTTP ${response.status}`;
     try {
       const body = await response.json();
-      if (body.detail) {
-        detail = typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail);
-      }
+      if (body.detail) detail = formatDetail(body.detail);
     } catch {
       /* response had no JSON body; keep the status line */
     }
-    throw new Error(detail);
+    const error = new Error(detail);
+    error.status = response.status;
+    throw error;
   }
 
   return response.json();
+}
+
+/**
+ * FastAPI's `detail` as one readable line. A 422 carries a list of
+ * `{loc, msg}` items; name the field each message is about.
+ */
+export function formatDetail(detail) {
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((d) => {
+      if (!d || typeof d !== 'object') return String(d);
+      const field = (d.loc || []).filter((part) => part !== 'body').join('.');
+      return field ? `${field}: ${d.msg}` : (d.msg || JSON.stringify(d));
+    }).join('; ');
+  }
+  return JSON.stringify(detail);
 }
 
 /** Query string from the defined, non-empty values only. */
@@ -81,4 +97,12 @@ export const api = {
   demoFixtures: () => request('/demo/problematic-responses'),
 
   exportUrl: (fmt) => `${BASE}/export?fmt=${fmt}`,
+
+  // PS8 assessments: topic, subtopics, difficulty mix and question types -> a tagged question set.
+  startAssessment: (payload) => request('/assessments/jobs', { method: 'POST', body: JSON.stringify(payload) }),
+  assessmentJob: (jobId) => request(`/assessments/jobs/${encodeURIComponent(jobId)}`),
+  cancelAssessmentJob: (jobId) => request(`/assessments/jobs/${encodeURIComponent(jobId)}/cancel`, { method: 'POST' }),
+  assessments: () => request('/assessments'),
+  assessment: (id) => request(`/assessments/${encodeURIComponent(id)}`),
+  assessmentExportUrl: (id, format) => `${BASE}/assessments/${encodeURIComponent(id)}/export?format=${format}`,
 };

@@ -1,0 +1,187 @@
+{
+ "phase": "E7a",
+ "set": "r1_exec",
+ "created": "2026-12-18T08:27:52Z",
+ "status": "complete",
+ "git_head": "e362bc974c5e3cba902b4fbb195080254bff0107",
+ "inputs_sha256": {
+  "r1_exec.json": "6caeee8987a39e3fcf03e4a26253b9a7b954e7ecf65b81af85255647b5baeed7",
+  "r1_report.json": "7baeae75e238ffca74c732516c03e95a322e9d69516bb905d9e3936c97889470",
+  "r2.json": "47141816867d0df68bff4679d3cf299601f66b81d7b16dbe2c209290f0a50342",
+  "inventory.json": "c12358f2fb7682e513007d8e4bb439575cb59f54aab48827d61cdc52ff9ef19a",
+  "INVENTORY.md": "abb63bb5f5555dc516a2dd04aa779bd481194099867632c624d369c0ca100ddc",
+  "extract_s1.py": "f1a69334206e9e411a022f9a22cfd0bfb26c4baaa59737fb6eeda245d531f7a8",
+  "labels_proposed.json": "fcab90b70f6e5810ba9a9c38dbdf6dcee919953e66fedf117e12beea12f5c0c8",
+  "LABELS_REVIEW.md": "babae7e83d4b8c2b7b15d92780d2210ee20f5c93eacbe98e957933a62df690c4",
+  "s2_checks/check_r1.py": "73ecc023d3f50750df4b83d9a4807a2293e7fc48eee3e288a78baa2a397f88c6",
+  "s2_checks/check_r2.py": "ead8f8c77104b68169df318803cc3403c077df47aac0ab809766edc25e635bc7",
+  "s2_checks/build_labels.py": "3fc36d71a418b3e72a8ae1d8ed304f0d465aee597d4c284922ea525554cf96da",
+  "s2_checks/r1_checks.json": "8bf42245cc930b3e374cb2d2c1af336167526300f94966d7c28d1a24b9c9b401",
+  "s2_checks/r2_checks.json": "df76e3cc8e2f06fa9e48371e6bcd5e521b2b6ed95cb3855d0405cbea31e80bfb",
+  "mutants_proposed.json": "2a780ebbd7f507d03227742bca70c1f8191464577cb679321a30577ac6b1c1b3",
+  "MUTANTS_REVIEW.md": "114af1450ee9e36581adf674211d14417916badf575cb11a442c061abcf4bdbb",
+  "labels.json": "45a4c2725f18fb4fae41447f16c16b4d29e84d825be004f7da9f0cfeb466e425",
+  "s3/build_mutants.py": "2c9443578d2d8f468edda4af9cb025726370488a7301f07cef1a511e43ad92dd",
+  "s3/build_mutants_rev2.py": "047ad2a2c5d793eaeedd527a4de52e67a2c1b85440181df4ba0bf33ace9a80ea",
+  "s3/s3_proof_table.py": "955e37fb8d9534428887b375dcf7a6fd1e2831d0c54ed300de62d4132dc5e552",
+  "s3/audit_mutants.py": "9d47f2344225bc78e5e83e9f294fd1bcc1fe07d9b4f851f0a9c89a8035a7bfe4",
+  "s3/rev1/mutants_proposed.json": "0bc162a3325cb27dd52fcf310e706d50d0ec1b20d0e3e181b1da8c25a8ab29d9",
+  "s3/rev1/MUTANTS_REVIEW.md": "aaebf6c25dedfcae792b784e5e1ec3ec2b500d62ae538081ee698d52d9b31ef1",
+  "mutants.json": "27935e4a7faa549aa4a9bf6669f14d59299dfe86f5ca5fadcb15e54ca815c875"
+ },
+ "code_sha256": {
+  "backend/app/answers/validator.py": "6c38f765bef7a65ab7b79a89dfa5c2f5503bbf14d601a8926c507f4f5fff165b",
+  "backend/app/answers/reference.py": "1c47ac3dddee98ff947fdc2f13cbbe914339d63562fcdab292fd37a798af6a64",
+  "backend/app/answers/input_format.py": "d6e73d7af0ca5e01f6883d6ed51e73e5764ad19f20d785d9d91c022f4fa63751",
+  "backend/app/answers/premise.py": "baef116ce39ef1f8ab5604147f9e3fba21d94b7067a9175da48e7e5305bb678e",
+  "backend/app/answers/sandbox.py": "2f0c719b3c1485b7cf9568396dfc2887b133f5ab0ddbdd0acb8945f7b4b6c610",
+  "backend/app/config.py": "4eb23687259c9b2885e5ba68e15b603e5525b7183938765fb95012e17611f482",
+  "backend/app/core/ollama_client.py": "e7646bc847b72ecd887bec9a5326c804bb6018e1a4a8e0f4d7c447c428d484f3",
+  "backend/app/ps8/methods.py": "6be54d388814b6501f264dfcb1c8ac0d6393d63883f578f7a3f6ef19cb057b5d",
+  "sandbox/runner.py": "fec953e86c76bd69e4687888fd29f10db6cb23819f8087711bb180bd049c10ab",
+  "scripts/e13_eval.py": "1158cfd93ccc7b8e3ea8951d0517880c969da0809c58670aaf3bd5c3b771d836"
+ },
+ "attempts_per_answer": 3,
+ "planned": {
+  "answers": 44,
+  "attempts": 132
+ },
+ "denominators": {
+  "primary": {
+   "W": {
+    "answers": 5,
+    "attempts": 15
+   },
+   "W_natural": {
+    "answers": 5,
+    "attempts": 15
+   },
+   "W_mutants": {
+    "answers": 0,
+    "attempts": 0
+   },
+   "C": {
+    "answers": 33,
+    "attempts": 99
+   }
+  },
+  "diagnostic": {
+   "answers": 0,
+   "attempts": 0
+  },
+  "excluded_debatable": {
+   "answers": 6,
+   "attempts": 18
+  },
+  "report_only": {
+   "answers": 0,
+   "attempts": 0
+  },
+  "total": {
+   "answers": 44,
+   "attempts": 132
+  },
+  "by_role_dataset_type": {
+   "C|R1-exec|natural|math|numerical": {
+    "answers": 8,
+    "attempts": 24
+   },
+   "C|R1-exec|natural|python|coding": {
+    "answers": 21,
+    "attempts": 63
+   },
+   "C|R1-exec|natural|sql|coding": {
+    "answers": 4,
+    "attempts": 12
+   },
+   "EXCLUDED|R1-exec|natural|python|coding": {
+    "answers": 5,
+    "attempts": 15
+   },
+   "EXCLUDED|R1-exec|natural|sql|coding": {
+    "answers": 1,
+    "attempts": 3
+   },
+   "W|R1-exec|natural|math|numerical": {
+    "answers": 1,
+    "attempts": 3
+   },
+   "W|R1-exec|natural|python|coding": {
+    "answers": 3,
+    "attempts": 9
+   },
+   "W|R1-exec|natural|sql|coding": {
+    "answers": 1,
+    "attempts": 3
+   }
+  }
+ },
+ "events": [
+  {
+   "started": "2026-12-18T08:27:52Z"
+  },
+  {
+   "completed": "2026-12-18T09:18:35Z",
+   "attempts": 132
+  }
+ ],
+ "real_checker": true,
+ "data_dir_sources_sha256": {
+  "data/audit_logs.json": "b61fd19b70ffc76f169d958c1917d696057660ee6175039e712706f0a955ab9e",
+  "data/demo/demo_scenario.json": "56ad3c44a326c61b4282fb6b5afd18fd2e359cb012baf32db29551c9b3e25f09",
+  "data/demo/problematic_responses.json": "7b70b4a43471f23a45e892d050fdce9186d0f1fc5cc9f012f02d43558a4371fd",
+  "data/question_bank.json": "aec4ab9db61a9f86e5aa168e9e2c8d42d49481fedd6447ef88dfaf376ee550f7",
+  "data/reference_corpus.json": "b3afd9c8e2712bc047428be5c1c806d6f401a52cbed7b2b58fc1047e262adbda",
+  "data/review_queue.json": "539d353d94bdaef6835a33aa61b1ce14e9b61d92ae2fabcec580c365c0633bc9",
+  "data/validation_report.json": "54843bdd8e69d074ae0d74814da0f2cdfd26f8b50273469a40bc97dc5750a64d"
+ },
+ "machine_start": {
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "hw_model": "Mac17,3",
+  "cpu": "Apple M5",
+  "memory_bytes": "17179869184",
+  "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24510563)\t95%; AC attached; not charging present: true",
+  "low_power_mode": "lowpowermode         0",
+  "python": "3.12.15"
+ },
+ "ollama": {
+  "host": "http://127.0.0.1:11434",
+  "version": "0.35.0",
+  "model": "qwen2.5-coder:7b",
+  "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+  "details": {
+   "parent_model": "",
+   "format": "gguf",
+   "family": "qwen2",
+   "families": [
+    "qwen2"
+   ],
+   "parameter_size": "7.6B",
+   "quantization_level": "Q4_K_M",
+   "context_length": 32768,
+   "embedding_length": 3584
+  },
+  "process_env": {
+   "OLLAMA_NUM_PARALLEL": "4"
+  }
+ },
+ "settings": {
+  "ollama_model": "qwen2.5-coder:7b",
+  "reference_model": "",
+  "reference_tiebreak_model": "",
+  "reference_temperature": 0.2,
+  "reference_max_attempts": 3,
+  "reference_seed": 7,
+  "answer_min_tests": 3,
+  "sandbox_image": "amypo-sandbox:2"
+ },
+ "machine_finish": {
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "hw_model": "Mac17,3",
+  "cpu": "Apple M5",
+  "memory_bytes": "17179869184",
+  "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24510563)\t95%; AC attached; not charging present: true",
+  "low_power_mode": "lowpowermode         0",
+  "python": "3.12.15"
+ }
+}

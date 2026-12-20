@@ -24,6 +24,7 @@ const PATHS = {
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   minus: 'M6 12h12',
   plus: 'M12 6v12M6 12h12',
+  assessment: 'M9 3.5h6v3H9zM8 5H5.5v15.5h13V5H16M8.5 13l2.3 2.3L15.5 10.6',
   history: 'M4 12a8 8 0 108-8 8 8 0 00-6.2 3M4 4v4h4M12 8v4l3 2',
 };
 

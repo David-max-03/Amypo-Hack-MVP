@@ -343,3 +343,79 @@ describe('Demo Mode', () => {
     expect(within(card).getAllByTestId('trace-attempt')).toHaveLength(2);
   });
 });
+
+describe('Review Queue and PS2 Verifier loading states', () => {
+  it('shows loading instead of "empty", then says when the filters hide every item', async () => {
+    const user = userEvent.setup();
+    let resolve;
+    api.reviewQueue.mockReturnValueOnce(new Promise((r) => { resolve = r; }));
+    render(<App pollMs={15} />);
+    await user.click(nav('Review Queue'));
+    expect(await screen.findByTestId('review-loading')).toBeInTheDocument();
+    expect(screen.queryByText('Review queue is empty.')).not.toBeInTheDocument();
+    resolve({ count: 1, items: [{ id: 'r_1', question: 'Explain a binary heap.', answer_key: 'A heap is a tree.', difficulty: 'medium',
+      subject_area: 'data_structures', review_reasons: ['PS2 could not ground the answer'], attempts: 1 }] });
+    expect(await screen.findByTestId('review-item')).toHaveTextContent('Explain a binary heap.');
+    await user.selectOptions(screen.getByLabelText('Domain'), 'algorithms');
+    expect(screen.queryByTestId('review-item')).not.toBeInTheDocument();
+    expect(screen.getByText('No review items match these filters (1 waiting in total).')).toBeInTheDocument();
+  });
+
+  it('shows the answer gate on a review item, so an unverified answer is visible before approval', async () => {
+    const user = userEvent.setup();
+    api.reviewQueue.mockResolvedValueOnce({ count: 1, items: [{ id: 'r_2', question: 'Sum a list of integers.', answer_key: 'def s(x): return sum(x)',
+      difficulty: 'easy', subject_area: 'data_structures', review_reasons: ['REVIEW: its answer could not be verified'], attempts: 1,
+      answer_validation: { status: 'UNVERIFIABLE', method: 'execution', failure_reason: 'the execution sandbox is unavailable' } }] });
+    render(<App pollMs={15} />);
+    await user.click(nav('Review Queue'));
+    const panel = await screen.findByTestId('review-answer');
+    expect(panel).toHaveAttribute('data-state', 'UNVERIFIABLE');
+    expect(panel).toHaveTextContent('Could not verify');
+    expect(panel).toHaveTextContent('the execution sandbox is unavailable');
+  });
+
+  it('keeps the answer status visible on a human-approved bank row', async () => {
+    const user = userEvent.setup();
+    api.questions.mockResolvedValueOnce({ count: 1, questions: [{ id: 'q_h1', question: 'Sum a list of integers.', answer_key: 'def s(x): return sum(x)',
+      domain: 'programming', difficulty: 'easy', decision: 'PASS', validation_status: 'approved by human reviewer', review_decision: 'approve',
+      attempts: 1, answer_validation: { status: 'UNVERIFIABLE', method: 'execution' } }] });
+    render(<App pollMs={15} />);
+    await user.click(nav('Question Bank'));
+    const row = await screen.findByTestId('bank-row');
+    expect(row).toHaveTextContent('Approved by reviewer');
+    expect(screen.getByTestId('bank-answer-status')).toHaveTextContent('answer unverifiable');
+  });
+
+  it('does not claim the PS2 inspector is empty while its reports are still loading', async () => {
+    const user = userEvent.setup();
+    let resolve;
+    api.validationReports.mockReturnValueOnce(new Promise((r) => { resolve = r; }));
+    render(<App pollMs={15} />);
+    await user.click(nav('PS2 Verifier'));
+    expect(await screen.findByTestId('ps2-loading')).toBeInTheDocument();
+    expect(screen.queryByText(/No PS2-checked candidates match/)).not.toBeInTheDocument();
+    resolve({ count: 1, reports: [report(1, 'PASS')] });
+    expect(await screen.findByTestId('ps2-detail')).toHaveTextContent('#q_1');
+  });
+});
+
+describe('PS8 variation count', () => {
+  it('lets the user request up to 60 variations and no more', async () => {
+    const user = userEvent.setup();
+    api.startJob.mockResolvedValue(job({ status: 'queued', current_stage: 'queued' }));
+    api.job.mockResolvedValue(job({ status: 'queued', current_stage: 'queued' }));
+    render(<App pollMs={15} />);
+    await ready();
+    const count = screen.getByLabelText('Candidate questions (count)');
+    expect(count).toHaveAttribute('max', '60');
+
+    await user.clear(count);
+    await user.type(count, '75');
+    await user.tab();                                                       // blur clamps to the limit
+    expect(count).toHaveValue(60);
+    expect(screen.getByRole('note')).toHaveTextContent(/Large runs take several minutes/);
+
+    await user.click(screen.getByTestId('generate-btn'));
+    expect(api.startJob).toHaveBeenCalledWith(expect.objectContaining({ count: 60 }));
+  });
+});

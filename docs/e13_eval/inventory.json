@@ -1,0 +1,213 @@
+{
+ "created_utc": "2026-12-18T07:25:06Z",
+ "step": "E1.3 S1 (M1_3_PLAN.md)",
+ "datasets": {
+  "r1_exec": {
+   "answers": 44,
+   "by_kind": {
+    "math": 9,
+    "python": 29,
+    "sql": 6
+   },
+   "by_question_type": {
+    "coding": 35,
+    "numerical": 9
+   },
+   "by_seed": {
+    "algorithms": 10,
+    "data_structures": 9,
+    "database": 6,
+    "mathematics": 9,
+    "programming": 10
+   },
+   "by_current_route": {
+    "math": 9,
+    "python": 29,
+    "sql": 6
+   },
+   "by_set": {
+    "main": 24,
+    "heldout": 20
+   },
+   "listed_test_cases_stored": 0,
+   "phase21_listed_tests_checked_not_recoverable": 35
+  },
+  "r1_report": {
+   "answers": 43,
+   "by_kind": {
+    "explanation": 35,
+    "html_css": 8
+   },
+   "by_question_type": {
+    "coding": 8,
+    "descriptive": 31,
+    "short_answer": 4
+   },
+   "by_seed": {
+    "ai_ml": 10,
+    "computer_networks": 8,
+    "operating_systems": 9,
+    "software_engineering": 8,
+    "web_development": 8
+   },
+   "by_current_route": {
+    "explanation": 35,
+    "other:HTML/CSS": 8
+   }
+  },
+  "r1_skipped": {
+   "answers": 13,
+   "not_extracted_as_dataset": true,
+   "items": [
+    {
+     "id": "r1-main-data_structures-4",
+     "seed_key": "data_structures",
+     "question_type": "coding",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-main-operating_systems-1",
+     "seed_key": "operating_systems",
+     "question_type": "descriptive",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-main-computer_networks-0",
+     "seed_key": "computer_networks",
+     "question_type": "descriptive",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-main-software_engineering-0",
+     "seed_key": "software_engineering",
+     "question_type": "short_answer",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-heldout-database-0",
+     "seed_key": "database",
+     "question_type": "coding",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-heldout-database-2",
+     "seed_key": "database",
+     "question_type": "coding",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-heldout-database-3",
+     "seed_key": "database",
+     "question_type": "coding",
+     "phase21_status": "SKIPPED",
+     "reason": "the question's premise is false: the query the question calls wrong passes all 3 checks against an independent reference - it contains no error"
+    },
+    {
+     "id": "r1-heldout-database-4",
+     "seed_key": "database",
+     "question_type": "coding",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-heldout-computer_networks-2",
+     "seed_key": "computer_networks",
+     "question_type": "descriptive",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-heldout-web_development-2",
+     "seed_key": "web_development",
+     "question_type": "coding",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-heldout-web_development-4",
+     "seed_key": "web_development",
+     "question_type": "coding",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-heldout-software_engineering-2",
+     "seed_key": "software_engineering",
+     "question_type": "descriptive",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    },
+    {
+     "id": "r1-heldout-mathematics-0",
+     "seed_key": "mathematics",
+     "question_type": "numerical",
+     "phase21_status": "SKIPPED",
+     "reason": "the question failed validation, so its answer was not checked"
+    }
+   ]
+  },
+  "r2": {
+   "answers": 43,
+   "by_run": {
+    "20261217T051833Z_count10_b_eb": 7,
+    "20261217T052833Z_count15_b_eb": 10,
+    "20261217T061017Z_count30_eb": 26
+   },
+   "by_question_type": {
+    "coding": 43
+   },
+   "listed_test_cases": 86
+  }
+ },
+ "verification_attempts_planned": {
+  "r1_exec": 132,
+  "r1_report": 43,
+  "r2": 129
+ },
+ "duplicates": {
+  "r2_vs_19_exact": [],
+  "r2_vs_19_normalised": [],
+  "r2_within_exact": [],
+  "r2_within_normalised": [],
+  "r2_answer_keys_identical_to_19": [],
+  "max_token_jaccard_r2_vs_19": 0.667,
+  "max_token_jaccard_within_r2": 0.793,
+  "note": "exact and whitespace/case-normalised text comparison; token Jaccard is reported as a lexical indicator only (no embedding model was run)"
+ },
+ "route_mismatches_r1": [],
+ "sources_sha256_before": {
+  "docs/answer_eval/main_answers_on_20261004T175712Z.json": "4155cd3ae339c6021f8f5c24ed785e0c9914b833f296662bbec9e00080570b86",
+  "docs/answer_eval/heldout_answers_on_20261004T185510Z.json": "4e2b94e93c59211ef604bb67f5a9a2379a5baefc156f5eb366ca768eec0e1e21",
+  "docs/ps8_eval/20261217T051833Z_count10_b_eb/response.json": "0497a29f73900db0bf4c548eddbbe4d0b0a9218a9b576c5a6d9564c4f053f1af",
+  "docs/ps8_eval/20261217T051833Z_count10_b_eb/manifest.json": "2ed0ad764da663695a6c6b40aa8ebde4973b725db0c910d3d143dd962e11712b",
+  "docs/ps8_eval/20261217T052833Z_count15_b_eb/response.json": "aa62777e8cb13ae54b3608d0b81aac77a7b7e9a4322b0e67897cca37c387b590",
+  "docs/ps8_eval/20261217T052833Z_count15_b_eb/manifest.json": "8e66248865ecd883e1377ebe5272c83f8f5ef4d3229988d32277882a8f9bb627",
+  "docs/ps8_eval/20261217T061017Z_count30_eb/response.json": "c907951403d157c453a4d0d131fddeb12fdd280379b609598d075508a0758e75",
+  "docs/ps8_eval/20261217T061017Z_count30_eb/manifest.json": "c8d23c5767baee6a27219d9a57fb4eba5f83c8f6fc80f3916b2a60c597c02f5f",
+  "docs/ps8_eval/20261217T050406Z_count10_a_eb/response.json": "b3b245bd6631f9c49d60bc4a238b6ba677388d63bb93fc8f2b0a759c82bb6edf",
+  "docs/ps8_eval/20261217T050406Z_count10_a_eb/manifest.json": "1abcf238be8156fc909e116058ab08e347bc74a87cef96297878ff3b6f348a14",
+  "docs/ps8_eval/20261217T051006Z_count15_a_eb/response.json": "4678bfec5e2780cf1569854618bbe9996b590cb46e5cfb0a8b895f0764b2247d",
+  "docs/ps8_eval/20261217T051006Z_count15_a_eb/manifest.json": "dec288b68ea59c0ca45474b16e6757582164a8aeb3e8a744f22f566f8aaeb1fe"
+ },
+ "sources_sha256_after": {
+  "docs/answer_eval/main_answers_on_20261004T175712Z.json": "4155cd3ae339c6021f8f5c24ed785e0c9914b833f296662bbec9e00080570b86",
+  "docs/answer_eval/heldout_answers_on_20261004T185510Z.json": "4e2b94e93c59211ef604bb67f5a9a2379a5baefc156f5eb366ca768eec0e1e21",
+  "docs/ps8_eval/20261217T051833Z_count10_b_eb/response.json": "0497a29f73900db0bf4c548eddbbe4d0b0a9218a9b576c5a6d9564c4f053f1af",
+  "docs/ps8_eval/20261217T051833Z_count10_b_eb/manifest.json": "2ed0ad764da663695a6c6b40aa8ebde4973b725db0c910d3d143dd962e11712b",
+  "docs/ps8_eval/20261217T052833Z_count15_b_eb/response.json": "aa62777e8cb13ae54b3608d0b81aac77a7b7e9a4322b0e67897cca37c387b590",
+  "docs/ps8_eval/20261217T052833Z_count15_b_eb/manifest.json": "8e66248865ecd883e1377ebe5272c83f8f5ef4d3229988d32277882a8f9bb627",
+  "docs/ps8_eval/20261217T061017Z_count30_eb/response.json": "c907951403d157c453a4d0d131fddeb12fdd280379b609598d075508a0758e75",
+  "docs/ps8_eval/20261217T061017Z_count30_eb/manifest.json": "c8d23c5767baee6a27219d9a57fb4eba5f83c8f6fc80f3916b2a60c597c02f5f",
+  "docs/ps8_eval/20261217T050406Z_count10_a_eb/response.json": "b3b245bd6631f9c49d60bc4a238b6ba677388d63bb93fc8f2b0a759c82bb6edf",
+  "docs/ps8_eval/20261217T050406Z_count10_a_eb/manifest.json": "1abcf238be8156fc909e116058ab08e347bc74a87cef96297878ff3b6f348a14",
+  "docs/ps8_eval/20261217T051006Z_count15_a_eb/response.json": "4678bfec5e2780cf1569854618bbe9996b590cb46e5cfb0a8b895f0764b2247d",
+  "docs/ps8_eval/20261217T051006Z_count15_a_eb/manifest.json": "dec288b68ea59c0ca45474b16e6757582164a8aeb3e8a744f22f566f8aaeb1fe"
+ },
+ "sources_unchanged": true
+}

@@ -86,8 +86,13 @@ def score(
     *,
     claims: list[Claim] | None = None,
     answer_text: str | None = None,
+    fabricated_references: list | None = None,
 ) -> ScoringResult:
-    """Produce the reliability score, confidence and verdict."""
+    """Produce the reliability score, confidence and verdict.
+
+    `fabricated_references` are the citation claims hallucination_detector.fabricated_references
+    found: a precise figure attributed to a named source no trusted source confirms."""
+    fabricated_references = fabricated_references or []
     grounding, supported_count, checkable_count = _source_grounding(verifications)
     consistency = _factual_consistency(verifications)
     non_hallucination = 1.0 - hallucination_probability
@@ -116,6 +121,15 @@ def score(
         reliability = contradiction_reliability_cap()
         contradiction_capped = True
 
+    # A fabricated reference - a precise figure attributed to a named source that neither
+    # the corpus nor the supplied source context confirms - caps the score inside the
+    # fabricated band, for the same reason as a contradiction: the verdict and the score
+    # must not disagree.
+    fabrication_capped = False
+    if fabricated_references and reliability > fabricated_reliability_cap():
+        reliability = fabricated_reliability_cap()
+        fabrication_capped = True
+
     # Confidence is about how much evidence we had, not how good the answer was.
     # A verdict drawn from two claims deserves less confidence than one from ten.
     evidence_breadth = min(1.0, checkable_count / 5.0) if checkable_count else 0.2
@@ -132,6 +146,7 @@ def score(
         supported_count=supported_count,
         checkable_count=checkable_count,
         hallucination_probability=hallucination_probability,
+        fabricated_references=len(fabricated_references),
     )
 
     reasons = _build_reasons(
@@ -143,7 +158,26 @@ def score(
             f"reliability capped at {reliability:.2f} because {len(contradictions)} "
             "contradiction(s) were detected - contradicted content cannot score as reliable",
         )
+    for v in fabricated_references:
+        reasons.insert(
+            0,
+            f"fabricated reference: \"{v.claim.text[:160]}\" attributes a precise figure to a "
+            "named source that no trusted source (the local reference corpus or the supplied "
+            f"source context) confirms or mentions ({v.status.replace('_', ' ')})",
+        )
+    if fabrication_capped:
+        reasons.insert(
+            0,
+            f"reliability capped at {reliability:.2f} because {len(fabricated_references)} "
+            "fabricated reference(s) were detected",
+        )
     recommendations = _build_recommendations(verdict, sub_scores, contradictions, checkable_count)
+    if fabricated_references:
+        recommendations.insert(
+            0,
+            "Remove the fabricated reference(s) and their figures, or supply the cited source "
+            "in source_context so it can be checked, then re-verify.",
+        )
 
     return ScoringResult(
         reliability_score=reliability,
@@ -158,6 +192,11 @@ def score(
 def contradiction_reliability_cap() -> float:
     """Highest score a contradicted response may have: just inside the misleading band."""
     return round(settings.verdict_partially_reliable_min - 0.01, 4)
+
+
+def fabricated_reliability_cap() -> float:
+    """Highest score a response with a fabricated reference may have: inside the fabricated band."""
+    return round(settings.verdict_misleading_min - 0.01, 4)
 
 
 def verdict_for_score(reliability: float) -> str:
@@ -178,6 +217,7 @@ def _classify(
     supported_count: int,
     checkable_count: int,
     hallucination_probability: float,
+    fabricated_references: int = 0,
 ) -> str:
     """Map the numbers onto one of PS2's five verdicts.
 
@@ -189,9 +229,11 @@ def _classify(
 
     # Evidence-based exception: almost nothing could be grounded either way and nothing
     # conflicts, so the honest verdict is "unverifiable" (-> human review), not a
-    # score band. Contradicted responses never take this path.
+    # score band. Contradicted responses never take this path, and neither do responses
+    # with a fabricated reference: that is positive evidence, not an absence of it.
     if (
         not contradictions
+        and not fabricated_references
         and checkable_count > 0
         and supported_ratio <= settings.unverifiable_max_supported_ratio
         and hallucination_probability < 0.6
@@ -199,7 +241,8 @@ def _classify(
         return "unverifiable"
 
     # Otherwise the verdict is read from the score alone. Contradictions have already
-    # capped the score, so they land in "misleading" (or "fabricated") through here.
+    # capped the score, so they land in "misleading" (or "fabricated") through here; a
+    # fabricated reference has capped it inside the "fabricated" band.
     return verdict_for_score(reliability)
 
 

@@ -38,6 +38,7 @@ from ..core.entailment import entailment
 from ..core.storage import read_json
 from ..core.text_utils import content_tokens, keyword_grounding, light_stem, split_sentences
 from ..schemas import Claim, EvidenceItem
+from .response_analyzer import _CITATION_RE
 
 logger = logging.getLogger(__name__)
 
@@ -120,13 +121,15 @@ class ClaimVerification:
 
 _CHECKABLE = {"factual", "answer", "citation"}
 _BIG_O_RE = re.compile(r"o\(\s*([^)]{1,20}?)\s*\)", re.I)
-_NUMBER_RE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
+# A number with thousands separators ("299,792,458") is ONE number: read digit group by
+# digit group, "300,000 km" and "150,000 km" both committed to "000" and looked alike.
+_NUMBER_RE = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{3})+(?![\d,])(?:\.\d+)?|(?<![\w.])\d+(?:\.\d+)?")
 
 
 def _specifics(text: str) -> tuple[set[str], set[str]]:
     """(Big-O terms, other numbers) a sentence commits to."""
     big_o = {re.sub(r"[\s*]", "", m.lower()) for m in _BIG_O_RE.findall(text)}
-    return big_o, set(_NUMBER_RE.findall(_BIG_O_RE.sub(" ", text)))
+    return big_o, {n.replace(",", "") for n in _NUMBER_RE.findall(_BIG_O_RE.sub(" ", text))}
 
 
 def _states_the_same_specifics(claim: str, sentence: str) -> bool:
@@ -135,6 +138,75 @@ def _states_the_same_specifics(claim: str, sentence: str) -> bool:
     claim_o, claim_n = _specifics(claim)
     sent_o, sent_n = _specifics(sentence)
     return claim_o <= sent_o and claim_n <= sent_n
+
+
+def _words(text: str) -> set[str]:
+    """Stemmed content words, without numbers or complexity terms."""
+    return {light_stem(t) for t in content_tokens(_BIG_O_RE.sub(" ", text)) if not any(ch.isdigit() for ch in t)}
+
+
+def _numeric_contradiction_is_about_the_claim(claim: str, sentence: str) -> bool:
+    """The entailment model calls almost any pair of sentences with different numbers a
+    contradiction: "Water freezes at 0 degrees Celsius" against "Water ... boils at 100
+    degrees Celsius" scored 0.99. When the two state different specifics, the
+    contradiction is only about the claim if, apart from the specifics, one statement is
+    contained in the other - the number is then the only thing that differs."""
+    if _states_the_same_specifics(claim, sentence):
+        return True
+    wc, ws = _words(claim), _words(sentence)
+    return bool(wc and ws) and (wc <= ws or ws <= wc)
+
+
+# "The mean is less sensitive to outliers than the median" and "The median is more robust
+# to outliers than the mean" compare the same two things in the opposite order. Whether
+# that agrees depends on what the two comparatives mean, which the entailment model gets
+# wrong (it scored this false claim as entailed at 0.92).
+_THAN_RE = re.compile(r"\bthan\b", re.I)
+
+
+def _compared(text: str) -> tuple[str, set[str]] | None:
+    """(subject, {things it is compared with}) for an "A ... than B" statement, else None."""
+    parts = _THAN_RE.split(text, maxsplit=1)
+    if len(parts) != 2:
+        return None
+    left, right = content_tokens(parts[0]), content_tokens(re.split(r"[,.;:]|\bbecause\b", parts[1])[0])
+    if not left or not right:
+        return None
+    return light_stem(left[0]), {light_stem(t) for t in right}
+
+
+def _swapped_comparison(claim: str, sentence: str) -> bool:
+    """Do the claim and the sentence compare the same two things in the opposite order?"""
+    a, b = _compared(claim), _compared(sentence)
+    if a is None or b is None:
+        return False
+    (subj_a, objs_a), (subj_b, objs_b) = a, b
+    return subj_a != subj_b and subj_a in objs_b and subj_b in objs_a
+
+
+# A corpus sentence that opens with a pronoun ("It lowers blood glucose ...") is about the
+# subject of the sentence before it. Read on its own it has no subject, so it was never
+# chosen as evidence about that subject - and "Insulin raises blood glucose" was never
+# compared with the sentence that says the opposite. The pronoun is replaced by the earlier
+# sentence's subject when that subject is unambiguous ("Insulin is a hormone ...");
+# otherwise the sentence is left as it is. The earlier sentence itself is NOT prepended:
+# given both, the model entailed "the library opens on Sundays" from "opens at 9 am".
+_PRONOUN_LEAD_RE = re.compile(r"^(?:It|They)\b(?!\s+(?:is|are)\s+(?:not\s+)?(?:possible|important|common|necessary|useful|likely)\b)")
+_SUBJECT_NP_RE = re.compile(r"^((?:(?:The|A|An)\s+)?[A-Z][\w'-]*(?:\s+[a-z][\w'-]*){0,3}?)\s+(?:is|are|was|were|has|have)\b")
+
+
+def _resolved_sentences(text: str) -> list[str]:
+    out: list[str] = []
+    subject: str | None = None
+    for sentence in split_sentences(text):
+        lead = _PRONOUN_LEAD_RE.match(sentence)
+        if lead and subject:
+            out.append(subject + sentence[lead.end():])
+            continue
+        out.append(sentence)
+        m = _SUBJECT_NP_RE.match(sentence)
+        subject = m.group(1) if m else None
+    return out
 
 
 def _judge_by_entailment(
@@ -148,7 +220,7 @@ def _judge_by_entailment(
     """
     from .contradiction import complexity_conflict  # local import avoids a cycle
 
-    pool = [(e, sent) for e in entries if e is not None for sent in split_sentences(e.text)]
+    pool = [(e, sent) for e in entries if e is not None for sent in _resolved_sentences(e.text)]
     tokens = content_tokens(claim.text)
     if not pool or not tokens:
         return None
@@ -189,8 +261,14 @@ def _judge_by_entailment(
         # enough to the claim cannot confirm it, whatever the model says.
         if ent >= threshold and r[2] >= settings.claim_support_threshold
         and _states_the_same_specifics(claim.text, r[1])
+        and not _swapped_comparison(claim.text, r[1])
     ]
-    opposing = [(r, con) for r, (_ent, con) in zip(read, scores) if con >= threshold]
+    opposing = [
+        (r, con) for r, (_ent, con) in zip(read, scores)
+        if con >= threshold
+        and not _swapped_comparison(claim.text, r[1])
+        and _numeric_contradiction_is_about_the_claim(claim.text, r[1])
+    ]
     has_complexity = bool(_BIG_O_RE.search(claim.text))
 
     if has_complexity:
@@ -276,6 +354,45 @@ def _candidate_pool(
     return texts, origins
 
 
+# A citation claim is judged on what it says, not on its citation markup: "(Codd, 1970)",
+# "[3]" and "according to RFC 793," carry no content the corpus can confirm, and left in
+# they lowered the similarity and confused the entailment model, so a false claim with a
+# citation attached ("Newton's second law states that force equals mass times velocity
+# (Newton, 1687)") was never compared properly. And the citation itself is only confirmed
+# when a trusted source names the cited work: a confirmed claim with an unknown citation
+# stays "partially supported", never "supported".
+_CITATION_LEAD_RE = re.compile(r"^(?:according to|as (?:stated|reported|shown|documented) (?:in|by)|per)\s+(?:the\s+)?", re.I)
+_NAME_RE = re.compile(r"[A-Za-z][A-Za-z-]{2,}(?:'s)?(?:\s+\d{2,5})?")
+_NOT_A_NAME = {"the", "and", "according", "stated", "reported", "shown", "documented", "per", "standard",
+               "standards", "specification", "specifications", "guideline", "guidelines"}
+
+
+def _without_citations(text: str) -> str:
+    stripped = _CITATION_RE.sub(" ", text)
+    stripped = re.sub(r"\s+([,.;:])", r"\1", re.sub(r"\s+", " ", stripped))
+    stripped = re.sub(r"[,;:]+(?=[.!?]|$)", "", stripped).strip(" ,;:")
+    return stripped[0].upper() + stripped[1:] if stripped else stripped
+
+
+def _cited_names(text: str) -> list[str]:
+    """The lower-cased name each citation in `text` gives ("codd", "rfc 791"); "" for a
+    citation that names nothing ("[3]")."""
+    names = []
+    for m in _CITATION_RE.finditer(text):
+        body = _CITATION_LEAD_RE.sub("", m.group(0).strip("()[] "))
+        found = [w for w in _NAME_RE.findall(body) if w.split()[0].lower().removesuffix("'s") not in _NOT_A_NAME]
+        names.append(found[0].lower().replace("'s", "") if found else "")
+    return names
+
+
+def _citations_known(text: str, origins: list[CorpusEntry | None]) -> bool:
+    names = _cited_names(text)
+    if not names or not all(names):
+        return False
+    trusted = " ".join(f"{o.source} {o.text}".lower() for o in origins if o is not None)
+    return all(re.search(rf"\b{re.escape(name)}\b", trusted) for name in names)
+
+
 def verify_claim(
     claim: Claim,
     *,
@@ -284,6 +401,17 @@ def verify_claim(
 ) -> ClaimVerification:
     """Ground one claim against the corpus using similarity AND keyword overlap."""
     texts, origins = _candidate_pool(domain, extra_context)
+    if claim.claim_type == "citation":
+        content = _without_citations(claim.text)
+        if content != claim.text and len(content_tokens(content)) >= 2:
+            result = verify_claim(claim.model_copy(update={"text": content}), domain=domain,
+                                  extra_context=extra_context)
+            result.claim = claim
+            if result.status == "supported" and not _citations_known(claim.text, origins):
+                result.status = "partially_supported"
+                result.detail = (f"{result.detail}; but the cited source is not named by any trusted source, "
+                                 "so the citation itself is not confirmed")
+            return result
 
     if not texts:
         return ClaimVerification(

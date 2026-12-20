@@ -1,0 +1,657 @@
+{
+"[0] r2-q_d05827a32c": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[1] r2-q_eb64833b89": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[2] r2-q_a6e2807351": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[3] r2-q_1f496cdb43": {
+"cases": 34,
+"wrong_output": [
+[
+2,
+"expected first 3 [(2,), (1,)]",
+"got first 3 [(1,), (2,)]"
+],
+[
+5,
+"expected first 3 [(5,), (4,), (3,)]",
+"got first 3 [(1,), (2,), (3,)]"
+],
+[
+23,
+"expected first 3 [(32,), (31,), (30,)]",
+"got first 3 [(10,), (11,), (12,)]"
+]
+],
+"errors": [],
+"mutated_original": 0,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[4] r2-q_21bd461d88": {
+"cases": 34,
+"wrong_output": [
+[
+2,
+"expected first 3 [(2,), (1,)]",
+"got first 3 [(1,), (2,)]"
+],
+[
+5,
+"expected first 3 [(5,), (4,), (3,)]",
+"got first 3 [(1,), (2,), (3,)]"
+],
+[
+23,
+"expected first 3 [(32,), (31,), (30,)]",
+"got first 3 [(10,), (11,), (12,)]"
+]
+],
+"errors": [],
+"mutated_original": 0,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[5] r2-q_b080dbf39e": {
+"load_error": "TypeError: Node.__init__() takes 2 positional arguments but 3 were given",
+"entry": "reverse_linked_list",
+"ptr": "next",
+"node_class": "Node",
+"undefined_names_used": []
+},
+"[6] r2-q_f42f319e46": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_tasks",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[7] r2-q_21968643ad": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_user_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[8] r2-q_75e0ddcd40": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[9] r2-q_68132bb2a1": {
+"cases": 34,
+"wrong_output": [],
+"errors": [
+[
+0,
+"IndexError: pop from empty list"
+]
+],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list",
+"ptr": "next",
+"node_class": "Node",
+"undefined_names_used": []
+},
+"[10] r2-q_6d69508f0d": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[11] r2-q_b5b70981c9": {
+"cases": 34,
+"wrong_output": [],
+"errors": [
+[
+0,
+"IndexError: pop from empty list"
+]
+],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_timeline",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[12] r2-q_b4b7cf57ea": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_tasks",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[13] r2-q_60cee3139d": {
+"cases": 34,
+"wrong_output": [],
+"errors": [
+[
+1,
+"NameError: name 'ListNode' is not defined"
+],
+[
+2,
+"NameError: name 'ListNode' is not defined"
+],
+[
+5,
+"NameError: name 'ListNode' is not defined"
+]
+],
+"mutated_original": 0,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": [
+"ListNode"
+]
+},
+"[14] r2-q_c6e5806c04": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_emails",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[15] r2-q_c6038c4b0b": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_activities",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[16] r2-q_5d9efa308d": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_books",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[17] r2-q_e9de53dc5d": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list",
+"ptr": "next_node",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[18] r2-q_155fe2fe73": {
+"extract": "no Python code that parses"
+},
+"[19] r2-q_bed1d7f109": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_transactions",
+"ptr": "next_node",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[20] r2-q_9bd00baf39": {
+"cases": 34,
+"wrong_output": [
+[
+2,
+"expected first 3 [(2,), (1,)]",
+"got first 3 [(1,), (2,)]"
+],
+[
+5,
+"expected first 3 [(5,), (4,), (3,)]",
+"got first 3 [(1,), (2,), (3,)]"
+],
+[
+23,
+"expected first 3 [(32,), (31,), (30,)]",
+"got first 3 [(10,), (11,), (12,)]"
+]
+],
+"errors": [],
+"mutated_original": 0,
+"returns_new_nodes": 0,
+"entry": "reverse_stack",
+"ptr": "next_node",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[21] r2-q_20dcb207ba": {
+"cases": 34,
+"wrong_output": [],
+"errors": [
+[
+1,
+"AttributeError: 'Node' object has no attribute 'next'"
+],
+[
+2,
+"AttributeError: 'Node' object has no attribute 'next'"
+],
+[
+5,
+"AttributeError: 'Node' object has no attribute 'next'"
+]
+],
+"mutated_original": 0,
+"returns_new_nodes": 0,
+"entry": "reverse_transactions",
+"ptr": "next_node",
+"node_class": "Node",
+"undefined_names_used": []
+},
+"[22] r2-q_f99ed1735b": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_tasks",
+"ptr": "next_task",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[23] r2-q_bc91280ccd": {
+"cases": 34,
+"wrong_output": [],
+"errors": [
+[
+1,
+"NameError: name 'ListNode' is not defined"
+],
+[
+2,
+"NameError: name 'ListNode' is not defined"
+],
+[
+5,
+"NameError: name 'ListNode' is not defined"
+]
+],
+"mutated_original": 0,
+"returns_new_nodes": 0,
+"entry": "reverse_sessions",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": [
+"ListNode"
+]
+},
+"[24] r2-q_0feb8830dd": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_books",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[25] r2-q_9d0b543968": {
+"load_error": "NameError: name 'CommandNode' is not defined",
+"entry": "reverse_command_queue",
+"ptr": "next_command",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[26] r2-q_b6a3571ad8": {
+"cases": 34,
+"wrong_output": [
+[
+2,
+"expected first 3 [(2, 'f1_2'), (1, 'f1_1')]",
+"got first 3 [(2, 'f1_2')]"
+],
+[
+5,
+"expected first 3 [(5, 'f1_5'), (4, 'f1_4'), (3, 'f1_3')]",
+"got first 3 [(5, 'f1_5')]"
+],
+[
+23,
+"expected first 3 [(32, 'f1_32'), (31, 'f1_31'), (30, 'f1_30')]",
+"got first 3 [(32, 'f1_32')]"
+]
+],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_student_records",
+"ptr": "next_record",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[27] r2-q_816f0da0ee": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_travel_packages",
+"ptr": "next_package",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[28] r2-q_39c264db2a": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_assignments",
+"ptr": "next_assignment",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[29] r2-q_f3d14bbe8e": {
+"cases": 34,
+"wrong_output": [
+[
+1,
+"expected first 3 [(1, 'f1_1')]",
+"got first 3 [(1, None)]"
+],
+[
+2,
+"expected first 3 [(2, 'f1_2'), (1, 'f1_1')]",
+"got first 3 [(1, None), (2, None)]"
+],
+[
+5,
+"expected first 3 [(5, 'f1_5'), (4, 'f1_4'), (3, 'f1_3')]",
+"got first 3 [(1, None), (2, None), (3, None)]"
+]
+],
+"errors": [],
+"mutated_original": 0,
+"returns_new_nodes": 33,
+"entry": "reverse_orders",
+"ptr": "next_order",
+"node_class": "OrderNode (from question)",
+"undefined_names_used": []
+},
+"[30] r2-q_b5812e25e2": {
+"cases": 34,
+"wrong_output": [
+[
+0,
+"expected first 3 []",
+"got first 3 [\"returned a tuple: 'NoneType'\"]"
+],
+[
+1,
+"expected first 3 [(1, 'f1_1', 'f2_1')]",
+"got first 3 [\"returned a tuple: 'Flex'\"]"
+],
+[
+2,
+"expected first 3 [(2, 'f1_2', 'f2_2'), (1, 'f1_1', 'f2_1')]",
+"got first 3 [\"returned a tuple: 'Flex'\"]"
+]
+],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_viewing_records",
+"ptr": "next_record",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[31] r2-q_aca8047949": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 0,
+"returns_new_nodes": 33,
+"entry": "reverse_transactions",
+"ptr": "next_transaction",
+"node_class": "TransactionNode (from question)",
+"undefined_names_used": []
+},
+"[32] r2-q_a16f0ae268": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_student_list",
+"ptr": "next_student",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[33] r2-q_53c1358f55": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_truck_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[34] r2-q_1dc3dff7b8": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list_by_duration",
+"ptr": "next_song",
+"node_class": "SongNode (from question)",
+"undefined_names_used": []
+},
+"[35] r2-q_1f5b130ffc": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_books",
+"ptr": "next_book",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[36] r2-q_2c6be3df43": {
+"cases": 34,
+"wrong_output": [],
+"errors": [
+[
+0,
+"UnboundLocalError: cannot access local variable 'new_head' where it is not associated with a value"
+],
+[
+1,
+"UnboundLocalError: cannot access local variable 'new_head' where it is not associated with a value"
+],
+[
+2,
+"UnboundLocalError: cannot access local variable 'new_head' where it is not associated with a value"
+]
+],
+"mutated_original": 0,
+"returns_new_nodes": 0,
+"entry": "reverse_book_queue",
+"ptr": "next_book",
+"node_class": "BookNode (from question)",
+"undefined_names_used": []
+},
+"[37] r2-q_a073372d5a": {
+"cases": 34,
+"wrong_output": [
+[
+2,
+"expected first 3 [(2, 'f1_2'), (1, 'f1_1')]",
+"got first 3 [(1, 'f1_1'), (2, 'f1_2')]"
+],
+[
+5,
+"expected first 3 [(5, 'f1_5'), (4, 'f1_4'), (3, 'f1_3')]",
+"got first 3 [(1, 'f1_1'), (2, 'f1_2'), (3, 'f1_3')]"
+],
+[
+23,
+"expected first 3 [(32, 'f1_32'), (31, 'f1_31'), (30, 'f1_30')]",
+"got first 3 [(10, 'f1_10'), (11, 'f1_11'), (12, 'f1_12')]"
+]
+],
+"errors": [],
+"mutated_original": 0,
+"returns_new_nodes": 0,
+"entry": "reverse_borrowing_history",
+"ptr": "next_entry",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[38] r2-q_1d912d5e37": {
+"cases": 34,
+"wrong_output": [],
+"errors": [
+[
+1,
+"NameError: name 'ListNode' is not defined"
+],
+[
+2,
+"NameError: name 'ListNode' is not defined"
+],
+[
+5,
+"NameError: name 'ListNode' is not defined"
+]
+],
+"mutated_original": 0,
+"returns_new_nodes": 0,
+"entry": "reverse_linked_list",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": [
+"ListNode"
+]
+},
+"[39] r2-q_3ada2b2aae": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_reviews",
+"ptr": "next_review",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[40] r2-q_7950abf864": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_tasks",
+"ptr": "next_task",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[41] r2-q_e888bbf9e1": {
+"cases": 34,
+"wrong_output": [],
+"errors": [
+[
+0,
+"IndexError: pop from empty list"
+]
+],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_routes",
+"ptr": "next",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+},
+"[42] r2-q_fe871f3edd": {
+"cases": 34,
+"wrong_output": [],
+"errors": [],
+"mutated_original": 32,
+"returns_new_nodes": 0,
+"entry": "reverse_post_list",
+"ptr": "next_post",
+"node_class": "Flex (harness)",
+"undefined_names_used": []
+}
+}

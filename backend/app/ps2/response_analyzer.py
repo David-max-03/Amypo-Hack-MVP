@@ -367,6 +367,65 @@ def classify_claim(sentence: str) -> str:
     return "inference"
 
 
+# Free text (/verify) only. A value judgement with no "I think": evaluative words that no
+# fact can settle. Kept narrow - an opinion is not checked, so a word that also appears in
+# factual statements would exempt real errors.
+_OPINION_UNMARKED_RE = re.compile(
+    r"\b(?:overrated|underrated|enjoyable|boring|annoying|nicer|nicest|prettier|a waste of time|"
+    r"reads? better|more readable|less readable|"
+    r"(?:the )?(?:best|worst) (?:language|editor|framework|tool|library|choice|option)s?)\b",
+    re.I,
+)
+# A premise set up by a hypothetical imperative at the start: "Say the table holds ten
+# million rows.", "Treat the graph as undirected.", "Take n to be the number of nodes."
+_ASSUMPTION_LEAD_RE = re.compile(
+    r"^\s*(?:say|suppose|assume|imagine|pretend|let|consider|treat|take)\b"
+    r"|^\s*for (?:this|the purposes? of this|the sake of this) (?:analysis|exercise|example|problem|discussion)\b",
+    re.I,
+)
+# A conclusion drawn in the same sentence without "therefore": "X, so Y", "..., meaning Y",
+# "probably", "suggests". Not "likely": "Overfitting is more likely with a complex model"
+# is a statement of fact.
+_INFERENCE_UNMARKED_RE = re.compile(
+    r",\s*so\b|\bmeaning\b|\bprobably\b|\bsuggests?\b|\bimpl(?:ies|ying)\b",
+    re.I,
+)
+
+# A sentence that could be code or a formula is not a plain declarative statement.
+_CODEISH_RE = re.compile(r"[`(){}\[\]=<>]")
+
+
+def classify_response_sentence(sentence: str) -> str:
+    """Label one sentence of free text sent to /verify.
+
+    `classify_claim` files a sentence whose verb is not on `_FACTUAL_HINT_RE` under
+    "inference", and inferences are never checked against the corpus. So "Insulin raises
+    blood glucose." (false) and "Insulin lowers blood glucose." (true) came back with the
+    same verdict, neither of them checked. A complete declarative sentence with no
+    conclusion marker is an assertion, so it is checked - the rule the answer-key path
+    (`classify_answer_sentence`) already applies. Explicit opinions, assumptions,
+    citations, answers and marked inferences keep their labels.
+    """
+    label = classify_claim(sentence)
+    if label in {"factual", "inference"}:
+        # Kinds of statement that carry no marker word from the lists above.
+        if _OPINION_UNMARKED_RE.search(sentence):
+            return "opinion"
+        if _ASSUMPTION_LEAD_RE.match(sentence):
+            return "assumption"
+        if _INFERENCE_UNMARKED_RE.search(sentence):
+            return "inference"
+    if (
+        label == "inference"
+        and not _INFERENCE_RE.search(sentence)
+        and not sentence.rstrip().endswith("?")
+        and len(content_tokens(sentence)) >= 3
+        and not _CODEISH_RE.search(sentence)
+    ):
+        return "factual"
+    return label
+
+
 def extract_claims(
     text: str, *, question_end: int | None = None, code_answer: bool = False
 ) -> list[Claim]:
@@ -402,7 +461,7 @@ def extract_claims(
             Claim(
                 text=sentence,
                 claim_type=(  # type: ignore[arg-type]
-                    classify_claim(sentence) if question_end is None
+                    classify_response_sentence(sentence) if question_end is None
                     else classify_question_sentence(sentence) if start < question_end
                     else classify_answer_sentence(
                         sentence, code_answer=code_answer, problem_tokens=problem_tokens

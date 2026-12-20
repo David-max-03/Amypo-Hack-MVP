@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import HealthBar from './components/HealthBar.jsx';
 import Icon from './components/Icon.jsx';
 import { ToastProvider } from './components/Toast.jsx';
+import AssessmentPage from './pages/Assessment.jsx';
 import BankPage from './pages/Bank.jsx';
 import GeneratePage from './pages/Generate.jsx';
 import ReportsPage from './pages/Reports.jsx';
@@ -9,9 +10,10 @@ import ReviewPage from './pages/Review.jsx';
 import VerifierPage from './pages/Verifier.jsx';
 import { AppDataProvider, useAppData } from './state/AppData.jsx';
 
-// The three sections of the design, then the two working tools that support them.
+// The main sections, then the two working tools that support them.
 const PRIMARY = [
   ['generate', 'Generate', 'generate'],
+  ['assessment', 'Assessment', 'assessment'],
   ['bank', 'Question Bank', 'bank'],
   ['reports', 'Reports', 'reports'],
 ];
@@ -98,6 +100,7 @@ function Shell() {
       <main className="content" id="main">
         {taxonomyError && <div className="error">Could not load the domain / difficulty configuration: {taxonomyError}</div>}
         {page === 'generate' && <GeneratePage onOpenBank={() => go('bank')} onOpenReview={() => go('review')} />}
+        {page === 'assessment' && <AssessmentPage />}
         {page === 'bank' && <BankPage onGenerate={() => go('generate')} />}
         {page === 'reports' && <ReportsPage onGenerate={() => go('generate')} />}
         {page === 'verify' && <VerifierPage />}

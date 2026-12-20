@@ -12,9 +12,13 @@ from pydantic import BaseModel, Field
 from fastapi.responses import StreamingResponse
 
 from ..core import storage
+from ..ps8.assessment import csv_safe
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Storage"])
+
+# A finite upper bound (100 years): larger values or "inf" would overflow timedelta (HTTP 500).
+_MAX_SINCE_HOURS = 876_000
 
 
 @router.get("/questions", summary="Accepted question bank")
@@ -71,7 +75,7 @@ def _filtered_reports(job_id: str | None, since_hours: float | None) -> list[dic
 def get_validation_reports(
     limit: int = Query(default=50, ge=1, le=200),
     job_id: str | None = Query(default=None, description="Only reports from this generation job"),
-    since_hours: float | None = Query(default=None, gt=0, description="Only reports newer than this"),
+    since_hours: float | None = Query(default=None, gt=0, le=_MAX_SINCE_HOURS, description="Only reports newer than this"),
 ) -> dict:
     reports = _filtered_reports(job_id, since_hours)
     return {"count": len(reports), "reports": reports[-limit:]}
@@ -80,7 +84,7 @@ def get_validation_reports(
 @router.get("/validation-reports/stats", summary="PASS / REVIEW / REJECT counts and the runs on record")
 def get_validation_report_stats(
     job_id: str | None = Query(default=None),
-    since_hours: float | None = Query(default=None, gt=0),
+    since_hours: float | None = Query(default=None, gt=0, le=_MAX_SINCE_HOURS),
 ) -> dict:
     """Decision statistics computed from the stored reports (never estimated)."""
     reports = _filtered_reports(job_id, since_hours)
@@ -126,7 +130,23 @@ _CSV_COLUMNS = [
     "difficulty_score", "question_type", "learning_objective", "variation_strategy",
     "solution_method", "reliability_score", "verdict", "hallucination_probability",
     "decision", "validation_status", "attempts", "seed_question", "created_at",
+    # Verification provenance (appended, so existing column positions are unchanged):
+    # whether the answer itself was verified, what the machine decided before any human
+    # review, and the human decision - an approved UNVERIFIABLE answer must not read as
+    # a machine-verified PASS once it leaves the application.
+    "answer_status", "answer_method", "machine_decision", "review_decision",
+    "review_note", "reviewed_at", "job_id", "subject_area",
 ]
+
+
+def _csv_row(q: dict) -> dict:
+    answer = q.get("answer_validation") or {}
+    row = {k: q.get(k, "") for k in _CSV_COLUMNS}
+    row["answer_status"] = answer.get("status", "")
+    row["answer_method"] = answer.get("method", "")
+    # A human-approved record was a machine REVIEW; storage overwrites `decision` with PASS.
+    row["machine_decision"] = "REVIEW" if q.get("review_decision") else q.get("decision", "")
+    return {k: ("" if v is None else v) for k, v in row.items()}
 
 
 @router.get("/export", summary="Export the question bank as JSON or CSV")
@@ -141,7 +161,7 @@ def export_bank(fmt: str = Query(default="json", pattern="^(json|csv)$")):
     writer = csv.DictWriter(buffer, fieldnames=_CSV_COLUMNS, extrasaction="ignore")
     writer.writeheader()
     for q in questions:
-        writer.writerow({k: q.get(k, "") for k in _CSV_COLUMNS})
+        writer.writerow({k: csv_safe(v) for k, v in _csv_row(q).items()})  # spreadsheet formula injection
     buffer.seek(0)
 
     return StreamingResponse(

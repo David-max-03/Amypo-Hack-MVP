@@ -88,7 +88,9 @@ _NEGATION_RE = re.compile(
 # Big-O complexity claims - the single most common place a generated answer is wrong.
 _COMPLEXITY_RE = re.compile(r"o\(\s*([^)]{1,20}?)\s*\)", re.I)
 
-_NUMBER_RE = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s*(%|percent|seconds?|ms|minutes?|hours?|"
+# A thousands-separated number ("300,000 km") is one number. Read digit group by digit
+# group, "300,000 km" and "150,000 km" both became "000 km" and never conflicted.
+_NUMBER_RE = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+(?![\d,])(?:\.\d+)?|\d+(?:\.\d+)?)\s*(%|percent|seconds?|ms|minutes?|hours?|"
                         r"degrees?|beats per minute|bpm|kg|g|m|km|metres?|meters?)?", re.I)
 
 # Two claims must be at least this similar before a difference counts as a
@@ -285,8 +287,8 @@ def _complexity_conflict(a: str, b: str) -> str | None:
 
 
 def _numeric_conflict(a: str, b: str) -> str | None:
-    na = {m.group(0).strip().lower() for m in _NUMBER_RE.finditer(a) if m.group(2)}
-    nb = {m.group(0).strip().lower() for m in _NUMBER_RE.finditer(b) if m.group(2)}
+    na = {m.group(0).strip().lower().replace(",", "") for m in _NUMBER_RE.finditer(a) if m.group(2)}
+    nb = {m.group(0).strip().lower().replace(",", "") for m in _NUMBER_RE.finditer(b) if m.group(2)}
     if na and nb and not (na & nb):
         # Only a conflict if the units match - "5 seconds" vs "3 kg" is not one.
         units_a = {m.group(2).lower() for m in _NUMBER_RE.finditer(a) if m.group(2)}
@@ -406,6 +408,12 @@ def _rejected_then_restated(claims: list[Claim]) -> list[dict[str, Any]]:
     return found
 
 
+def _main_clause(text: str) -> str:
+    """The text before the first comma or semicolon, if that is a statement of its own."""
+    head = re.split(r"[,;]", text, maxsplit=1)[0].strip()
+    return head if head != text.strip() and len(content_tokens(head)) >= 2 else text
+
+
 def find_internal_contradictions(claims: list[Claim]) -> list[dict[str, Any]]:
     """Claim pairs within one response that cannot both be true."""
     restated = _rejected_then_restated(claims)
@@ -414,11 +422,18 @@ def find_internal_contradictions(claims: list[Claim]) -> list[dict[str, Any]]:
 
     texts = [c.text for c in claims]
     sim = embeddings.similarity_matrix(texts, texts)
+    # A qualifying clause dilutes a sentence's similarity: "Python lists are immutable, so
+    # their elements cannot be changed after creation" was only 0.60 similar to "Python
+    # lists are mutable", below the same-subject gate, so the pair was never compared. The
+    # main clauses are compared as well and the closer of the two decides the gate; the
+    # conflict rules and the entailment check below still have to agree.
+    cores = [_main_clause(t) for t in texts]
+    core_sim = embeddings.similarity_matrix(cores, cores) if cores != texts else sim
 
     found: list[dict[str, Any]] = []
     for i in range(len(claims)):
         for j in range(i + 1, len(claims)):
-            similarity = float(sim[i][j])
+            similarity = max(float(sim[i][j]), float(core_sim[i][j]))
             if similarity < _SAME_SUBJECT_MIN:
                 continue
             assertive = not (
