@@ -1,4 +1,8 @@
-# Code Titans — PS8 + PS2 Question Trust Pipeline
+# GENVA — Intelligence. Verified.
+
+GENVA is an integrated question-generation and verification platform: PS8 generates questions and
+assessments, PS2 checks them for hallucinations and fabricated sources, and every answer key is verified
+before it reaches a learner.
 
 **HackWithAMYPO 2026 · Stage 2 MVP · Team Code Titans (Ashadavid S J, Dinesh A)**
 
@@ -12,7 +16,7 @@ with an answer key and a trust verdict. Two problem statements work together as 
   grounds them against a local reference corpus, detects contradictions and fabrication
   markers, and returns a reliability score, a verdict and flagged spans with reasons.
 - **Answer verification.** Python and SQL answer keys are executed in a locked-down Docker
-  sandbox (`amypo-sandbox:3`) against an independent reference; maths results are checked with
+  sandbox (`amypo-sandbox:4`) against an independent reference; maths results are checked with
   SymPy (see [Is the answer right?](#is-the-answer-right)).
 - **PS8 — Assessment generator.** Topic + subtopics + Easy/Medium/Hard split + 1–60 questions of
   MCQ, fill-in-blank, coding and descriptive types, each tagged and with a checked answer key
@@ -44,9 +48,12 @@ The "current integrated code" rows come from the live end-to-end run recorded in
 | Assessment, 4 questions of 4 types, answer keys checked | 4 / 4, 0 failed keys | — | 53–63 s |
 | `/verify` on 6 demo fixtures (current code) | all fields, every span with a reason | — | 8–572 ms |
 
-The **current** requirement-by-requirement status against the official PS8 and PS2 statements
-(including the assessment generator, measured performance and test counts) is in
-[`docs/MVP_COMPLIANCE_REPORT.md`](docs/MVP_COMPLIANCE_REPORT.md). The earlier Stage 2
+The **current** integrated PS2 + PS8 status (requirement traceability, security, reliability,
+measured performance and test evidence) is in
+[`docs/INTEGRATION_COMPLIANCE_REPORT.md`](docs/INTEGRATION_COMPLIANCE_REPORT.md), with every
+requirement in [`docs/PS2_REQUIREMENT_TRACEABILITY.md`](docs/PS2_REQUIREMENT_TRACEABILITY.md) and
+[`docs/PS8_REQUIREMENT_TRACEABILITY.md`](docs/PS8_REQUIREMENT_TRACEABILITY.md). The earlier
+pre-integration status is in [`docs/MVP_COMPLIANCE_REPORT.md`](docs/MVP_COMPLIANCE_REPORT.md). The earlier Stage 2
 acceptance report (PASS / PARTIAL / FAIL, with the exact command and raw output for each line)
 is in [`BUILD_STATUS.md`](BUILD_STATUS.md), and its evidence is in
 [`docs/acceptance/`](docs/acceptance/).
@@ -74,7 +81,7 @@ ollama pull qwen2.5-coder:7b
 OLLAMA_NUM_PARALLEL=4 ollama serve          # leave this running
 
 # 2. Answer-execution sandbox (Docker; once). Without it, code answers are UNVERIFIABLE -> REVIEW
-docker build -t amypo-sandbox:3 sandbox
+docker build -t amypo-sandbox:4 sandbox
 
 # 3. Backend
 python3.12 -m venv .venv
@@ -102,7 +109,7 @@ AMYPO_GENERATION_CONCURRENCY=4 docker compose up --build
 #   UI:  http://localhost:5173     API: http://localhost:8000/docs
 ```
 
-Compose also builds `amypo-sandbox:3`, the image answers are executed in (see
+Compose also builds `amypo-sandbox:4`, the image answers are executed in (see
 [Is the answer right?](#is-the-answer-right)), runs one self-test job in it, and gives the
 backend the Docker socket so it can start a throwaway sandbox container per answer. The
 socket gives the **backend** control of Docker; generated code never sees it. Set
@@ -272,14 +279,14 @@ be overridden with an `AMYPO_*` environment variable. See [`.env.example`](.env.
 ## Tests
 
 ```bash
-docker build -t amypo-sandbox:3 sandbox   # once, for the answer-execution tests (they skip without it)
+docker build -t amypo-sandbox:4 sandbox   # once, for the answer-execution tests (they skip without it)
 .venv/bin/python -m pytest -m "not integration"   # 1205 backend tests, no generation model needed (generation is faked)
 cd frontend && npm test           # 76 UI tests (vitest + Testing Library, backend mocked)
 # Known baseline failure: test_e13_harness.py::test_harness_runs_in_tests_touch_neither_frozen_inputs_nor_the_repo_runs_dir
 # (frozen E1.3 test; its "runs dir does not exist" assertion is false since the E7a evaluation ran -
 #  see docs/e13_eval/LABEL_CORRECTIONS.md; test_e13_harness_post_e7a.py checks the post-E7a property)
 # Model-free regression gate against the E7a baseline (~5-10 min):
-#   .venv/bin/python scripts/e13_replay.py --code-root . --out /tmp/replay --sandbox-image amypo-sandbox:3
+#   .venv/bin/python scripts/e13_replay.py --code-root . --out /tmp/replay --sandbox-image amypo-sandbox:4
 ```
 
 Validation tests use the real MiniLM model. Several regression tests are built from real Qwen
@@ -355,7 +362,7 @@ UNVERIFIABLE. The generator's own listed test cases are also checked, and a wron
 output is a FAIL. As of this README, the checker also tests explicit requirements in the
 question ("the input must stay unchanged", "return the result") and uses the question's own
 linked-list node class on both sides; current figures are in
-[`docs/MVP_COMPLIANCE_REPORT.md`](docs/MVP_COMPLIANCE_REPORT.md).
+[`docs/INTEGRATION_COMPLIANCE_REPORT.md`](docs/INTEGRATION_COMPLIANCE_REPORT.md).
 
 **Premise.** A "find the error" question is only valid if its material really is wrong.
 The material the question gives (code, a query, or a result it attributes to someone) is
@@ -370,7 +377,7 @@ UNVERIFIABLE turns a would-be PASS into REVIEW. Demo Mode records answers as SKI
 its REJECT → regeneration → PASS story does not depend on Docker.
 
 **Isolation.** Generated code never runs on the host or in the backend container. Each check
-gets a new container from `amypo-sandbox:3` (`:2` is kept only to reproduce the E7a evaluation) with:
+gets a new container from `amypo-sandbox:4` (`:3` is the image before candidate/reference isolation; `:2` is kept only to reproduce the E7a evaluation) with:
 
 - no network, no mounts and an empty environment;
 - all capabilities dropped, `no-new-privileges`, and user 10001;
@@ -417,7 +424,7 @@ rather than variations of one seed. Code: `backend/app/ps8/assessment.py`,
   a fill-in needs a blank; a coding key must contain code; a descriptive key must not be a
   stub; no near-duplicates within the set.
 - **Answer-key check:** MCQ and fill-in by an independent model call that answers **without**
-  the key; coding by execution in `amypo-sandbox:3` against an independent reference;
+  the key; coding by execution in `amypo-sandbox:4` against an independent reference;
   descriptive by PS2 against the corpus. Status: verified / unverifiable / not checked.
 - **A key that fails its check is regenerated** with the reason (max 2 retries). If it keeps
   failing, the slot is excluded and listed in `summary.shortfall`; the set is never padded.
@@ -650,11 +657,12 @@ backend/app/
   config.py     every threshold and setting (AMYPO_* env overrides)
 backend/tests/  pytest suite
 sandbox/        the answer-execution image (Dockerfile + runner.py)
-frontend/       React + Vite UI (Generate, Assessment, Question Bank, Reports,
-                PS2 Verifier, Review Queue)
+frontend/       React + Vite GENVA UI (Overview, Generate, Assessment, PS2 Verifier,
+                Review Queue, Question Bank, Reports)
 data/           reference corpus, demo fixtures, JSON stores
 docs/           architecture diagram, model card, one-page summary,
-                MVP_COMPLIANCE_REPORT.md (current status), evaluation evidence
+                INTEGRATION_COMPLIANCE_REPORT.md (current status), PS2/PS8 traceability,
+                phase3/ (specialist reports), MVP_COMPLIANCE_REPORT.md (earlier), evaluation evidence
 docs/acceptance/  raw evidence for the Stage 2 acceptance test
 BUILD_STATUS.md requirement-by-requirement acceptance report
 openapi.yaml    generated API spec

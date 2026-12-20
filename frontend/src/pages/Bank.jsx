@@ -47,6 +47,7 @@ export default function BankPage({ onGenerate }) {
   const [f, setF] = useState({ strategy: '', method: '', status: '', decision: '' });
   const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState(null);
+  const [more, setMore] = useState(false);   // secondary filters shown
 
   const load = useCallback(() => {
     setError(null);
@@ -89,22 +90,40 @@ export default function BankPage({ onGenerate }) {
 
   return (
     <div data-testid="bank">
-      <PageHeader title="Question Bank" description="Curated collection of questions validated by the trust pipeline.">
+      <PageHeader title="Question Bank" eyebrow="Records" description="Every question accepted by verification or a reviewer.">
         <button className="btn ghost" onClick={load} disabled={loading}><Icon name="refresh" size={16} />Refresh</button>
         <ExportMenu />
       </PageHeader>
 
-      <section className="panel filter-bar" aria-label="Filters">
-        <div className="search">
-          <Icon name="search" />
-          <label htmlFor="f-search" className="sr-only">Search questions</label>
-          <input id="f-search" type="search" placeholder="Search questions, tags, methods…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <section className="panel bank-filters" aria-label="Filters">
+        <div className="bank-filter-row">
+          <div className="search">
+            <Icon name="search" />
+            <label htmlFor="f-search" className="sr-only">Search questions</label>
+            <input id="f-search" type="search" placeholder="Search questions, tags, methods…" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <TaxonomyFilters idPrefix="bank" value={tf} onChange={setTf} hideLabel />
+          {select('decision', 'Decision', 'All decisions')}
+          <button type="button" className={`btn ghost more-btn ${more ? 'on' : ''}`} aria-expanded={more} aria-controls="bank-more" onClick={() => setMore((v) => !v)}>
+            <Icon name="filter" size={15} />More filters{[f.strategy, f.method, f.status].filter(Boolean).length ? ` · ${[f.strategy, f.method, f.status].filter(Boolean).length}` : ''}
+          </button>
         </div>
-        <TaxonomyFilters idPrefix="bank" value={tf} onChange={setTf} hideLabel />
-        {select('strategy', 'Strategy', 'All strategies')}
-        {select('method', 'Method', 'All methods')}
-        {select('status', 'Validation status', 'All validation statuses')}
-        {select('decision', 'Decision', 'All decisions')}
+        <div id="bank-more" className={`bank-more ${more ? 'open' : ''}`}>
+          {select('strategy', 'Strategy', 'All strategies')}
+          {select('method', 'Method', 'All methods')}
+          {select('status', 'Validation status', 'All validation statuses')}
+        </div>
+        {filtered && (
+          <div className="active-filters" aria-label="Active filters">
+            {needle && <button type="button" className="fchip" onClick={() => setQ('')}>“{q.trim()}” <Icon name="close" size={12} /></button>}
+            {tf.area && <button type="button" className="fchip" onClick={() => setTf({ ...tf, area: '' })}>{areaLabel(taxonomy, tf.area)} <Icon name="close" size={12} /></button>}
+            {tf.difficulty && <button type="button" className="fchip" onClick={() => setTf({ ...tf, difficulty: '' })}>{cap(tf.difficulty)} <Icon name="close" size={12} /></button>}
+            {Object.entries(f).filter(([, v]) => v).map(([k, v]) => (
+              <button type="button" className="fchip" key={k} onClick={() => setF({ ...f, [k]: '' })}>{cap(words(v))} <Icon name="close" size={12} /></button>
+            ))}
+            <span className="muted small">{rows.length} of {all.length}</span>
+          </div>
+        )}
       </section>
 
       {error ? (
@@ -117,7 +136,7 @@ export default function BankPage({ onGenerate }) {
       ) : !all.length ? (
         <StateBlock title="No accepted questions yet"
           action={onGenerate && <button className="btn primary" onClick={onGenerate}><Icon name="generate" />Go to Generate</button>}>
-          Questions that pass both gates, or that a reviewer approves, are saved here automatically.
+          Questions that pass verification, or that a reviewer approves, appear here.
         </StateBlock>
       ) : !rows.length ? (
         <StateBlock title="No questions match these filters"
@@ -128,9 +147,8 @@ export default function BankPage({ onGenerate }) {
             <table className="bank-table">
               <thead>
                 <tr>
-                  <th scope="col" className="col-num">#</th><th scope="col">Question definition &amp; metadata</th><th scope="col">Domain</th>
-                  <th scope="col">Difficulty</th><th scope="col" className="col-strategy">Strategy &amp; method</th><th scope="col">Reliability</th>
-                  <th scope="col">Decision</th><th scope="col" className="col-status">Validation status</th><th scope="col">Details</th>
+                  <th scope="col" className="col-num">#</th><th scope="col">Question</th><th scope="col">Reliability</th>
+                  <th scope="col">Status</th><th scope="col"><span className="sr-only">Details</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -145,14 +163,13 @@ export default function BankPage({ onGenerate }) {
                         <td className="qcell">
                           <div className="qtitle">{x.question}</div>
                           <div className="qmeta">
+                            <span className="chip-static">{areaLabel(taxonomy, areaOf(x))}</span>
+                            <span className={`difficulty ${x.difficulty}`}>{cap(x.difficulty)}</span>
+                            {x.variation_strategy && <span className="chip-static">{cap(words(x.variation_strategy))}{x.solution_method ? ` · ${words(x.solution_method)}` : ''}</span>}
                             <span className="qid mono">{x.id}</span>
-                            {x.created_at && <span>{new Date(x.created_at).toLocaleDateString()}</span>}
-                            <span>{x.attempts > 1 ? `${x.attempts} attempts` : 'first attempt'}</span>
+                            <span className="muted">{x.attempts > 1 ? `${x.attempts} attempts` : 'first attempt'}{x.created_at ? ` · ${new Date(x.created_at).toLocaleDateString()}` : ''}</span>
                           </div>
                         </td>
-                        <td data-label="Domain">{areaLabel(taxonomy, areaOf(x))}</td>
-                        <td data-label="Difficulty"><span className={`difficulty ${x.difficulty}`}>{cap(x.difficulty)}</span></td>
-                        <td className="col-strategy" data-label="Strategy & method"><div><div className="strat">{cap(words(x.variation_strategy))}</div><div className="sub">{cap(words(x.solution_method))}</div></div></td>
                         <td className="rel" data-label="Reliability">
                           {typeof x.reliability_score === 'number' ? (
                             <>
@@ -161,12 +178,16 @@ export default function BankPage({ onGenerate }) {
                             </>
                           ) : '—'}
                         </td>
-                        <td data-label="Decision"><DecisionBadge decision={x.decision} /></td>
-                        <td className="col-status" data-label="Validation status"><span className={`status-pill ${verified.tone}`}><i className={`dot ${verified.tone}`} />{verified.label}</span>
+                        <td className="status-cell" data-label="Status">
+                          <div className="status-stack">
+                            <DecisionBadge decision={x.decision} />
+                            <span className={`status-pill ${verified.tone}`}><i className={`dot ${verified.tone}`} />{verified.label}</span>
+                          </div>
                           {/* Human approval does not verify the answer: keep its machine status visible. */}
                           {verified.tone === 'human' && x.answer_validation?.status && (
                             <div className="sub" data-testid="bank-answer-status">answer {x.answer_validation.status === 'PASS' ? 'verified' : x.answer_validation.status.toLowerCase()}</div>
-                          )}</td>
+                          )}
+                        </td>
                         <td data-label="Details">
                           <button className="icon-btn bordered" aria-expanded={isOpen} aria-controls={`bank-d-${x.id}`}
                             aria-label={`${isOpen ? 'Hide' : 'Show'} details for question ${n}`} onClick={() => setExpanded(isOpen ? null : x.id)}>
@@ -176,7 +197,7 @@ export default function BankPage({ onGenerate }) {
                       </tr>
                       {isOpen && (
                         <tr className="detail-row" id={`bank-d-${x.id}`}>
-                          <td colSpan={9}>
+                          <td colSpan={5}>
                             <div className="detail-grid">
                               <div>
                                 <span className="eyebrow">Question</span>

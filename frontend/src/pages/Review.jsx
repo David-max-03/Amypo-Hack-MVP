@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { AttemptTimeline, EvidenceTable, RegenerationDetail } from '../components/CandidateCard.jsx';
 import FlaggedSpans from '../components/FlaggedSpans.jsx';
+import Icon from '../components/Icon.jsx';
+import { Disclosure } from '../components/UI.jsx';
 import PageHeader, { Skeleton } from '../components/PageHeader.jsx';
 import ScoreBar from '../components/ScoreBar.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -20,6 +22,7 @@ export default function ReviewPage() {
   const [notes, setNotes] = useState({});
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState(null);
+  const [confirm, setConfirm] = useState(null);   // item id awaiting a second click on Reject
 
   const load = useCallback(() => {
     setError(null);
@@ -51,8 +54,8 @@ export default function ReviewPage() {
   return (
     <>
     <PageHeader eyebrow="Human in the loop" title="Review Queue"
-      description="Candidates the system could not confirm either way are routed to a human instead of being discarded. Approve moves a question into the bank; reject records the decision.">
-      <button className="btn ghost" onClick={load} disabled={loading}>Refresh</button>
+      description="Decide what the system could not confirm. Approve adds it to the bank; reject records why.">
+      <button className="btn ghost" onClick={load} disabled={loading}><Icon name="refresh" size={16} />Refresh</button>
     </PageHeader>
     <div className="panel" data-testid="review">
       <div className="toolbar">
@@ -69,84 +72,87 @@ export default function ReviewPage() {
       {loading && !data ? (
         <div aria-busy="true" data-testid="review-loading"><Skeleton lines={3} /></div>
       ) : !data ? null : !data.items?.length ? (   /* load failed: the error above says why */
-        <div className="empty">Review queue is empty.</div>
+        <div className="empty state-ok"><Icon name="check-circle" size={20} /><span>Review queue is empty.</span></div>
       ) : !shown.length ? (
         <div className="empty">No review items match these filters ({data.items.length} waiting in total).</div>
       ) : (
-        shown.map((item) => (
-          <div className="card REVIEW" key={item.id} data-testid="review-item">
-            <div className="card-head">
-              <div>
-                <div className="idx">{item.id} · {(item.attempts ?? 1) > 1 ? `${item.attempts} attempts` : 'first attempt'}</div>
-                <div className="meta" style={{ marginTop: 6 }}>
-                  <span className="tag ps8">{item.strategy_label || item.variation_strategy}</span>
-                  {item.solution_method && <span className="tag ps8">method: {item.solution_method}</span>}
-                  <span className="tag">{item.difficulty}</span>
-                  <span className="tag">{areaLabel(taxonomy, areaOf(item))}</span>
-                </div>
+        shown.map((item) => {
+          const ans = answerView(item.answer_validation);
+          const reasons = [...(item.review_reasons || []), ...(item.structural_reasons || [])];
+          const hasPs2 = typeof item.reliability_score === 'number';
+          return (
+          <article className="review-card" key={item.id} data-testid="review-item">
+            <header className="review-head">
+              <div className="review-id">
+                <span className="mono strong">{item.id}</span>
+                <span className="muted">{(item.attempts ?? 1) > 1 ? `${item.attempts} attempts` : 'first attempt'}</span>
+                <span className="chip-static">{areaLabel(taxonomy, areaOf(item))}</span>
+                {item.difficulty && <span className={`difficulty ${item.difficulty}`}>{item.difficulty}</span>}
+                <span className="chip-static">{item.strategy_label || item.variation_strategy}</span>
+                {item.solution_method && <span className="chip-static">method: {item.solution_method}</span>}
               </div>
-              <span className="badge lg REVIEW">REVIEW</span>
-            </div>
+              <div className="review-status" aria-label="Verification status">
+                <span className={`vstatus ${ans.tone}`} title={ans.summary}>Answer: {ans.label}</span>
+                {hasPs2 && <span className={`verdict ${item.verdict}`}>{item.verdict?.replace(/_/g, ' ')}</span>}
+              </div>
+            </header>
 
             <AttemptTimeline history={item.regeneration_history} finalDecision="REVIEW" attempts={item.attempts ?? 1} />
             <div className="question">{item.question}</div>
-            <details>
+            <details className="inline-fold">
               <summary>Answer key</summary>
               <pre className="answer mono" style={{ whiteSpace: 'pre-wrap' }}>{item.answer_key || 'missing'}</pre>
             </details>
 
-            <div className="reject-box REVIEW">
-              <b>Reason for review</b>
-              <ul className="reasons">
-                {[...(item.review_reasons || []), ...(item.structural_reasons || [])].map((r, i) => <li key={i}>{r}</li>)}
-              </ul>
-            </div>
-
-            {typeof item.reliability_score === 'number' ? (
-              <div className="gates" style={{ marginTop: 12 }}>
-                <div className="gate ps2">
-                  <ScoreBar label="PS2 reliability score" value={item.reliability_score} />
-                  <ScoreBar label="Hallucination probability" value={item.hallucination_probability} invert />
-                  <div className="verdict-line">PS2 verdict: <span className={`verdict ${item.verdict}`}>{item.verdict?.replace(/_/g, ' ')}</span></div>
-                </div>
-              </div>
-            ) : (
-              <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 12 }}>
-                No PS2 score — PS8 structural validation failed on the final attempt.
-              </div>
-            )}
-
-            {/* The answer gate's own result: a reviewer must see that an answer was never
-                verified (or why it failed) before approving it into the bank. */}
-            <div style={{ marginTop: 12 }}>
-              <VerificationPanel engine="ans" tag="ANSWER" title="Answer verification" testId="review-answer"
-                view={answerView(item.answer_validation)} />
-            </div>
-
-            {item.flagged_spans?.length > 0 && (
-              <section className="spans-panel" aria-label="Flagged spans">
-                <h4>{item.flagged_spans.length} flagged span(s) — why PS2 raised them</h4>
-                <FlaggedSpans spans={item.flagged_spans} />
+            <div className="review-body">
+              <section className="review-machine" aria-label="Machine decision">
+                <h3 className="section-label"><Icon name="cpu" size={15} />Machine decision <span className="badge REVIEW">REVIEW</span></h3>
+                <ul className="reasons compact">{reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+                {hasPs2 ? (
+                  <div className="mini-scores">
+                    <ScoreBar label="PS2 reliability score" value={item.reliability_score} />
+                    <ScoreBar label="Hallucination probability" value={item.hallucination_probability} invert />
+                  </div>
+                ) : <p className="muted small">No PS2 score — PS8 structural validation failed on the final attempt.</p>}
+                <VerificationPanel engine="ans" tag="ANSWER" title="Answer verification" testId="review-answer"
+                  view={ans} />
+                {item.flagged_spans?.length > 0 && (
+                  <Disclosure title="Flagged spans" count={item.flagged_spans.length} icon="alert"><FlaggedSpans spans={item.flagged_spans} /></Disclosure>
+                )}
+                {item.evidence?.length > 0 && (
+                  <Disclosure title="Evidence" count={item.evidence.length} icon="search"><EvidenceTable evidence={item.evidence} /></Disclosure>
+                )}
+                {item.regeneration_history?.length > 0 && (
+                  <Disclosure title="Rejected attempts in full" count={item.regeneration_history.length} icon="history">
+                    <RegenerationDetail history={item.regeneration_history} />
+                  </Disclosure>
+                )}
               </section>
-            )}
-            {item.evidence?.length > 0 && (
-              <details><summary>Evidence ({item.evidence.length} claim checks)</summary><EvidenceTable evidence={item.evidence} /></details>
-            )}
-            {item.regeneration_history?.length > 0 && (
-              <details>
-                <summary>Rejected attempts in full ({item.regeneration_history.length})</summary>
-                <RegenerationDetail history={item.regeneration_history} />
-              </details>
-            )}
 
-            <div className="review-actions">
-              <input placeholder="Reviewer note (optional)" aria-label="Reviewer note" value={notes[item.id] || ''}
-                onChange={(e) => setNotes({ ...notes, [item.id]: e.target.value })} />
-              <button className="approve" disabled={busy === item.id} onClick={() => act(item, 'approve')}>Approve → bank</button>
-              <button className="reject" disabled={busy === item.id} onClick={() => act(item, 'reject')}>Reject</button>
+              <section className="review-human" aria-label="Your decision">
+                <h3 className="section-label"><Icon name="user" size={15} />Your decision</h3>
+                <label htmlFor={`note-${item.id}`} className="sr-only">Reviewer note</label>
+                <textarea id={`note-${item.id}`} placeholder="Note (optional) — recorded with your decision" aria-label="Reviewer note"
+                  value={notes[item.id] || ''} onChange={(e) => setNotes({ ...notes, [item.id]: e.target.value })} />
+                <div className="decide">
+                  <button className="btn primary approve" disabled={busy === item.id} onClick={() => act(item, 'approve')}>
+                    <Icon name="check" size={15} />Approve → bank
+                  </button>
+                  {confirm === item.id ? (
+                    <span className="confirm-row" role="group" aria-label="Confirm rejection">
+                      <button className="btn danger" disabled={busy === item.id} onClick={() => { setConfirm(null); act(item, 'reject'); }}>Confirm reject</button>
+                      <button className="btn ghost" onClick={() => setConfirm(null)}>Cancel</button>
+                    </span>
+                  ) : (
+                    <button className="btn ghost reject" disabled={busy === item.id} onClick={() => setConfirm(item.id)}>Reject</button>
+                  )}
+                </div>
+                <p className="muted small">Approving keeps the machine decision and answer status on record.</p>
+              </section>
             </div>
-          </div>
-        ))
+          </article>
+          );
+        })
       )}
     </div>
     </>

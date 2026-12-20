@@ -1,44 +1,39 @@
 import { useEffect, useState } from 'react';
+import Brand from './components/Brand.jsx';
 import HealthBar from './components/HealthBar.jsx';
 import Icon from './components/Icon.jsx';
 import { ToastProvider } from './components/Toast.jsx';
 import AssessmentPage from './pages/Assessment.jsx';
 import BankPage from './pages/Bank.jsx';
+import OverviewPage from './pages/Dashboard.jsx';
 import GeneratePage from './pages/Generate.jsx';
 import ReportsPage from './pages/Reports.jsx';
 import ReviewPage from './pages/Review.jsx';
 import VerifierPage from './pages/Verifier.jsx';
 import { AppDataProvider, useAppData } from './state/AppData.jsx';
 
-// The main sections, then the two working tools that support them.
-const PRIMARY = [
-  ['generate', 'Generate', 'generate'],
-  ['assessment', 'Assessment', 'assessment'],
-  ['bank', 'Question Bank', 'bank'],
-  ['reports', 'Reports', 'reports'],
+// Navigation groups: create content, verify and decide, then the records it produces.
+const NAV = [
+  ['Workspace', [
+    ['overview', 'Overview', 'layers'],
+    ['generate', 'Generate', 'generate'],
+    ['assessment', 'Assessment', 'assessment'],
+  ]],
+  ['Verification', [
+    ['verify', 'PS2 Verifier', 'verify'],
+    ['review', 'Review Queue', 'review'],
+  ]],
+  ['Records', [
+    ['bank', 'Question Bank', 'bank'],
+    ['reports', 'Reports', 'reports'],
+  ]],
 ];
-const SECONDARY = [
-  ['verify', 'PS2 Verifier', 'verify'],
-  ['review', 'Review Queue', 'review'],
-];
+const TITLES = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([id, label]) => [id, label])));
 
-function Logo() {
-  return (
-    <span className="logo">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-        <rect width="28" height="28" rx="7" fill="#090D0B" />
-        <path d="M14 6l7 16h-3.4l-1.3-3.2h-4.6L10.4 22H7l7-16z" fill="#fff" />
-        <path d="M14 12.2l1.5 3.9h-3L14 12.2z" fill="#16A34A" />
-      </svg>
-      <span className="logo-name">Amypo</span>
-    </span>
-  );
-}
-
-function Shell() {
+function Shell({ initialPage }) {
   const { health, healthError, job, jobRunning, taxonomyError } = useAppData();
-  const [page, setPage] = useState('generate');
-  const [open, setOpen] = useState(false);   // pinned open (desktop) / drawer open (mobile)
+  const [page, setPage] = useState(initialPage);
+  const [open, setOpen] = useState(false);   // mobile drawer / tablet rail expanded
 
   useEffect(() => {
     if (!open) return undefined;
@@ -47,7 +42,9 @@ function Shell() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const go = (id) => { setPage(id); setOpen(false); };
+  useEffect(() => { document.title = `${TITLES[page] || 'GENVA'} · GENVA`; }, [page]);
+
+  const go = (id) => { setPage(id); setOpen(false); window.scrollTo?.({ top: 0 }); };
 
   const item = ([id, label, icon]) => {
     const count = id === 'bank' ? health?.storage?.accepted_questions
@@ -57,7 +54,7 @@ function Shell() {
         <button className={`rail-item ${page === id ? 'active' : ''}`} aria-current={page === id ? 'page' : undefined}
           onClick={() => go(id)} title={label}>
           <span className="rail-icon">
-            <Icon name={icon} size={20} />
+            <Icon name={icon} size={18} />
             {id === 'generate' && jobRunning && <span className="live-dot" aria-hidden="true" />}
           </span>
           <span className="rail-label">{label}</span>
@@ -72,11 +69,12 @@ function Shell() {
   return (
     <div className={`shell ${open ? 'nav-open' : ''}`}>
       <header className="appbar">
-        <button className="icon-btn" onClick={() => setOpen((v) => !v)} aria-label={open ? 'Collapse navigation' : 'Expand navigation'}
+        <button className="icon-btn nav-toggle" onClick={() => setOpen((v) => !v)} aria-label={open ? 'Collapse navigation' : 'Expand navigation'}
           aria-expanded={open} aria-controls="app-nav">
           <Icon name={open ? 'close' : 'menu'} size={20} />
         </button>
-        <Logo />
+        <button className="brand-btn" onClick={() => go('overview')} aria-label="GENVA overview"><Brand /></button>
+        <span className="appbar-crumb" aria-hidden="true">{TITLES[page]}</span>
         <div className="appbar-right">
           {jobRunning && (
             <button className="job-indicator" onClick={() => go('generate')} data-testid="job-indicator"
@@ -90,31 +88,42 @@ function Shell() {
       </header>
 
       <nav id="app-nav" className="rail" aria-label="Sections">
-        <ul>{PRIMARY.map(item)}</ul>
-        <div className="rail-sep" role="presentation" />
-        <ul>{SECONDARY.map(item)}</ul>
-        <div className="rail-foot"><Icon name="bolt" size={18} /><span className="rail-label">PS8 × PS2 · Code Titans</span></div>
+        {NAV.map(([group, items]) => (
+          <div className="rail-group" key={group}>
+            <div className="rail-heading">{group}</div>
+            <ul>{items.map(item)}</ul>
+          </div>
+        ))}
+        <div className="rail-foot">
+          <span className="rail-foot-mark" aria-hidden="true" />
+          <span className="rail-label">Intelligence. Verified.</span>
+        </div>
       </nav>
       <div className="scrim" onClick={() => setOpen(false)} aria-hidden="true" />
 
       <main className="content" id="main">
         {taxonomyError && <div className="error">Could not load the domain / difficulty configuration: {taxonomyError}</div>}
-        {page === 'generate' && <GeneratePage onOpenBank={() => go('bank')} onOpenReview={() => go('review')} />}
-        {page === 'assessment' && <AssessmentPage />}
-        {page === 'bank' && <BankPage onGenerate={() => go('generate')} />}
-        {page === 'reports' && <ReportsPage onGenerate={() => go('generate')} />}
-        {page === 'verify' && <VerifierPage />}
-        {page === 'review' && <ReviewPage />}
+        <div className="page-enter" key={page}>
+          {page === 'overview' && <OverviewPage go={go} />}
+          {page === 'generate' && <GeneratePage onOpenBank={() => go('bank')} onOpenReview={() => go('review')} />}
+          {page === 'assessment' && <AssessmentPage />}
+          {page === 'bank' && <BankPage onGenerate={() => go('generate')} />}
+          {page === 'reports' && <ReportsPage onGenerate={() => go('generate')} />}
+          {page === 'verify' && <VerifierPage />}
+          {page === 'review' && <ReviewPage />}
+        </div>
       </main>
     </div>
   );
 }
 
-export default function App({ pollMs }) {
+/** `initialPage` defaults to Generate (the primary workflow, and what the tests expect);
+ *  the production entry point opens on the Overview. */
+export default function App({ pollMs, initialPage = 'generate' }) {
   return (
     <ToastProvider>
       <AppDataProvider pollMs={pollMs}>
-        <Shell />
+        <Shell initialPage={initialPage} />
       </AppDataProvider>
     </ToastProvider>
   );

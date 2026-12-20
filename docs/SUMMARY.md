@@ -1,4 +1,4 @@
-# One-Page Summary — Code Titans
+# GENVA — One-Page Summary (Team Code Titans)
 
 **HackWithAMYPO 2026 · Integrated track: PS8 (Question Variation Generation) + PS2 (Hallucination
 Detection & Reliability Scoring) · Ashadavid S J & Dinesh A, VSB College of Engineering Technical Campus**
@@ -23,7 +23,7 @@ is released only if every gate passes.
 4. **PS2 trust gate.** Claims are grounded against a 150-entry local corpus (MiniLM + a local
    entailment model), checked for contradictions and fabrication markers, and scored. Every
    flagged span has a reason.
-5. **Answer verification.** Python and SQL answers run in a locked-down `amypo-sandbox:3`
+5. **Answer verification.** Python and SQL answers run in a locked-down `amypo-sandbox:4`
    container against an independent reference that never saw the answer; maths is checked with
    SymPy. Explicit requirements ("input unchanged", "result returned") are checked directly.
 6. **Feedback, not blind retries.** A rejected item is regenerated with its exact reasons (≤ 2
@@ -60,4 +60,4 @@ is released only if every gate passes.
   false-positive rate are unmeasured.
 - The MCQ/fill-in solver is the same 7B model without the key: agreement is evidence, not proof.
 
-Full status: `docs/MVP_COMPLIANCE_REPORT.md`.
+Full status: `docs/INTEGRATION_COMPLIANCE_REPORT.md` (earlier: `docs/MVP_COMPLIANCE_REPORT.md`).

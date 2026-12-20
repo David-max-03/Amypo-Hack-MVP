@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { AttemptTimeline, DecisionBadge, EvidenceTable, RegenerationDetail } from '../components/CandidateCard.jsx';
 import Icon from '../components/Icon.jsx';
+import { CountUp } from '../components/Motion.jsx';
+import { Tip } from '../components/UI.jsx';
 import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
 import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
 import ValidationReport, { GateGrid, VerificationPanel, gateChecks } from '../components/ValidationReport.jsx';
@@ -104,6 +106,76 @@ function ReportCard({ r, taxonomy }) {
   );
 }
 
+const VERDICTS = ['trustworthy', 'partially_reliable', 'unverifiable', 'misleading', 'fabricated'];
+
+/** Charts computed from the stored reports on screen (the same records the list shows). */
+function Insights({ reports, stats }) {
+  if (!reports.length) return null;
+  const runs = [];
+  const byRun = new Map();
+  reports.forEach((r) => {
+    const id = r.job_id || '—';
+    if (!byRun.has(id)) { byRun.set(id, { id, seed: r.seed_question, PASS: 0, REVIEW: 0, REJECT: 0 }); runs.push(byRun.get(id)); }
+    byRun.get(id)[r.decision] = (byRun.get(id)[r.decision] || 0) + 1;
+  });
+  const recentRuns = runs.slice(0, 8);
+  const maxRun = Math.max(...recentRuns.map((x) => x.PASS + x.REVIEW + x.REJECT), 1);
+  const verdicts = VERDICTS.map((v) => [v, reports.filter((r) => r.reliability_verification?.verdict === v).length]);
+  const maxV = Math.max(...verdicts.map(([, n]) => n), 1);
+  const bins = Array.from({ length: 10 }, (_, i) => ({ lo: i / 10, n: 0 }));
+  reports.forEach((r) => {
+    const s = r.reliability_verification?.reliability_score;
+    if (typeof s === 'number') bins[Math.min(9, Math.floor(s * 10))].n += 1;
+  });
+  const maxB = Math.max(...bins.map((b) => b.n), 1);
+  return (
+    <section className="insights" aria-label="Report charts">
+      <div className="panel chart-card">
+        <div className="panel-head"><h2><Icon name="history" />Decisions by run</h2>
+          <Tip label="About this chart">The most recent runs in the current view, newest first. Each bar is one generation run.</Tip></div>
+        <ul className="run-bars">
+          {recentRuns.map((x, i) => {
+            const total = x.PASS + x.REVIEW + x.REJECT;
+            return (
+              <li key={x.id} style={{ '--i': i }}>
+                <span className="rb-label" title={x.seed || x.id}>{x.id === '—' ? 'Before runs were tracked' : short(x.seed || x.id, 34)}</span>
+                <span className="rb-track" style={{ '--len': `${(total / maxRun) * 100}%` }}>
+                  {['PASS', 'REVIEW', 'REJECT'].map((d) => (x[d] ? <i key={d} className={d} style={{ flex: x[d] }} title={`${d} ${x[d]}`} /> : null))}
+                </span>
+                <span className="rb-n mono">{total}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="panel chart-card">
+        <div className="panel-head"><h2><Icon name="verify" />PS2 verdicts</h2></div>
+        <ul className="hbars">
+          {verdicts.map(([v, n], i) => (
+            <li key={v} style={{ '--i': i }}>
+              <span className="hb-label"><span className={`vdot v-${v}`} aria-hidden="true" />{v.replace(/_/g, ' ')}</span>
+              <span className="hb-track"><i className={`v-${v}`} style={{ '--w': `${(n / maxV) * 100}%` }} /></span>
+              <span className="hb-n mono">{n}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="panel chart-card">
+        <div className="panel-head"><h2><Icon name="reports" />Reliability distribution</h2>
+          <Tip label="About this chart">PS2 reliability scores in bins of 0.1. The line marks the PASS threshold (0.70).</Tip></div>
+        <div className="histo" role="img" aria-label={bins.map((b) => `${b.lo.toFixed(1)}: ${b.n}`).join(', ')}>
+          {bins.map((b, i) => (
+            <span key={i} className={`hcol ${b.lo >= 0.7 ? 'good' : b.lo >= 0.5 ? 'mid' : 'bad'}`} style={{ '--h': `${(b.n / maxB) * 100}%`, '--i': i }} title={`${b.lo.toFixed(1)}–${(b.lo + 0.1).toFixed(1)}: ${b.n}`} />
+          ))}
+          <span className="histo-threshold" style={{ left: '70%' }} aria-hidden="true" />
+        </div>
+        <div className="histo-axis mono"><span>0.0</span><span>0.5</span><span>1.0</span></div>
+        {stats && <p className="muted small">{(stats.regeneration_rate * 100).toFixed(0)}% of stored decisions needed at least one regeneration.</p>}
+      </div>
+    </section>
+  );
+}
+
 export default function ReportsPage({ onGenerate }) {
   const { taxonomy, job } = useAppData();
   const [tf, setTf] = useState({ area: '', difficulty: '' });
@@ -141,7 +213,7 @@ export default function ReportsPage({ onGenerate }) {
 
   return (
     <div data-testid="reports">
-      <PageHeader title="Reports" description="Recent validation decisions across generation runs.">
+      <PageHeader eyebrow="Records" title="Reports" description="Every verification decision, by run.">
         <button className="btn ghost" onClick={load} disabled={loading}><Icon name="refresh" size={16} />Refresh</button>
       </PageHeader>
 
@@ -151,7 +223,7 @@ export default function ReportsPage({ onGenerate }) {
             <div>
               <div className="stat-card-label"><Icon name={STAT[d].icon} size={16} />{d}</div>
               {stats ? (
-                <div className="stat-card-value"><b>{stats.decisions[d].count}</b><span className="mono">{stats.decisions[d].percent.toFixed(1)}%</span></div>
+                <div className="stat-card-value"><b><CountUp value={stats.decisions[d].count} /></b><span className="mono"><CountUp value={stats.decisions[d].percent} decimals={1} suffix="%" /></span></div>
               ) : <Skeleton lines={1} />}
               <div className="stat-card-note">{stats ? `of ${stats.total} stored report${stats.total === 1 ? '' : 's'} • ${STAT[d].note}` : 'Loading…'}</div>
             </div>
@@ -159,6 +231,8 @@ export default function ReportsPage({ onGenerate }) {
           </div>
         ))}
       </section>
+
+      {!error && data && <Insights reports={scoped} stats={stats} />}
 
       <section className="panel filter-bar reports-filters" aria-label="Filters">
         <div className="segmented tabs" role="group" aria-label="Decision">

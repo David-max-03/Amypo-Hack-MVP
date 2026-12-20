@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
-import { EvidenceTable, verdictTone } from '../components/CandidateCard.jsx';
+import { EvidenceTable } from '../components/CandidateCard.jsx';
 import FlaggedSpans from '../components/FlaggedSpans.jsx';
 import HighlightedText from '../components/HighlightedText.jsx';
-import ScoreBar from '../components/ScoreBar.jsx';
-import PageHeader from '../components/PageHeader.jsx';
+import Icon from '../components/Icon.jsx';
+import PageHeader, { StateBlock } from '../components/PageHeader.jsx';
+import { Disclosure, Tip, VerdictHero } from '../components/UI.jsx';
 import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
 import { areaLabel, areaOf, difficultyOf, matchesFilters, useAppData } from '../state/AppData.jsx';
 
@@ -62,64 +63,89 @@ function useVerifiedItems(job) {
   return { items, error, loading, reload: load };
 }
 
+function Findings({ rv }) {
+  const spans = rv.flagged_spans || [];
+  const contradictions = rv.contradictions || [];
+  return (
+    <section className="findings" aria-label="Machine findings">
+      <h3 className="section-label"><Icon name="cpu" size={15} />Machine findings</h3>
+      {!spans.length && !contradictions.length ? (
+        <div className="finding-clean"><Icon name="check-circle" size={16} />No claim was flagged.</div>
+      ) : (
+        <>
+          {spans.length > 0 && <FlaggedSpans spans={spans} />}
+          {contradictions.map((c, i) => (
+            <div className="flag" key={`c${i}`}><div className="sev">{c.type}</div><div className="txt">"{c.claim_a}"</div><div className="txt">vs "{c.claim_b}"</div><div className="why">{c.reason}</div></div>
+          ))}
+        </>
+      )}
+      {rv.reasons?.length > 0 && (
+        <ul className="reasons compact">{rv.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+      )}
+    </section>
+  );
+}
+
+function SupportingEvidence({ rv, evidenceTable }) {
+  const claimTypes = (rv.claims || []).reduce((a, c) => ({ ...a, [c.claim_type]: (a[c.claim_type] || 0) + 1 }), {});
+  return (
+    <section className="supporting" aria-label="Supporting evidence">
+      <h3 className="section-label"><Icon name="layers" size={15} />Supporting evidence</h3>
+      <Disclosure title="Claims" count={rv.claims?.length ?? 0} icon="list">
+        <div className="chips-row" style={{ marginBottom: 10 }}>
+          {Object.entries(claimTypes).map(([k, v]) => <span className="chip-static" key={k}>{v} {k}</span>)}
+        </div>
+        <div className="table-wrap"><table>
+          <thead><tr><th>Claim</th><th>Type</th></tr></thead>
+          <tbody>{(rv.claims || []).map((c, i) => <tr key={i}><td>{c.text}</td><td>{c.claim_type}</td></tr>)}</tbody>
+        </table></div>
+      </Disclosure>
+      {rv.evidence?.length > 0 && (
+        <Disclosure title="Reference evidence" count={rv.evidence.length} icon="search">{evidenceTable}</Disclosure>
+      )}
+      {rv.recommendations?.length > 0 && (
+        <Disclosure title="Recommendations" count={rv.recommendations.length} icon="check">
+          <ul className="reasons compact">{rv.recommendations.map((r, i) => <li key={i}>{r}</li>)}</ul>
+        </Disclosure>
+      )}
+      <Disclosure title="Signals" count={Object.keys(rv.signals || {}).length} icon="reports">
+        {Object.entries(rv.signals || {}).map(([k, v]) => (
+          <div className="check" key={k}><span className="name">{k.replace(/_/g, ' ')}</span><span className="num">{typeof v === 'number' ? v.toFixed(3) : String(v)}</span></div>
+        ))}
+      </Disclosure>
+    </section>
+  );
+}
+
 function Detail({ item, taxonomy }) {
   const rv = item.rv;
   if (!rv) {
     return <div className="empty">No PS2 result is stored for this candidate (recorded before PS2 ran on every candidate).</div>;
   }
-  const combined = item.answer ? `${item.question}\n\n${item.answer}` : item.question;
-  const claimTypes = (rv.claims || []).reduce((a, c) => ({ ...a, [c.claim_type]: (a[c.claim_type] || 0) + 1 }), {});
   return (
     <div className="inspect-detail" data-testid="ps2-detail">
-      <div className="card-head">
-        <div className="meta">
-          <span className="tag mono">#{item.candidate_id}</span>
-          <span className="tag">{item.source}</span>
-          <span className="tag mono" title="generation job">{item.job_id || 'no job id (recorded before runs were tracked)'}</span>
-          <span className="tag" title="checked at">{item.created_at ? new Date(item.created_at).toLocaleString() : 'this session'}</span>
-          <span className="tag">{areaLabel(taxonomy, areaOf(item))}</span>
-          {item.difficulty && <span className="tag">{item.difficulty}</span>}
-          {item.strategy && <span className="tag ps8">{item.strategy}</span>}
-          {item.method && <span className="tag ps8">method: {item.method}</span>}
-        </div>
+      <div className="detail-meta">
         <span className={`badge lg ${item.decision}`}>{item.decision}</span>
+        <span className="mono strong">#{item.candidate_id}</span>
+        <span className="dot-sep" aria-hidden="true" />
+        <span className="mono" title="generation job">{item.job_id || 'no job id'}</span>
+        <span className="dot-sep" aria-hidden="true" />
+        <span>{item.created_at ? new Date(item.created_at).toLocaleString() : 'this session'}</span>
       </div>
+      <div className="chips-row">
+        <span className="chip-static">{areaLabel(taxonomy, areaOf(item))}</span>
+        {item.difficulty && <span className={`difficulty ${item.difficulty}`}>{item.difficulty}</span>}
+        {item.strategy && <span className="chip-static">{item.strategy}</span>}
+        {item.method && <span className="chip-static">method: {item.method}</span>}
+      </div>
+      <VerdictHero rv={rv} extra={
+        <div><dt>PS8 gate</dt><dd>{item.sv ? (item.sv.passed ? 'passed' : 'failed') : '—'}</dd></div>
+      } />
       <div className="question">
-        <HighlightedText text={combined.slice(0, item.question.length)} spans={rv.flagged_spans || []} />
+        <HighlightedText text={item.question} spans={rv.flagged_spans || []} />
       </div>
-      <div className="metrics">
-        <div className={`metric hero ${verdictTone(rv.verdict)}`}>
-          <div className="k">PS2 reliability</div><div className="v">{fmt(rv.reliability_score)}</div>
-          <div className="s"><span className={`verdict ${rv.verdict}`}>{rv.verdict.replace(/_/g, ' ')}</span></div>
-        </div>
-        <div className="metric"><div className="k">Hallucination prob.</div><div className="v">{fmt(rv.hallucination_probability)}</div><div className="s">lower is better</div></div>
-        <div className="metric"><div className="k">Confidence</div><div className="v">{fmt(rv.confidence_score)}</div><div className="s">evidence breadth</div></div>
-        <div className="metric"><div className="k">PS8</div><div className="v">{item.sv ? (item.sv.passed ? 'passed' : 'failed') : '—'}</div><div className="s">structural gate</div></div>
-      </div>
-      <section className={`spans-panel ${rv.flagged_spans?.length ? '' : 'clean'}`}>
-        {rv.flagged_spans?.length
-          ? <><h4>{rv.flagged_spans.length} flagged span(s) — why PS2 raised them</h4><FlaggedSpans spans={rv.flagged_spans} /></>
-          : <h4>No claims were flagged by PS2</h4>}
-      </section>
-      <h3 style={{ marginTop: 18 }}>Claims ({rv.claims?.length ?? 0}) · {Object.entries(claimTypes).map(([k, v]) => `${v} ${k}`).join(', ')}</h3>
-      <div className="table-wrap"><table>
-        <thead><tr><th>Claim</th><th>Type</th></tr></thead>
-        <tbody>{(rv.claims || []).map((c, i) => <tr key={i}><td>{c.text}</td><td>{c.claim_type}</td></tr>)}</tbody>
-      </table></div>
-      {rv.evidence?.length > 0 && (<><h3 style={{ marginTop: 18 }}>Evidence</h3><EvidenceTable evidence={rv.evidence} /></>)}
-      {rv.contradictions?.length > 0 && (
-        <><h3 style={{ marginTop: 18 }}>Contradictions</h3>
-          {rv.contradictions.map((c, i) => (
-            <div className="flag" key={i}><div className="sev">{c.type}</div><div className="txt">"{c.claim_a}"</div><div className="txt">vs "{c.claim_b}"</div><div className="why">{c.reason}</div></div>
-          ))}</>
-      )}
-      {rv.reasons?.length > 0 && (<><h3 style={{ marginTop: 18 }}>Why</h3><ul className="reasons">{rv.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul></>)}
-      <details open>
-        <summary>Signals — grounding, contradiction and semantic-match scores PS2 computed</summary>
-        {Object.entries(rv.signals || {}).map(([k, v]) => (
-          <div className="check" key={k}><span className="name">{k.replace(/_/g, ' ')}</span><span className="num">{typeof v === 'number' ? v.toFixed(3) : String(v)}</span></div>
-        ))}
-      </details>
+      <Findings rv={rv} />
+      <SupportingEvidence rv={rv} evidenceTable={<EvidenceTable evidence={rv.evidence} />} />
     </div>
   );
 }
@@ -141,13 +167,13 @@ function Inspector() {
     <div className="panel" data-testid="ps2-inspector">
       <div className="toolbar">
         <h2>PS2-checked candidates <span className="status-pill">{rows.length} of {items.length}</span></h2>
-        <div className="actions"><button className="ghost" onClick={reload} disabled={loading}>Refresh</button></div>
+        <div className="actions"><button className="btn ghost sm" onClick={reload} disabled={loading}><Icon name="refresh" size={14} />Refresh</button></div>
       </div>
       {jobRunning && (
         <div className="notice ok" role="status" data-testid="ps2-live">
-          <b>Verifying now</b> — job <span className="mono">{job.job_id}</span> is on
-          {job.current?.variation ? ` variation ${job.current.variation} of ${job.requested_count}` : ' its first candidate'}
-          {' '}({job.current_stage.replace(/_/g, ' ')}). {job.generated_count} checked so far; each one appears here as soon as PS2 has scored it.
+          <span className="pulse" aria-hidden="true" /><b>Verifying now</b> · job <span className="mono">{job.job_id}</span> ·
+          {job.current?.variation ? ` variation ${job.current.variation} of ${job.requested_count}` : ' first candidate'}
+          {' '}· {job.current_stage.replace(/_/g, ' ')} · {job.generated_count} checked
         </div>
       )}
       <div className="filters">
@@ -170,7 +196,7 @@ function Inspector() {
       {loading && !items.length ? (
         <div className="empty" aria-busy="true" data-testid="ps2-loading">Loading PS2-checked candidates…</div>
       ) : !rows.length ? (
-        <div className="empty">No PS2-checked candidates match. Run a job on Generate &amp; Verify — every candidate lands here automatically.</div>
+        <StateBlock title="No PS2-checked candidates match">Change the filters, or run a job on Generate — every candidate appears here.</StateBlock>
       ) : (
         <div className="inspect">
           <ul className="inspect-list" aria-label="PS2-checked candidates">
@@ -180,8 +206,8 @@ function Inspector() {
                   <span className={`badge ${it.decision}`}>{it.decision}</span>
                   <span className="inspect-q">{it.question}</span>
                   <span className="inspect-meta">
-                    {areaLabel(taxonomy, areaOf(it))} · {difficultyOf(it) || '—'} · PS2 {fmt(it.rv?.reliability_score, 2)}
-                    {it.rv?.verdict ? ` ${it.rv.verdict.replace(/_/g, ' ')}` : ''}
+                    {it.rv?.verdict && <span className={`vdot v-${it.rv.verdict}`} aria-hidden="true" />}
+                    {it.rv?.verdict ? it.rv.verdict.replace(/_/g, ' ') : 'no PS2 result'} · {fmt(it.rv?.reliability_score, 2)} · {areaLabel(taxonomy, areaOf(it))} · {difficultyOf(it) || '—'}
                   </span>
                 </button>
               </li>
@@ -229,150 +255,104 @@ function CustomVerify() {
   }
 
   return (
-    <>
-      <div className="panel">
-        <h2>PS2 · Verify any AI response</h2>
-        <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 0 }}>
-          This is the standalone <code>POST /api/v1/verify</code> contract. It needs no
-          model server — only the local MiniLM embeddings and the reference corpus.
-        </p>
-
+    <div className="verify-grid">
+      <section className="panel verify-input" aria-labelledby="cv-title">
+        <div className="panel-head">
+          <h2 id="cv-title"><Icon name="verify" />Check any text</h2>
+          <Tip label="About this check">Runs the standalone POST /api/v1/verify contract. Uses only the local MiniLM and NLI models and the reference corpus.</Tip>
+        </div>
         <label htmlFor="rt">Response text</label>
-        <textarea id="rt" value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 110 }} />
-
-        <label htmlFor="ctx" style={{ marginTop: 12 }}>
-          Optional source context (one trusted statement per line)
-        </label>
-        <textarea id="ctx" value={context} onChange={(e) => setContext(e.target.value)} />
-
-        <div className="flex" style={{ marginTop: 14 }}>
+        <textarea id="rt" value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 140 }} />
+        <details className="inline-fold" open={!!context}>
+          <summary>Trusted sources (optional)</summary>
+          <label htmlFor="ctx" className="sr-only">Optional source context (one trusted statement per line)</label>
+          <textarea id="ctx" value={context} onChange={(e) => setContext(e.target.value)} placeholder="One trusted statement per line" />
+        </details>
+        <div className="verify-actions">
           <button className="primary" onClick={run} disabled={busy || !text.trim()}>
             {busy ? <><span className="spinner" /> Analysing…</> : 'Verify'}
           </button>
-          {fixtures.length > 0 && (
-            <>
-              <span style={{ fontSize: 12, color: 'var(--dim)' }}>Demo cases:</span>
+          <span className="hint">{text.trim() ? `${text.trim().split(/\s+/).length} words` : ''}</span>
+        </div>
+        {fixtures.length > 0 && (
+          <div className="examples">
+            <span className="examples-label">Try an example</span>
+            <div className="chips-row">
               {fixtures.map((f) => (
                 <button key={f.id} className="chip" title={f.expect}
                   onClick={() => { setText(f.response_text); setResult(null); setError(null); }}>
                   {f.label}
                 </button>
               ))}
-            </>
-          )}
-        </div>
-      </div>
-
-      {error && <div className="error" role="alert">{error}</div>}
-
-      {result && (
-        <div className="panel">
-          <h2>
-            Verdict: <span className={`verdict ${result.verdict}`}>{result.verdict.replace(/_/g, ' ')}</span>
-          </h2>
-
-          <div className="gates">
-            <div className="gate ps2">
-              <h4>Scores</h4>
-              <ScoreBar label="Reliability score" value={result.reliability_score} />
-              <ScoreBar label="Confidence" value={result.confidence_score} />
-              <ScoreBar label="Hallucination probability" value={result.hallucination_probability} invert />
-              <div className="check" style={{ marginTop: 10 }}>
-                <span className="name">Analysis time</span>
-                <span className="num">{Math.round(result.analysis_time_ms)} ms</span>
-              </div>
-              <div className="check">
-                <span className="name">Within 10s budget</span>
-                <span className={result.within_latency_budget ? 'yes' : 'no'}>
-                  {result.within_latency_budget ? 'YES' : 'NO'}
-                </span>
-              </div>
-              <div className="check">
-                <span className="name">Embedding backend</span>
-                <span className="num" style={{ fontSize: 12 }}>
-                  {result.embedding_backend?.includes('MiniLM') || result.embedding_backend?.includes('MiniLM'.toLowerCase())
-                    ? 'MiniLM' : result.embedding_backend}
-                </span>
-              </div>
-            </div>
-
-            <div className="gate ps2">
-              <h4>Signals</h4>
-              {Object.entries(result.signals || {}).map(([k, v]) => (
-                <div className="check" key={k}>
-                  <span className="name">{k.replace(/_/g, ' ')}</span>
-                  <span className="num">{typeof v === 'number' ? v.toFixed(3) : String(v)}</span>
-                </div>
-              ))}
             </div>
           </div>
+        )}
+      </section>
 
-          <h3 style={{ marginTop: 18 }}>Flagged spans</h3>
-          <FlaggedSpans spans={result.flagged_spans} />
-
-          {result.contradictions?.length > 0 && (
-            <>
-              <h3 style={{ marginTop: 18 }}>Contradictions</h3>
-              {result.contradictions.map((c, i) => (
-                <div className="flag" key={i}>
-                  <div className="sev">{c.type}</div>
-                  <div className="txt">"{c.claim_a}"</div>
-                  <div className="txt">vs "{c.claim_b}"</div>
-                  <div className="why">{c.reason}</div>
-                </div>
-              ))}
-            </>
-          )}
-
-          {result.reasons?.length > 0 && (
-            <>
-              <h3 style={{ marginTop: 18 }}>Why</h3>
-              <ul className="reasons">{result.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
-            </>
-          )}
-
-          {result.recommendations?.length > 0 && (
-            <>
-              <h3 style={{ marginTop: 18 }}>Recommendations</h3>
-              <ul className="reasons">{result.recommendations.map((r, i) => <li key={i}>{r}</li>)}</ul>
-            </>
-          )}
-
-          <details style={{ marginTop: 14 }}>
-            <summary>Evidence trail ({result.evidence?.length ?? 0} claim checks)</summary>
-            <div className="table-wrap">
-              <table>
-                <thead><tr><th>Claim</th><th>Status</th><th>Sim.</th><th>Keyword</th><th>Source</th></tr></thead>
-                <tbody>
-                  {(result.evidence || []).map((e, i) => (
-                    <tr key={i}>
-                      <td>{e.claim}</td>
-                      <td>{e.status.replace(/_/g, ' ')}</td>
-                      <td className="mono">{e.similarity?.toFixed(2)}</td>
-                      <td className="mono">{e.keyword_grounding?.toFixed(2)}</td>
-                      <td>{e.source_title || '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <section className="verify-result" aria-live="polite">
+        {error && <div className="error" role="alert">{error}</div>}
+        {!result && !error && (
+          busy ? <div className="panel"><div className="analysing"><span className="spinner" />Checking claims against the reference corpus…</div></div>
+            : <StateBlock title="No result yet">Paste a response or pick an example, then verify.</StateBlock>
+        )}
+        {result && (
+          <div className="panel result-panel">
+            <h2 className="sr-only">Verdict: {result.verdict.replace(/_/g, ' ')}</h2>
+            <VerdictHero rv={result} />
+            <div className="result-meta">
+              <span><Icon name="clock" size={14} />{Math.round(result.analysis_time_ms)} ms</span>
+              <span className={result.within_latency_budget ? 'ok' : 'bad'}>{result.within_latency_budget ? 'Within 10 s budget' : 'Over 10 s budget'}</span>
+              <span>{result.embedding_backend?.toLowerCase().includes('minilm') ? 'MiniLM' : result.embedding_backend}</span>
             </div>
-          </details>
-        </div>
-      )}
-    </>
+            <Findings rv={result} />
+            <section className="supporting" aria-label="Supporting evidence">
+              <h3 className="section-label"><Icon name="layers" size={15} />Supporting evidence</h3>
+              {result.recommendations?.length > 0 && (
+                <Disclosure title="Recommendations" count={result.recommendations.length} icon="check" defaultOpen>
+                  <ul className="reasons compact">{result.recommendations.map((r, i) => <li key={i}>{r}</li>)}</ul>
+                </Disclosure>
+              )}
+              <Disclosure title="Evidence trail" count={result.evidence?.length ?? 0} icon="search">
+                <div className="table-wrap"><table>
+                  <thead><tr><th>Claim</th><th>Status</th><th>Sim.</th><th>Keyword</th><th>Source</th></tr></thead>
+                  <tbody>
+                    {(result.evidence || []).map((e, i) => (
+                      <tr key={i}>
+                        <td>{e.claim}</td><td>{e.status.replace(/_/g, ' ')}</td>
+                        <td className="mono">{e.similarity?.toFixed(2)}</td><td className="mono">{e.keyword_grounding?.toFixed(2)}</td>
+                        <td>{e.source_title || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table></div>
+              </Disclosure>
+              <Disclosure title="Signals" count={Object.keys(result.signals || {}).length} icon="reports">
+                {Object.entries(result.signals || {}).map(([k, v]) => (
+                  <div className="check" key={k}><span className="name">{k.replace(/_/g, ' ')}</span><span className="num">{typeof v === 'number' ? v.toFixed(3) : String(v)}</span></div>
+                ))}
+              </Disclosure>
+            </section>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
 
 export default function VerifierPage() {
+  const [tab, setTab] = useState('pipeline');
   return (
     <>
-      <PageHeader eyebrow="Inspection" title="PS2 Verifier"
-        description="Every generated candidate is verified by PS2 automatically. Pick one to inspect what PS2 concluded: reliability, verdict, each claim, its evidence and the flagged spans." />
-      <Inspector />
-      <details className="panel custom-verify">
-        <summary>Verify custom text — run PS2 on any response you paste (ad-hoc check)</summary>
-        <CustomVerify />
-      </details>
+      <PageHeader eyebrow="PS2 · Hallucination detection" title="Verifier"
+        description="See how each candidate was verified, or check any text.">
+        <div className="segmented" role="group" aria-label="Verifier view">
+          <button className={tab === 'pipeline' ? 'active' : ''} aria-pressed={tab === 'pipeline'} onClick={() => setTab('pipeline')}>Pipeline results</button>
+          <button className={tab === 'custom' ? 'active' : ''} aria-pressed={tab === 'custom'} onClick={() => setTab('custom')}>Verify custom text</button>
+        </div>
+      </PageHeader>
+      <div className="tab-panel" key={tab}>
+        {tab === 'pipeline' ? <Inspector /> : <CustomVerify />}
+      </div>
     </>
   );
 }

@@ -371,11 +371,14 @@ function QuestionCard({ q, n, taxonomy }) {
         <li className="chip-static"><span className="k">Domain</span> {tags.domain ? areaLabel(taxonomy, tags.domain) : '—'}</li>
       </ul>
 
-      <p className="vreason" data-testid="answer-check-reason">
-        <b>Answer check: {view.label}.</b>{' '}
-        {reason || (view.status === 'not_checked' ? 'No check was run on this answer key.' : 'No reason was recorded.')}
-        {method && method !== 'none' ? ` (method: ${method})` : ''}
-      </p>
+      <div className={`check-strip ${view.tone}`}>
+        <Icon name={view.icon} size={16} />
+        <p className="vreason" data-testid="answer-check-reason">
+          <b>Answer check: {view.label}.</b>{' '}
+          {reason || (view.status === 'not_checked' ? 'No check was run on this answer key.' : 'No reason was recorded.')}
+          {method && method !== 'none' ? ` (method: ${method})` : ''}
+        </p>
+      </div>
 
       <details className="fold">
         <summary><Icon name="chevron-right" size={16} className="caret" />Answer key{q.explanation ? ' & explanation' : ''}</summary>
@@ -389,16 +392,31 @@ function QuestionCard({ q, n, taxonomy }) {
   );
 }
 
+const CHECK_FILTERS = [['', 'All'], ['verified', 'Verified'], ['unverifiable', 'Unverifiable'], ['failed', 'Failed'], ['not_checked', 'Not checked']];
+
 function AssessmentResult({ a, taxonomy, source }) {
   const questions = a.questions || [];
+  const [show, setShow] = useState('');
+  const statusOf = (q) => answerCheckView(q.answer_check).status;
+  const countOf = (s) => (s ? questions.filter((q) => statusOf(q) === s).length : questions.length);
+  const visible = questions.map((q, i) => ({ q, n: i + 1 })).filter(({ q }) => !show || statusOf(q) === show);
   return (
     <div data-testid="assessment-result">
       <AssessmentSummary a={a} taxonomy={taxonomy} source={source} />
       <div className="results-head">
         <h2>Questions <span className="hint">({questions.length})</span></h2>
+        {questions.length > 1 && (
+          <div className="segmented" role="group" aria-label="Filter questions by answer check">
+            {CHECK_FILTERS.filter(([s]) => !s || countOf(s) > 0).map(([s, label]) => (
+              <button key={label} className={show === s ? 'active' : ''} aria-pressed={show === s} onClick={() => setShow(s)}>
+                {label} <span className="seg-count">{countOf(s)}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       {questions.length ? (
-        questions.map((q, i) => <QuestionCard key={q.id || i} q={q} n={i + 1} taxonomy={taxonomy} />)
+        visible.map(({ q, n }) => <QuestionCard key={q.id || n} q={q} n={n} taxonomy={taxonomy} />)
       ) : (
         <StateBlock title="No questions were generated">See the shortfall above for the reasons the backend gave.</StateBlock>
       )}
@@ -578,13 +596,12 @@ export default function AssessmentPage() {
 
   return (
     <div data-testid="assessment">
-      <PageHeader eyebrow="PS8 · Assessment builder" title="Assessment"
-        description="Specify a topic, subtopics, a difficulty mix and question types. Every question comes back tagged with its topic, subtopic, difficulty and type, with an answer key." />
+      <PageHeader eyebrow="PS8 · Assessments" title="Assessment"
+        description="Build a tagged assessment with an answer key checked for every question." />
 
       <section className="panel" aria-labelledby="as-spec-title">
         <div className="panel-head">
           <h2 id="as-spec-title"><Icon name="list" />Assessment specification</h2>
-          <span className="hint">All fields are checked before the request is sent</span>
         </div>
 
         <form onSubmit={submit} noValidate>

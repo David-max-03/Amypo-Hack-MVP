@@ -1,9 +1,9 @@
-# Model / Technique Card — Code Titans PS8 + PS2 Pipeline
+# Model / Technique Card — GENVA (PS8 + PS2)
 
 HackWithAMYPO 2026 · Stage 2 · Team Code Titans
 
 Current measured results and the requirement-by-requirement status are in
-[`MVP_COMPLIANCE_REPORT.md`](MVP_COMPLIANCE_REPORT.md), the source of truth if anything here
+[`INTEGRATION_COMPLIANCE_REPORT.md`](INTEGRATION_COMPLIANCE_REPORT.md), the source of truth if anything here
 disagrees with it. Answer-verification details below are as of that report; that part of the
 code is still being improved.
 
@@ -21,7 +21,7 @@ inspectable in `backend/app/config.py`.
 | Generation | Qwen2.5-Coder 7B via Ollama, JSON mode, temperature 0.85. Parallel waves, each told what earlier waves produced |
 | Structural validation (PS8) | Concept (keyword overlap OR MiniLM similarity, plus a data-structure anchor), difficulty (±0.20), duplicates (Jaccard + MiniLM vs seed, run and bank), paraphrase ceiling (0.80, or 0.86 for a verified method change), answer key (must be code for coding questions), method (verified in the answer-key code), learning objective kept |
 | Reliability verification (PS2) | Claim segmentation and typing; grounding by MiniLM similarity **and** keyword overlap against a local corpus, decided by a local entailment model; contradiction rules (Big-O, antonyms, negation, numbers, polarity); fabrication markers (invented citations, over-precise statistics, absolutes); weighted reliability score → 5 verdicts + flagged spans with reasons |
-| Answer verification | Python and SQL answers run in a throwaway `amypo-sandbox:3` container against an **independent reference** written by a separate model call that never sees the answer; maths results compared with an independent SymPy calculation; explanations through PS2 evidence (§2.3) |
+| Answer verification | Python and SQL answers run in a throwaway `amypo-sandbox:4` container against an **independent reference** written by a separate model call that never sees the answer; maths results compared with an independent SymPy calculation; explanations through PS2 evidence (§2.3) |
 | Decision | PASS only if every gate passes. Answer FAIL → REJECT; unverifiable claim or answer → REVIEW. Failures are regenerated with their exact reasons, ≤ 2 retries |
 | Assessment generation (PS8) | Topic → slots (difficulty × type × subtopic) → one JSON model call per slot → deterministic validation → answer-key check → regenerate (≤ 2 retries) or report as shortfall (§2.4) |
 
@@ -53,7 +53,7 @@ requirement checks, sandbox driver; `sandbox/` holds the image.
   (custom field and pointer names) on both the answer and the reference side.
 - **Maths extraction and decision fixes:** "decrease by 2" is not read as a result, and a wrong
   opening result is not rescued by a correct conclusion.
-- **Sandbox:** every check gets a new container from `amypo-sandbox:3` with no network, no
+- **Sandbox:** every check gets a new container from `amypo-sandbox:4` with no network, no
   mounts, an empty environment, all capabilities dropped, a read-only root, a non-root user,
   256 MB memory, 1 CPU and ≤ 64 processes. `amypo-sandbox:2` is kept only to reproduce the
   E7a evaluation.
@@ -97,7 +97,7 @@ A deterministic lexical vectoriser is the fallback if MiniLM cannot load, and
 | `AMYPO_OLLAMA_MODEL` | `qwen2.5-coder:7b` | Generation model |
 | `AMYPO_OLLAMA_HOST` | `http://localhost:11434` | Ollama endpoint (`host.docker.internal:11434` in Compose) |
 | `AMYPO_GENERATION_CONCURRENCY` | `1` | Parallel generation requests (variations and assessment slots). Set to 4 together with `OLLAMA_NUM_PARALLEL=4` on the Ollama server; above Ollama's slots it only queues |
-| `AMYPO_SANDBOX_IMAGE` | `amypo-sandbox:3` | Answer-execution image |
+| `AMYPO_SANDBOX_IMAGE` | `amypo-sandbox:4` | Answer-execution image (reference runs first; the candidate cannot read or forge it) |
 | `AMYPO_SANDBOX_ENABLED` | `true` | `false` → executable answers become UNVERIFIABLE (→ REVIEW), never PASS |
 | `AMYPO_REFERENCE_MODEL`, `AMYPO_REFERENCE_TIEBREAK_MODEL` | empty (= generation model) | Models for the independent references |
 
@@ -123,7 +123,18 @@ way (`AMYPO_` + field name).
 Hardware: Apple M5, 16 GB unified memory, AC power, Ollama with `OLLAMA_NUM_PARALLEL=4`,
 `AMYPO_GENERATION_CONCURRENCY=4`, model `qwen2.5-coder:7b`.
 
-### 4.1 Current (from `MVP_COMPLIANCE_REPORT.md`)
+### 4.0 Current (Phase 3 integrated build, AC power; from `INTEGRATION_COMPLIANCE_REPORT.md`)
+
+| Measurement | Result |
+|---|---|
+| `/generate`, concurrency 4 | count 10 → 5 accepted in 432 s; count 20 → 13 accepted in 897 s; 19–25 tok/s aggregate |
+| 60 variations in < 5 min (PS8 target) | **Not met** (≈ 69 min at the measured rate; needs ≈ 60 tok/s) |
+| Assessment | 20 questions in 181 s (18 delivered); hand-checked keys ≈ 70 % correct |
+| `/verify` (PS2) | warm 6.5–51 ms (32 words), ≈ 237 ms (1,967 words); first call after start-up 10.3–11.4 s |
+| Answer verification, E7a regression replay on `amypo-sandbox:4` | false PASS 1/72, spurious FAIL 0/41, detection 59/72 (unchanged from `:3`) |
+| Tests | backend 1509 pass + 1 xfail + 1 frozen-baseline failure (documented); frontend 78 pass |
+
+### 4.1 Before the Phase 3 integration (from `MVP_COMPLIANCE_REPORT.md`, kept for history)
 
 | Measurement | Result |
 |---|---|
@@ -179,7 +190,7 @@ with human raters; duplicate rate at 60 variations in the current code.
 
 | Resource | Usage |
 |---|---|
-| Disk | Qwen 7B Q4_K_M 4.7 GB (Mistral 7B 4.4 GB if pulled) · MiniLM + entailment model, a few hundred MB · Python env (CPU PyTorch) ~1–2 GB · backend image 2.72 GB · `amypo-sandbox:3` (Python 3.12 slim + SymPy) |
+| Disk | Qwen 7B Q4_K_M 4.7 GB (Mistral 7B 4.4 GB if pulled) · MiniLM + entailment model, a few hundred MB · Python env (CPU PyTorch) ~1–2 GB · backend image 2.72 GB · `amypo-sandbox:4` (Python 3.12 slim + SymPy) |
 | Memory (measured, loaded in Ollama) | qwen2.5-coder:7b **5.45 GB**; mistral:7b **6.62 GB** — on a 16 GB Apple M5 · backend with MiniLM loaded, a few hundred MB · each sandbox container ≤ 256 MB |
 | Compute | Apple GPU via Metal for the LLM; CPU for MiniLM, the entailment model and the sandbox. No discrete GPU required |
 | Network | None at runtime once the models are pulled |

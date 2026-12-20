@@ -181,7 +181,7 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
 
   return (
     <>
-      <PageHeader eyebrow="Synthesis Pipeline" title="Generate" description="Questions are validated automatically after generation.">
+      <PageHeader eyebrow="PS8 · Generation" title="Generate" description="Turn one seed question into verified variations.">
         <div className="segmented" role="group" aria-label="Run mode">
           <button className={mode === 'normal' ? 'active' : ''} aria-pressed={mode === 'normal'} disabled={busy} onClick={() => setMode('normal')}>Normal</button>
           <button className={`demo ${mode === 'demo' ? 'active' : ''}`} aria-pressed={mode === 'demo'} disabled={busy} onClick={() => setMode('demo')}>Demo scenario</button>
@@ -190,19 +190,20 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
 
       <section className="panel" aria-labelledby="spec-title">
         <div className="panel-head">
-          <h2 id="spec-title"><Icon name="list" />{mode === 'demo' ? 'Demo scenario' : 'Seed Specification & Constraints'}{mode === 'demo' && <span className="demo-tag">DEMO</span>}</h2>
-          <span className="hint">{mode === 'demo' ? 'Deterministic: REJECT → regeneration → PASS' : 'Provide root concept, invariants, or edge-case constraints'}</span>
+          <h2 id="spec-title"><Icon name="list" />{mode === 'demo' ? 'Demo scenario' : 'New generation'}{mode === 'demo' && <span className="demo-tag">DEMO</span>}</h2>
+          <span className="hint">{mode === 'demo' ? 'Deterministic: REJECT → regeneration → PASS' : 'One question in, verified variations out'}</span>
         </div>
 
         {mode === 'demo' ? (
           <>
             <div className="demo-banner" data-testid="demo-banner">
-              <b>DEMO — scripted candidates, real validation.</b> Only the model call is replaced by
-              two scripted candidate outputs; the first contains a deliberate factual error. Parsing,
-              PS8 structural validation, PS2 verification, the decision and regeneration are the real
-              pipeline, and every score shown is computed live. Answer and premise verification are off
-              in Demo Mode, so they are shown as not checked. Demo runs are never saved and are not a
-              measured benchmark result.
+              <b>DEMO — scripted candidates, real validation.</b> The first candidate contains a deliberate error.
+              <details className="inline-fold">
+                <summary>What is real in the demo</summary>
+                <p>Only the model call is replaced by two scripted outputs. Parsing, PS8 validation, PS2 verification,
+                  the decision and regeneration are the real pipeline and every score is computed live. Answer and premise
+                  verification are off in Demo Mode, so they show as not checked. Demo runs are never saved and are not a benchmark.</p>
+              </details>
             </div>
             <p className="seed-line"><span className="k">Seed</span>Write a function to reverse a singly linked list. <span className="k sep">Programming (general) · 1 candidate</span></p>
             <div className="form-actions">
@@ -212,9 +213,10 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
             </div>
           </>
         ) : (
-          <>
+          <div className="gen-layout">
+            <div className="gen-main">
             <div className="field">
-              <div className="field-head"><label htmlFor="seed">Seed concept / question</label><span className="hint mono">input prompt</span></div>
+              <div className="field-head"><label htmlFor="seed">Seed question</label></div>
               <textarea id="seed" value={seed} onChange={(e) => setSeed(e.target.value)} disabled={busy}
                 aria-describedby={seed.trim().length < 5 ? 'seed-help' : undefined} />
               {seed.trim().length < 5 && <p id="seed-help" className="field-error">Enter a seed question of at least 5 characters.</p>}
@@ -222,7 +224,7 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
 
             {presets.length > 0 && (
               <div className="presets">
-                <span className="hint">Quick presets:</span>
+                <span className="hint">Examples</span>
                 {presets.slice(0, 5).map((d) => (
                   <button key={d.id} type="button" className={`chip ${seed === d.example_seed ? 'active' : ''}`} disabled={busy}
                     title={d.example_seed} onClick={() => { setSeed(d.example_seed); setArea(d.id); }}>{d.label}</button>
@@ -230,6 +232,8 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
               </div>
             )}
 
+            </div>
+            <div className="gen-side">
             <div className="spec-grid">
               <AreaSelect id="gen-area" value={area} onChange={setArea} allowAll={false} label="Domain classification" disabled={busy} />
               <DifficultySelect id="gen-target" value={target} onChange={setTarget} label="Target difficulty" allLabel="Match the seed (default)" disabled={busy} />
@@ -248,7 +252,7 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
               <div>
                 <span className="label" id="regen-label">Gate recovery</span>
                 <label className="toggle" htmlFor="regen">
-                  <span>Regenerate on failed gate</span>
+                  <span>Regenerate on failure</span>
                   <input id="regen" type="checkbox" role="switch" checked={regen} disabled={busy} aria-labelledby="regen-label"
                     onChange={(e) => setRegen(e.target.checked)} />
                   <span className="track" aria-hidden="true" />
@@ -263,20 +267,21 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
               </button>
               {!taxonomy && <span className="hint">Loading domains…</span>}
             </div>
+            </div>
             {!ollamaReady && health && (
               <div className="notice">
                 Ollama is not ready ({health.ollama?.detail}). Generation needs it. Start it with{' '}
                 <code>ollama serve</code> and pull the model with <code>ollama pull {health.ollama?.model}</code>.
               </div>
             )}
-          </>
+          </div>
         )}
 
         {jobRunning && showJob && (
           <>
             <PipelineProgress active elapsed={elapsed} job={progressView(job)} />
             <div className="job-note">
-              <span>This job runs on the server. Open any other section — it keeps going, and the header shows its progress.</span>
+              <span>Runs on the server — you can leave this page; the header tracks progress.</span>
               {!job.demo && (
                 <button className="btn ghost sm" onClick={cancel} disabled={job.cancel_requested} data-testid="cancel-btn">
                   <Icon name="stop" size={14} />{job.cancel_requested ? 'Cancelling…' : 'Cancel job'}
@@ -295,7 +300,7 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
         <>
           <RunSummary job={job} taxonomy={taxonomy} />
           <div className="results-head">
-            <h2>Candidate Evaluation Results <span className="hint">({job.generated_count} candidate{job.generated_count === 1 ? '' : 's'}{jobRunning ? ` of ${job.requested_count}` : ''})</span></h2>
+            <h2>Results <span className="hint">({job.generated_count} candidate{job.generated_count === 1 ? '' : 's'}{jobRunning ? ` of ${job.requested_count}` : ''})</span></h2>
             <label className="sort">Sort by:
               <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort candidates">
                 <option value="order">Generation order</option>
@@ -325,7 +330,7 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
         <StateBlock title="No results yet">
           {mode === 'demo'
             ? 'Run the demo scenario to watch a candidate get rejected, regenerated and pass.'
-            : 'Describe a seed question, pick a domain and difficulty, then generate. Each candidate is checked by PS8 (question), PS2 (grounding), the question-premise check and answer verification before it is shown here.'}
+            : 'Each candidate is checked by PS8, PS2, the premise check and answer verification before it appears here.'}
         </StateBlock>
       )}
     </>

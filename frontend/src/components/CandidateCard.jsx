@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import FlaggedSpans from './FlaggedSpans.jsx';
 import HighlightedText from './HighlightedText.jsx';
 import StageTrace from './StageTrace.jsx';
@@ -16,21 +17,38 @@ export function verdictTone(verdict) {
   return '';
 }
 
-/** Attempt 1 → REJECT → Attempt 2 → PASS, straight from the regeneration history. */
+/** Attempt 1 → REJECT → Attempt 2 → PASS, straight from the regeneration history.
+ *  Each rejected attempt is a button: selecting it shows why it was rejected. */
 export function AttemptTimeline({ history = [], finalDecision, attempts }) {
+  const [sel, setSel] = useState(null);
   if (!history.length) return null;
+  const picked = sel === null ? null : history.find((h) => h.attempt === sel);
   return (
-    <div className="timeline" data-testid="attempt-timeline">
-      {history.map((h) => (
-        <span key={h.attempt} className="flex" style={{ gap: 6 }}>
-          <span>Attempt {h.attempt}</span>
-          <span className={`badge ${h.decision}`}>{h.decision}</span>
-          <span className="tl-action">{historyView(h).kind === 'answer_repair' ? 'answer repaired' : 'question regenerated'}</span>
-          <span className="arrow" aria-hidden="true">→</span>
-        </span>
-      ))}
-      <span>Attempt {attempts}</span>
-      <span className={`badge ${finalDecision}`}>{finalDecision}</span>
+    <div className="timeline-wrap">
+      <ol className="timeline" data-testid="attempt-timeline" aria-label="Attempts">
+        {history.map((h) => (
+          <li key={h.attempt} className="tl-node">
+            <button type="button" className={`tl-step ${sel === h.attempt ? 'open' : ''}`} aria-expanded={sel === h.attempt}
+              onClick={() => setSel(sel === h.attempt ? null : h.attempt)} title="Show why this attempt was rejected">
+              <span>Attempt {h.attempt}</span>
+              <span className={`badge ${h.decision}`}>{h.decision}</span>
+              <span className="tl-action">{historyView(h).kind === 'answer_repair' ? 'answer repaired' : 'question regenerated'}</span>
+            </button>
+            <span className="arrow" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
+          </li>
+        ))}
+        <li className="tl-node final">
+          <span className="tl-step static"><span>Attempt {attempts}</span><span className={`badge ${finalDecision}`}>{finalDecision}</span></span>
+        </li>
+      </ol>
+      {picked && (
+        <div className="tl-detail" role="region" aria-label={`Attempt ${picked.attempt} details`}>
+          <div className="tl-detail-head">Attempt {picked.attempt} · {historyView(picked).title}</div>
+          <ul className="reasons compact">
+            {[...(picked.structural_reasons || []), ...(picked.reliability_reasons || [])].map((r, j) => <li key={j}>{r}</li>)}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -171,7 +189,7 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
 
       <section className="statement">
         <div className="statement-head">
-          <span className="eyebrow">Primary problem statement</span>
+          <span className="eyebrow">Question</span>
           <span className="target mono">Target: {c.difficulty}{typeof c.difficulty_score === 'number' ? ` (${c.difficulty_score.toFixed(2)})` : ''} · {c.question_type}</span>
         </div>
         <p className="statement-body">
@@ -197,8 +215,7 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
 
       <section className="variation">
         <div className="eyebrow-row">
-          <span className="eyebrow"><Icon name="list" size={14} />Generated variation</span>
-          <span className="hint">Answer collapsed by default</span>
+          <span className="eyebrow"><Icon name="list" size={14} />Objective &amp; answer</span>
         </div>
         <div className="variation-box">
           <span className="tagline-chip">{strategy}{c.solution_method ? ` · ${c.solution_method}` : ''}</span>
@@ -237,7 +254,7 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
       </div>
 
       <details className="fold">
-        <summary><Icon name="chevron-right" size={16} className="caret" />View evidence, flagged spans &amp; full validation report<span className="fold-meta">{rv?.evidence?.length ?? 0} claim checks · {spans.length} flagged</span></summary>
+        <summary><Icon name="chevron-right" size={16} className="caret" />Evidence and full validation report<span className="fold-meta">{rv?.evidence?.length ?? 0} claim checks · {spans.length} flagged</span></summary>
         <div className="fold-body">
           {rv && (
             <section className={`spans-panel ${spans.length ? '' : 'clean'}`} aria-label="Flagged spans">
@@ -255,7 +272,7 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
 
       {(history.length > 0 || demo) && (
         <details className="fold" open={demo}>
-          <summary><Icon name="chevron-right" size={16} className="caret" />View regeneration history<span className="fold-meta">{history.length ? `${history.length} rejected attempt${history.length === 1 ? '' : 's'} · final attempt ${item.attempts}` : 'accepted on the first attempt'}</span></summary>
+          <summary><Icon name="chevron-right" size={16} className="caret" />Regeneration history<span className="fold-meta">{history.length ? `${history.length} rejected attempt${history.length === 1 ? '' : 's'} · final attempt ${item.attempts}` : 'accepted on the first attempt'}</span></summary>
           <div className="fold-body">
             <StageTrace item={item} />
             <RegenerationDetail history={history} />

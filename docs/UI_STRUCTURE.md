@@ -1,9 +1,11 @@
 # Frontend UI Structure
 
-Code Titans — Question Trust Pipeline · React + Vite
+GENVA · React + Vite
 
-This describes `frontend/src` after the design implementation ("Emerald Verification
-Precision": Plus Jakarta Sans headings, Inter body, emerald primary). The backend owns
+This describes `frontend/src` after the GENVA design system (`src/genva.css`, loaded after
+`styles.css`): the original emerald palette, Plus Jakarta Sans headings, Inter body, JetBrains Mono
+data, flat typographic page headers, and one shared motion system that respects
+`prefers-reduced-motion`. The backend owns
 generation jobs, PS2 runs automatically on every candidate, and one shared
 domain/difficulty configuration is used everywhere.
 
@@ -47,20 +49,24 @@ There is no router. `Shell` switches pages with `useState`. The job lives in
 
 ## 2. Shell and navigation
 
-- **Header:** menu button, Amypo logo, the job indicator ("Generation running · 5/10",
-  shown on every page while a job runs; clicking it opens Generate), and the status
-  pills (backend, Ollama + model, MiniLM, corpus count, bank count).
-- **Rail:** collapsed to icons by default. It expands on hover or keyboard focus, and
-  the menu button pins it open. Under 860px it becomes a drawer with a scrim; Escape or
-  a click on the scrim closes it.
+- **Header:** GENVA mark and wordmark (opens the Overview), the current page name, the
+  job indicator ("Generation running · 5/10", shown on every page while a job runs;
+  clicking it opens Generate), and the status pills (backend, Ollama + model, MiniLM,
+  corpus count, bank count).
+- **Sidebar:** labelled and grouped (Workspace · Verification · Records) on desktop; an
+  icon rail that expands on hover or focus between 768 and 1099 px; a drawer with a scrim
+  below 768 px (Escape or a click on the scrim closes it).
+- **Shared components:** `Brand` (mark + wordmark), `Motion` (`CountUp` for animated real
+  values, `Stagger`), `UI` (`Tip` tooltips, `Disclosure` expandable sections, `VerdictHero`).
 
 | Section | Page | Purpose |
 |---|---|---|
+| Overview | `OverviewPage` (`pages/Dashboard.jsx`) | KPIs (bank, awaiting review, decisions, pass rate), verification outcomes, system status, recent runs and assessments — all from live API data. The production entry opens here |
 | Generate | `GeneratePage` | Seed, quick presets, domain, target difficulty, count and regeneration toggle. Starts a Normal job or the Demo job, then shows live progress and candidate cards |
 | Question Bank | `BankPage` | Accepted questions: search plus domain, difficulty, strategy, method, validation status and decision filters |
 | Reports | `ReportsPage` | PASS / REVIEW / REJECT statistics from the backend, and every stored decision as a report card |
-| PS2 Verifier | `VerifierPage` | Inspection of results PS2 already produced: score, verdict, flagged spans, claims, evidence, signals, job id, candidate id, timestamp |
-| Review Queue | `ReviewPage` | Human decisions on REVIEW items |
+| PS2 Verifier | `VerifierPage` | Two views: **Pipeline results** (each candidate PS2 already checked: verdict banner, machine findings, then expandable claims, evidence, recommendations and signals) and **Verify custom text** (the standalone `/verify` check with example cases) |
+| Review Queue | `ReviewPage` | Human decisions on REVIEW items: the machine decision (reasons, PS2 scores, answer verification, evidence) is shown apart from the reviewer's decision panel; Reject asks for a second click |
 
 The first three are the screens in the design. PS2 Verifier and Review Queue sit below
 a divider in the rail, restyled with the same design system.
@@ -69,7 +75,7 @@ a divider in the rail, restyled with the same design system.
 
 ## Responsive layout
 
-`.shell` is a grid: a rail column (`--rail-w`, 64px, or 0 on phones) and a
+`.shell` is a grid: a sidebar column (248px on desktop, a 64px icon rail between 768 and 1099px, 0 on phones) and a
 `minmax(0, 1fr)` content column. Nothing at application level has a `max-width`; only
 running text is capped (about 110 characters) for readability.
 

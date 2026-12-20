@@ -26,6 +26,10 @@ const PATHS = {
   plus: 'M12 6v12M6 12h12',
   assessment: 'M9 3.5h6v3H9zM8 5H5.5v15.5h13V5H16M8.5 13l2.3 2.3L15.5 10.6',
   history: 'M4 12a8 8 0 108-8 8 8 0 00-6.2 3M4 4v4h4M12 8v4l3 2',
+  info: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 7.8v.4',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20a7.5 7.5 0 0115 0',
+  cpu: 'M8 8h8v8H8zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3',
+  filter: 'M4 5h16l-6 8v5l-4 2v-7L4 5z',
 };
 
 export default function Icon({ name, size = 18, className = '', title }) {

@@ -1,131 +1,158 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import PipelineProgress from '../components/PipelineProgress.jsx';
-import { areaLabel, areaOf, useAppData } from '../state/AppData.jsx';
-import { progressView, useJobElapsed } from './Generate.jsx';
+import Icon from '../components/Icon.jsx';
+import { CountUp } from '../components/Motion.jsx';
+import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
+import { useAppData } from '../state/AppData.jsx';
 
-const FLOW = [
-  ['gen', 'Generate', 'Qwen2.5-Coder 7B writes a variation'],
-  ['ps8', 'PS8', 'structural checks: concept, difficulty, duplicate, answer, method'],
-  ['ps2', 'PS2', 'reliability: claims, grounding, contradictions'],
-  ['dec', 'Decision', 'PASS · REVIEW · REJECT'],
-  ['regen', 'Regenerate', 'REJECT → new attempt from the exact reasons'],
-  ['ps8', 'Revalidate', 'the new attempt goes through PS8 and PS2 again'],
-  ['pass', 'PASS', 'accepted into the question bank'],
+const DECISIONS = [
+  ['PASS', 'Accepted'],
+  ['REVIEW', 'Needs review'],
+  ['REJECT', 'Rejected'],
 ];
+const TYPE_LABEL = { mcq: 'MCQ', fill_in_blank: 'Fill-in', coding: 'Coding', descriptive: 'Descriptive' };
 
-export default function DashboardPage({ go }) {
-  const { health, job, jobRunning, taxonomy } = useAppData();
-  const [reports, setReports] = useState(null);
-  const [recentJobs, setRecentJobs] = useState([]);
-  const elapsed = useJobElapsed(job, jobRunning);
+function Kpi({ icon, label, value, decimals, suffix, tone = '', hint }) {
+  return (
+    <div className={`kpi ${tone}`}>
+      <div className="kpi-label"><Icon name={icon} size={15} />{label}</div>
+      <div className="kpi-value">{value === undefined ? <Skeleton lines={1} /> : <CountUp value={value} decimals={decimals} suffix={suffix} />}</div>
+      {hint && <div className="kpi-hint">{hint}</div>}
+    </div>
+  );
+}
+
+/** A stacked bar of real decision counts; segment widths animate in. */
+function DecisionBar({ counts }) {
+  const total = DECISIONS.reduce((a, [d]) => a + (counts[d] || 0), 0);
+  if (!total) return <div className="dbar empty" role="img" aria-label="No decisions yet" />;
+  return (
+    <div className="dbar" role="img" aria-label={DECISIONS.map(([d, l]) => `${l} ${counts[d] || 0}`).join(', ')}>
+      {DECISIONS.map(([d]) => (counts[d] ? <i key={d} className={d} style={{ '--w': `${(counts[d] / total) * 100}%` }} /> : null))}
+    </div>
+  );
+}
+
+function timeAgo(iso) {
+  if (!iso) return '';
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return `${Math.round(s / 86400)} d ago`;
+}
+
+export default function OverviewPage({ go }) {
+  const { health, job } = useAppData();
+  const [stats, setStats] = useState(null);
+  const [jobs, setJobs] = useState(null);
+  const [assessments, setAssessments] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    api.validationReports().then((d) => setReports(d.reports || [])).catch(() => setReports([]));
-    api.jobs(5).then((d) => setRecentJobs(d.jobs || [])).catch(() => {});
+    setError(null);
+    api.reportStats().then(setStats).catch((e) => setError(e.message));
+    api.jobs(6).then((d) => setJobs(d.jobs || [])).catch(() => setJobs([]));
+    api.assessments().then((d) => setAssessments(Array.isArray(d) ? d : [])).catch(() => setAssessments([]));
   }, [job?.status]);
 
-  const tally = (reports || []).reduce((a, r) => ({ ...a, [r.decision]: (a[r.decision] || 0) + 1 }), {});
-  const recent = [...(reports || [])].reverse().slice(0, 6);
+  const counts = Object.fromEntries(DECISIONS.map(([d]) => [d, stats?.decisions?.[d]?.count || 0]));
+  const passRate = stats ? (stats.total ? (counts.PASS / stats.total) * 100 : 0) : undefined;
+  const storage = health?.storage;
 
   return (
-    <>
-      <section className="panel" aria-label="How the pipeline works">
-        <h2>The pipeline</h2>
-        <ol className="flow7">
-          {FLOW.map(([tone, t, d], i) => (
-            <li key={i} className={`flow7-step ${tone}`}>
-              <span className="n">{String(i + 1).padStart(2, '0')}</span>
-              <span className="t">{t}</span>
-              <span className="d">{d}</span>
-            </li>
-          ))}
-        </ol>
+    <div data-testid="overview">
+      <PageHeader title="Overview" description="Generation, verification and review at a glance.">
+        <button className="btn ghost" onClick={() => go('verify')}><Icon name="verify" size={16} />Verify text</button>
+        <button className="btn primary" onClick={() => go('generate')}><Icon name="generate" size={16} />New generation</button>
+      </PageHeader>
+
+      <section className="kpi-row" aria-label="Key figures">
+        <Kpi icon="bank" label="Question bank" value={storage?.accepted_questions} hint="accepted questions" />
+        <Kpi icon="review" label="Awaiting review" value={storage?.review_queue} tone={storage?.review_queue ? 'attn' : ''} hint="need a human decision" />
+        <Kpi icon="reports" label="Decisions recorded" value={stats ? stats.total : undefined} hint="stored validation reports" />
+        <Kpi icon="check-circle" label="Pass rate" value={passRate} decimals={1} suffix="%" tone="good" hint="accepted without review" />
       </section>
 
-      <div className="dash-grid">
-        <section className="panel" aria-label="Active job">
-          <h2>Generation job</h2>
-          {!job ? (
-            <div className="empty">
-              No job yet.
-              <div style={{ marginTop: 12 }}><button className="primary" onClick={() => go('generate')}>Start a generation job</button></div>
-            </div>
-          ) : (
+      <div className="ov-grid">
+        <section className="panel" aria-labelledby="ov-dec">
+          <div className="panel-head"><h2 id="ov-dec"><Icon name="layers" />Verification outcomes</h2>
+            <button className="btn ghost sm" onClick={() => go('reports')}>Reports<Icon name="chevron-right" size={14} /></button></div>
+          {error ? <StateBlock tone="error" title="Could not load statistics">{error}</StateBlock> : !stats ? <Skeleton lines={3} /> : (
             <>
-              <div className="seed-line">
-                <span className="k">{job.demo ? 'DEMO' : 'Seed'}</span>{job.seed || 'Write a function to reverse a singly linked list.'}
-              </div>
-              <div className="flex" style={{ marginBottom: 10 }}>
-                <span className={`status-pill ${job.status === 'completed' ? 'ok' : ''}`}>{job.status}</span>
-                <span className="status-pill">{areaLabel(taxonomy, job.subject_area || job.domain)}</span>
-                <span className="status-pill">{job.generated_count} / {job.requested_count} decided</span>
-              </div>
-              <div className="tiles">
-                <div className="tile pass"><div className="k">Accepted</div><div className="v">{job.accepted_count}</div></div>
-                <div className="tile review"><div className="k">Review</div><div className="v">{job.review_count}</div></div>
-                <div className="tile reject"><div className="k">Rejected</div><div className="v">{job.rejected_count}</div></div>
-                <div className="tile ai"><div className="k">Regenerations</div><div className="v">{job.regeneration_attempts}</div></div>
-              </div>
-              {jobRunning && <PipelineProgress active elapsed={elapsed} job={progressView(job)} />}
-              <button className="ghost" style={{ marginTop: 14 }} onClick={() => go('generate')}>Open in Generate &amp; Verify →</button>
+              <DecisionBar counts={counts} />
+              <ul className="legend">
+                {DECISIONS.map(([d, label]) => (
+                  <li key={d}><span className={`swatch ${d}`} />{label}<b><CountUp value={counts[d]} /></b>
+                    <span className="muted mono">{stats.total ? `${((counts[d] / stats.total) * 100).toFixed(0)}%` : '0%'}</span></li>
+                ))}
+              </ul>
             </>
           )}
         </section>
 
-        <section className="panel" aria-label="System status">
-          <h2>System</h2>
-          <div className="stat-list">
-            <div><span>Backend</span><b className={health?.status === 'ok' ? 'good' : 'mid'}>{health?.status ?? '…'}</b></div>
-            <div><span>Generation model</span><b>{health?.ollama?.model ?? '…'}</b></div>
-            <div><span>Ollama</span><b className={health?.ollama?.reachable && health?.ollama?.model_available ? 'good' : 'bad'}>{health ? (health.ollama?.reachable ? 'reachable' : 'unreachable') : '…'}</b></div>
-            <div><span>Embeddings</span><b className={health?.embeddings?.is_minilm ? 'good' : 'mid'}>{health ? (health.embeddings?.is_minilm ? 'MiniLM' : 'fallback') : '…'}</b></div>
-            <div><span>Reference corpus</span><b>{health?.corpus?.entry_count ?? '…'} entries</b></div>
-            <div><span>Question bank</span><b>{health?.storage?.accepted_questions ?? '…'}</b></div>
-            <div><span>Review queue</span><b className={health?.storage?.review_queue ? 'mid' : ''}>{health?.storage?.review_queue ?? '…'}</b></div>
-          </div>
+        <section className="panel" aria-labelledby="ov-sys">
+          <div className="panel-head"><h2 id="ov-sys"><Icon name="bolt" />System</h2></div>
+          <ul className="sys-list">
+            <li><span>Backend</span><b className={health?.status === 'ok' ? 'good' : 'mid'}>{health?.status ?? '…'}</b></li>
+            <li><span>Generation model</span><b>{health?.ollama?.model ?? '…'}</b></li>
+            <li><span>Model server</span><b className={health?.ollama?.reachable && health?.ollama?.model_available ? 'good' : 'bad'}>{health ? (health.ollama?.reachable ? 'reachable' : 'unreachable') : '…'}</b></li>
+            <li><span>Embeddings</span><b className={health?.embeddings?.is_minilm ? 'good' : 'mid'}>{health ? (health.embeddings?.is_minilm ? 'MiniLM' : 'fallback') : '…'}</b></li>
+            <li><span>Reference corpus</span><b>{health?.corpus?.entry_count ?? '…'} entries</b></li>
+          </ul>
         </section>
       </div>
 
-      <div className="dash-grid">
-        <section className="panel" aria-label="Decisions">
-          <h2>Decisions on record</h2>
-          <div className="summary-row">
-            {['PASS', 'REVIEW', 'REJECT'].map((d) => <span key={d} className={`badge lg ${d}`}>{d} · {tally[d] || 0}</span>)}
-          </div>
-          {!recent.length ? <div className="empty">No decisions recorded yet.</div> : (
-            <ul className="recent">
-              {recent.map((r) => (
-                <li key={`${r.candidate_id}-${r.created_at}`}>
-                  <span className={`badge ${r.decision}`}>{r.decision}</span>
-                  <span className="recent-q">{r.question}</span>
-                  <span className="recent-m">{areaOf(r) ? areaLabel(taxonomy, areaOf(r)) : '—'} · PS2 {typeof r.reliability_verification?.reliability_score === 'number' ? r.reliability_verification.reliability_score.toFixed(2) : '—'}</span>
+      <div className="ov-grid">
+        <section className="panel" aria-labelledby="ov-runs">
+          <div className="panel-head"><h2 id="ov-runs"><Icon name="history" />Recent generation runs</h2>
+            <button className="btn ghost sm" onClick={() => go('generate')}>Generate<Icon name="chevron-right" size={14} /></button></div>
+          {!jobs ? <Skeleton lines={4} /> : !jobs.length ? (
+            <StateBlock title="No runs since the backend started" action={<button className="btn primary sm" onClick={() => go('generate')}>Start a run</button>} />
+          ) : (
+            <ul className="runs">
+              {jobs.map((j, i) => {
+                const c = { PASS: j.accepted_count || 0, REVIEW: j.review_count || 0, REJECT: j.rejected_count || 0 };
+                return (
+                  <li key={j.job_id} style={{ '--i': i }}>
+                    <div className="run-top">
+                      <span className="run-seed">{j.demo ? 'Demo scenario' : j.seed}</span>
+                      <span className={`status-pill ${j.status}`}>{j.status}</span>
+                    </div>
+                    <DecisionBar counts={c} />
+                    <div className="run-meta mono">{c.PASS} pass · {c.REVIEW} review · {c.REJECT} reject · {Math.round(j.elapsed_s || 0)} s</div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section className="panel" aria-labelledby="ov-asmt">
+          <div className="panel-head"><h2 id="ov-asmt"><Icon name="assessment" />Recent assessments</h2>
+            <button className="btn ghost sm" onClick={() => go('assessment')}>Assessment<Icon name="chevron-right" size={14} /></button></div>
+          {!assessments ? <Skeleton lines={4} /> : !assessments.length ? (
+            <StateBlock title="No assessments yet" action={<button className="btn primary sm" onClick={() => go('assessment')}>Build one</button>} />
+          ) : (
+            <ul className="runs">
+              {assessments.slice(0, 5).map((a, i) => (
+                <li key={a.assessment_id || i} style={{ '--i': i }}>
+                  <div className="run-top">
+                    <span className="run-seed">{a.topic || 'Assessment'}</span>
+                    <span className="run-meta mono">{timeAgo(a.created_at)}</span>
+                  </div>
+                  <div className="chips-row">
+                    <span className="chip-static">{a.total ?? 0} questions</span>
+                    {Object.entries(a.by_type || {}).filter(([, n]) => n).map(([t, n]) => (
+                      <span className="chip-static" key={t}>{TYPE_LABEL[t] || t} · {n}</span>
+                    ))}
+                  </div>
                 </li>
               ))}
             </ul>
           )}
-          <button className="ghost" style={{ marginTop: 12 }} onClick={() => go('reports')}>All reports →</button>
-        </section>
-
-        <section className="panel" aria-label="Recent jobs">
-          <h2>Recent jobs</h2>
-          {!recentJobs.length ? <div className="empty">No jobs since the backend started.</div> : (
-            <ul className="recent">
-              {recentJobs.map((j) => (
-                <li key={j.job_id}>
-                  <span className={`status-pill ${j.status === 'completed' ? 'ok' : ''}`}>{j.status}</span>
-                  <span className="recent-q">{j.demo ? 'DEMO scenario' : j.seed}</span>
-                  <span className="recent-m">{j.accepted_count} pass · {j.review_count} review · {j.rejected_count} reject · {Math.round(j.elapsed_s)}s</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="flex" style={{ marginTop: 12 }}>
-            <button className="ghost" onClick={() => go('generate')}>New job</button>
-            <button className="ghost" onClick={() => go('review')}>Review queue</button>
-          </div>
         </section>
       </div>
-    </>
+    </div>
   );
 }
