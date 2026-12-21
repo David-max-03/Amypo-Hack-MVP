@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import Icon from '../components/Icon.jsx';
+import { useFlip } from '../components/Motion.jsx';
+import { Difficulty, Meta, Segmented } from '../components/UI.jsx';
 import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
 import { AreaSelect } from '../components/TaxonomyFilters.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -267,16 +269,8 @@ function AssessmentSummary({ a, taxonomy, source }) {
         <h2><Icon name="assessment" />Assessment summary{source === 'saved' && <span className="hint">· saved</span>}</h2>
         <ExportLinks id={a.assessment_id} />
       </div>
-      <p className="seed-line">
-        <span className="k">Topic</span>{req.topic || '—'}
-        {req.domain && <span className="k sep">{areaLabel(taxonomy, req.domain)}</span>}
-        <span className="k mono">{a.assessment_id}</span>
-      </p>
-      {req.subtopics?.length > 0 && (
-        <div className="cand-chips assess-subtopics" aria-label="Subtopics">
-          {req.subtopics.map((t) => <span key={t} className="chip-static">{t}</span>)}
-        </div>
-      )}
+      <p className="seed-line"><span className="k">Topic</span>{req.topic || '—'}<span className="sr-only"> · assessment {a.assessment_id}</span></p>
+      <Meta className="assess-subtopics" items={[req.domain && areaLabel(taxonomy, req.domain), ...(req.subtopics || [])]} />
       <div className="stat-row">
         <div className="stat"><span className="k">Requested</span><span className="v">{requested ?? '—'}</span></div>
         <div className="stat" data-testid="stat-generated"><span className="k">Generated</span><span className="v">{generated}<small> / {requested ?? '—'}</small></span></div>
@@ -338,9 +332,8 @@ function QuestionCard({ q, n, taxonomy }) {
     <article className="cand assess-q" data-testid="assessment-question">
       <div className="cand-head">
         <div className="cand-chips">
-          <span className="qid mono">Q{n}</span>
-          <span className={`difficulty ${q.difficulty}`}>{q.difficulty}</span>
-          <span className="chip-static">{TYPE_LABEL[q.question_type] || sentence(q.question_type)}</span>
+          <span className="q-num">Q{n}</span>
+          <Meta items={[<Difficulty value={q.difficulty} />, TYPE_LABEL[q.question_type] || sentence(q.question_type)]} />
         </div>
         <span className={`vstatus ${view.tone}`} data-testid="answer-check" data-status={view.status}>
           <Icon name={view.icon} size={14} />Answer {view.label.toLowerCase()}
@@ -363,12 +356,12 @@ function QuestionCard({ q, n, taxonomy }) {
         </>
       )}
 
-      <ul className="cand-chips assess-tags" aria-label="Metadata tags">
-        <li className="chip-static"><span className="k">Topic</span> {tags.topic || '—'}</li>
-        <li className="chip-static"><span className="k">Subtopic</span> {tags.subtopic || '—'}</li>
-        <li className="chip-static"><span className="k">Difficulty</span> {tags.difficulty || q.difficulty || '—'}</li>
-        <li className="chip-static"><span className="k">Type</span> {TYPE_LABEL[tags.question_type] || tags.question_type || '—'}</li>
-        <li className="chip-static"><span className="k">Domain</span> {tags.domain ? areaLabel(taxonomy, tags.domain) : '—'}</li>
+      <ul className="tag-list" aria-label="Metadata tags">
+        <li><span className="k">Topic</span> {tags.topic || '—'}</li>
+        <li><span className="k">Subtopic</span> {tags.subtopic || '—'}</li>
+        <li><span className="k">Difficulty</span> {tags.difficulty || q.difficulty || '—'}</li>
+        <li><span className="k">Type</span> {TYPE_LABEL[tags.question_type] || tags.question_type || '—'}</li>
+        <li><span className="k">Domain</span> {tags.domain ? areaLabel(taxonomy, tags.domain) : '—'}</li>
       </ul>
 
       <div className={`check-strip ${view.tone}`}>
@@ -397,6 +390,8 @@ const CHECK_FILTERS = [['', 'All'], ['verified', 'Verified'], ['unverifiable', '
 function AssessmentResult({ a, taxonomy, source }) {
   const questions = a.questions || [];
   const [show, setShow] = useState('');
+  const listRef = useRef(null);
+  useFlip(listRef, [show, questions.length]);
   const statusOf = (q) => answerCheckView(q.answer_check).status;
   const countOf = (s) => (s ? questions.filter((q) => statusOf(q) === s).length : questions.length);
   const visible = questions.map((q, i) => ({ q, n: i + 1 })).filter(({ q }) => !show || statusOf(q) === show);
@@ -406,17 +401,14 @@ function AssessmentResult({ a, taxonomy, source }) {
       <div className="results-head">
         <h2>Questions <span className="hint">({questions.length})</span></h2>
         {questions.length > 1 && (
-          <div className="segmented" role="group" aria-label="Filter questions by answer check">
-            {CHECK_FILTERS.filter(([s]) => !s || countOf(s) > 0).map(([s, label]) => (
-              <button key={label} className={show === s ? 'active' : ''} aria-pressed={show === s} onClick={() => setShow(s)}>
-                {label} <span className="seg-count">{countOf(s)}</span>
-              </button>
-            ))}
-          </div>
+          <Segmented label="Filter questions by answer check" value={show} onChange={setShow}
+            items={CHECK_FILTERS.filter(([s]) => !s || countOf(s) > 0).map(([s, label]) => [s, <>{label} <span className="seg-count">{countOf(s)}</span></>])} />
         )}
       </div>
       {questions.length ? (
-        visible.map(({ q, n }) => <QuestionCard key={q.id || n} q={q} n={n} taxonomy={taxonomy} />)
+        <div className="q-list" ref={listRef}>
+          {visible.map(({ q, n }) => <div data-flip={q.id || n} key={q.id || n}><QuestionCard q={q} n={n} taxonomy={taxonomy} /></div>)}
+        </div>
       ) : (
         <StateBlock title="No questions were generated">See the shortfall above for the reasons the backend gave.</StateBlock>
       )}
@@ -449,7 +441,7 @@ function PreviousAssessments({ state, onOpen, onReload, openId, opening }) {
             <tbody>
               {list.map((x) => (
                 <tr key={x.assessment_id} data-testid="history-row" className={openId === x.assessment_id ? 'open' : undefined}>
-                  <td><div className="qtitle">{x.topic || '—'}</div><div className="qid mono">{x.assessment_id}</div></td>
+                  <td><div className="qtitle">{x.topic || '—'}</div></td>
                   <td>{when(x.created_at)}</td>
                   <td>{x.total ?? '—'}</td>
                   <td>{countsLine(x.by_difficulty, LEVEL_LABEL)}</td>
@@ -619,7 +611,7 @@ export default function AssessmentPage() {
               onChange={(e) => set({ subtopics: e.target.value })} aria-describedby="as-subtopics-preview" />
             <div id="as-subtopics-preview" className="cand-chips assess-subtopics" aria-live="polite">
               {subtopics.length
-                ? subtopics.map((t) => <span key={t} className="chip-static" data-testid="subtopic-chip">{t}</span>)
+                ? <span className="g-meta">{subtopics.map((t) => <span key={t} data-testid="subtopic-chip">{t}</span>)}</span>
                 : <span className="hint">No subtopics: questions cover the topic as a whole.</span>}
             </div>
           </div>

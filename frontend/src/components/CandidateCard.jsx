@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Difficulty, Meta } from './UI.jsx';
 import FlaggedSpans from './FlaggedSpans.jsx';
 import HighlightedText from './HighlightedText.jsx';
 import StageTrace from './StageTrace.jsx';
@@ -152,19 +153,16 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
       <header className="cand-head">
         <div className="cand-id">
           <div className="cand-chips">
-            <span className="qid mono">#{c.id}</span>
             <DecisionBadge decision={decision} />
             {demo && <span className="demo-tag">DEMO</span>}
-            {item.attempts > 1 && (() => {
-              const retry = attemptsLabel(item.regeneration_history);
-              return (
-                <span className="chip-static repaired" data-testid="attempts-chip" title={retry.title}>
-                  {retry.label} (attempt {item.attempts})
-                </span>
-              );
-            })()}
-            <span className="chip-static">{area}</span>
-            <span className={`difficulty ${c.difficulty}`}>{cap(c.difficulty)}</span>
+            <Meta items={[
+              item.attempts > 1 ? (() => {
+                const retry = attemptsLabel(item.regeneration_history);
+                return <span className="g-regen-note" data-testid="attempts-chip" title={retry.title}>{retry.label} (attempt {item.attempts})</span>;
+              })() : null,
+              area,
+              <Difficulty value={c.difficulty} />,
+            ]} />
           </div>
           <h3 className="cand-title">
             Variation {index + 1} · {strategy}{c.solution_method ? ` · ${c.solution_method} method` : ''}
@@ -181,7 +179,7 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
           {decision === 'REVIEW' && !demo && onOpenReview && (
             <button className="btn review sm" onClick={onOpenReview}><Icon name="alert" size={15} />Requires Review</button>
           )}
-          {demo && <span className="chip-static">not saved</span>}
+          {demo && <span className="muted small">not saved</span>}
         </div>
       </header>
 

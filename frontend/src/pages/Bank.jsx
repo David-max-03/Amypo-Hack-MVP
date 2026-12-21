@@ -3,6 +3,8 @@ import { api } from '../api.js';
 import { DecisionBadge } from '../components/CandidateCard.jsx';
 import { bankVerification } from '../verification.js';
 import Icon from '../components/Icon.jsx';
+import { useFlip } from '../components/Motion.jsx';
+import { Difficulty, Meta } from '../components/UI.jsx';
 import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
 import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
 import { areaLabel, areaOf, matchesFilters, useAppData } from '../state/AppData.jsx';
@@ -48,6 +50,7 @@ export default function BankPage({ onGenerate }) {
   const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState(null);
   const [more, setMore] = useState(false);   // secondary filters shown
+  const bodyRef = useRef(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -75,6 +78,7 @@ export default function BankPage({ onGenerate }) {
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const shown = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  useFlip(bodyRef, [shown.map((x) => x.id).join('|'), expanded]);
   const filtered = needle || tf.area || tf.difficulty || Object.values(f).some(Boolean);
   const clear = () => { setQ(''); setTf({ area: '', difficulty: '' }); setF({ strategy: '', method: '', status: '', decision: '' }); };
 
@@ -151,24 +155,20 @@ export default function BankPage({ onGenerate }) {
                   <th scope="col">Status</th><th scope="col"><span className="sr-only">Details</span></th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody ref={bodyRef}>
                 {shown.map((x, i) => {
                   const n = (current - 1) * PAGE_SIZE + i + 1;
                   const isOpen = expanded === x.id;
                   const verified = bankVerification(x);
                   return (
                     <Fragment key={x.id}>
-                      <tr data-testid="bank-row" className={isOpen ? 'open' : ''}>
+                      <tr data-testid="bank-row" data-flip={x.id} className={isOpen ? 'open' : ''}>
                         <td className="num mono col-num">{String(n).padStart(2, '0')}</td>
                         <td className="qcell">
                           <div className="qtitle">{x.question}</div>
-                          <div className="qmeta">
-                            <span className="chip-static">{areaLabel(taxonomy, areaOf(x))}</span>
-                            <span className={`difficulty ${x.difficulty}`}>{cap(x.difficulty)}</span>
-                            {x.variation_strategy && <span className="chip-static">{cap(words(x.variation_strategy))}{x.solution_method ? ` · ${words(x.solution_method)}` : ''}</span>}
-                            <span className="qid mono">{x.id}</span>
-                            <span className="muted">{x.attempts > 1 ? `${x.attempts} attempts` : 'first attempt'}{x.created_at ? ` · ${new Date(x.created_at).toLocaleDateString()}` : ''}</span>
-                          </div>
+                          <Meta className="qmeta-plain" items={[areaLabel(taxonomy, areaOf(x)), <Difficulty value={x.difficulty} />,
+                            x.variation_strategy && cap(words(x.variation_strategy)), x.solution_method && `${words(x.solution_method)} method`,
+                            x.attempts > 1 ? `${x.attempts} attempts` : 'first attempt', x.created_at && new Date(x.created_at).toLocaleDateString()]} />
                         </td>
                         <td className="rel" data-label="Reliability">
                           {typeof x.reliability_score === 'number' ? (
@@ -204,7 +204,7 @@ export default function BankPage({ onGenerate }) {
                                 <p>{x.question}</p>
                                 {x.seed_question && (<><span className="eyebrow">Seed</span><p className="sub">{x.seed_question}</p></>)}
                                 <span className="eyebrow">Validation</span>
-                                <p className="sub">{x.validation_status || '—'} · topic {x.topic || '—'} · {x.question_type || '—'}{x.job_id ? ` · ${x.job_id}` : ''}</p>
+                                <p className="sub">{x.validation_status || '—'} · topic {x.topic || '—'} · {x.question_type || '—'}</p>
                               </div>
                               <div>
                                 <span className="eyebrow">Answer key</span>

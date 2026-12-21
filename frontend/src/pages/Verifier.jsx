@@ -4,8 +4,8 @@ import { EvidenceTable } from '../components/CandidateCard.jsx';
 import FlaggedSpans from '../components/FlaggedSpans.jsx';
 import HighlightedText from '../components/HighlightedText.jsx';
 import Icon from '../components/Icon.jsx';
-import PageHeader, { StateBlock } from '../components/PageHeader.jsx';
-import { Disclosure, Tip, VerdictHero } from '../components/UI.jsx';
+import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
+import { Difficulty, Disclosure, Meta, ProgressBar, Segmented, Tip, VerdictHero } from '../components/UI.jsx';
 import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
 import { areaLabel, areaOf, difficultyOf, matchesFilters, useAppData } from '../state/AppData.jsx';
 
@@ -92,9 +92,7 @@ function SupportingEvidence({ rv, evidenceTable }) {
     <section className="supporting" aria-label="Supporting evidence">
       <h3 className="section-label"><Icon name="layers" size={15} />Supporting evidence</h3>
       <Disclosure title="Claims" count={rv.claims?.length ?? 0} icon="list">
-        <div className="chips-row" style={{ marginBottom: 10 }}>
-          {Object.entries(claimTypes).map(([k, v]) => <span className="chip-static" key={k}>{v} {k}</span>)}
-        </div>
+        <Meta className="claim-types" items={Object.entries(claimTypes).map(([k, v]) => `${v} ${k}`)} />
         <div className="table-wrap"><table>
           <thead><tr><th>Claim</th><th>Type</th></tr></thead>
           <tbody>{(rv.claims || []).map((c, i) => <tr key={i}><td>{c.text}</td><td>{c.claim_type}</td></tr>)}</tbody>
@@ -126,17 +124,8 @@ function Detail({ item, taxonomy }) {
     <div className="inspect-detail" data-testid="ps2-detail">
       <div className="detail-meta">
         <span className={`badge lg ${item.decision}`}>{item.decision}</span>
-        <span className="mono strong">#{item.candidate_id}</span>
-        <span className="dot-sep" aria-hidden="true" />
-        <span className="mono" title="generation job">{item.job_id || 'no job id'}</span>
-        <span className="dot-sep" aria-hidden="true" />
-        <span>{item.created_at ? new Date(item.created_at).toLocaleString() : 'this session'}</span>
-      </div>
-      <div className="chips-row">
-        <span className="chip-static">{areaLabel(taxonomy, areaOf(item))}</span>
-        {item.difficulty && <span className={`difficulty ${item.difficulty}`}>{item.difficulty}</span>}
-        {item.strategy && <span className="chip-static">{item.strategy}</span>}
-        {item.method && <span className="chip-static">method: {item.method}</span>}
+        <Meta items={[areaLabel(taxonomy, areaOf(item)), <Difficulty value={item.difficulty} />, item.strategy, item.method && `${item.method} method`,
+          item.created_at ? new Date(item.created_at).toLocaleString() : 'this session']} />
       </div>
       <VerdictHero rv={rv} extra={
         <div><dt>PS8 gate</dt><dd>{item.sv ? (item.sv.passed ? 'passed' : 'failed') : '—'}</dd></div>
@@ -146,6 +135,13 @@ function Detail({ item, taxonomy }) {
       </div>
       <Findings rv={rv} />
       <SupportingEvidence rv={rv} evidenceTable={<EvidenceTable evidence={rv.evidence} />} />
+      <Disclosure title="Technical details" icon="info">
+        <dl className="tech-details">
+          <div><dt>Candidate</dt><dd className="mono">#{item.candidate_id}</dd></div>
+          <div><dt>Generation run</dt><dd className="mono">{item.job_id || 'not recorded (before runs were tracked)'}</dd></div>
+          <div><dt>Source</dt><dd>{item.source}</dd></div>
+        </dl>
+      </Disclosure>
     </div>
   );
 }
@@ -171,7 +167,7 @@ function Inspector() {
       </div>
       {jobRunning && (
         <div className="notice ok" role="status" data-testid="ps2-live">
-          <span className="pulse" aria-hidden="true" /><b>Verifying now</b> · job <span className="mono">{job.job_id}</span> ·
+          <span className="pulse" aria-hidden="true" /><b>Verifying now</b><span className="sr-only"> job {job.job_id}</span> · {job.seed ? `“${job.seed.slice(0, 60)}${job.seed.length > 60 ? '…' : ''}”` : 'current run'} ·
           {job.current?.variation ? ` variation ${job.current.variation} of ${job.requested_count}` : ' first candidate'}
           {' '}· {job.current_stage.replace(/_/g, ' ')} · {job.generated_count} checked
         </div>
@@ -292,7 +288,13 @@ function CustomVerify() {
       <section className="verify-result" aria-live="polite">
         {error && <div className="error" role="alert">{error}</div>}
         {!result && !error && (
-          busy ? <div className="panel"><div className="analysing"><span className="spinner" />Checking claims against the reference corpus…</div></div>
+          busy ? (
+            <div className="panel result-panel" aria-busy="true">
+              <ProgressBar label="Verifying" />
+              <div className="analysing">Checking claims against the reference corpus…</div>
+              <div className="verdict-skeleton"><Skeleton lines={3} /></div>
+            </div>
+          )
             : <StateBlock title="No result yet">Paste a response or pick an example, then verify.</StateBlock>
         )}
         {result && (
@@ -345,10 +347,8 @@ export default function VerifierPage() {
     <>
       <PageHeader eyebrow="PS2 · Hallucination detection" title="Verifier"
         description="See how each candidate was verified, or check any text.">
-        <div className="segmented" role="group" aria-label="Verifier view">
-          <button className={tab === 'pipeline' ? 'active' : ''} aria-pressed={tab === 'pipeline'} onClick={() => setTab('pipeline')}>Pipeline results</button>
-          <button className={tab === 'custom' ? 'active' : ''} aria-pressed={tab === 'custom'} onClick={() => setTab('custom')}>Verify custom text</button>
-        </div>
+        <Segmented label="Verifier view" value={tab} onChange={setTab}
+          items={[['pipeline', 'Pipeline results'], ['custom', 'Verify custom text']]} />
       </PageHeader>
       <div className="tab-panel" key={tab}>
         {tab === 'pipeline' ? <Inspector /> : <CustomVerify />}

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { AttemptTimeline, EvidenceTable, RegenerationDetail } from '../components/CandidateCard.jsx';
 import FlaggedSpans from '../components/FlaggedSpans.jsx';
 import Icon from '../components/Icon.jsx';
-import { Disclosure } from '../components/UI.jsx';
+import { animateOut } from '../components/Motion.jsx';
+import { Dialog, Difficulty, Disclosure, Meta } from '../components/UI.jsx';
 import PageHeader, { Skeleton } from '../components/PageHeader.jsx';
 import ScoreBar from '../components/ScoreBar.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -22,7 +23,8 @@ export default function ReviewPage() {
   const [notes, setNotes] = useState({});
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState(null);
-  const [confirm, setConfirm] = useState(null);   // item id awaiting a second click on Reject
+  const [confirm, setConfirm] = useState(null);   // item whose rejection awaits confirmation in the dialog
+  const cards = useRef({});
 
   const load = useCallback(() => {
     setError(null);
@@ -36,6 +38,7 @@ export default function ReviewPage() {
     setMessage(null);
     try {
       await (action === 'approve' ? api.approveReview : api.rejectReview)(item.id, notes[item.id]);
+      await animateOut(cards.current[item.id]);
       setMessage(action === 'approve'
         ? `Approved — "${item.question.slice(0, 70)}…" moved to the Question Bank.`
         : `Rejected — "${item.question.slice(0, 70)}…" removed from the queue.`);
@@ -81,16 +84,11 @@ export default function ReviewPage() {
           const reasons = [...(item.review_reasons || []), ...(item.structural_reasons || [])];
           const hasPs2 = typeof item.reliability_score === 'number';
           return (
-          <article className="review-card" key={item.id} data-testid="review-item">
+          <article className="review-card" key={item.id} data-testid="review-item" ref={(el) => { cards.current[item.id] = el; }}>
             <header className="review-head">
-              <div className="review-id">
-                <span className="mono strong">{item.id}</span>
-                <span className="muted">{(item.attempts ?? 1) > 1 ? `${item.attempts} attempts` : 'first attempt'}</span>
-                <span className="chip-static">{areaLabel(taxonomy, areaOf(item))}</span>
-                {item.difficulty && <span className={`difficulty ${item.difficulty}`}>{item.difficulty}</span>}
-                <span className="chip-static">{item.strategy_label || item.variation_strategy}</span>
-                {item.solution_method && <span className="chip-static">method: {item.solution_method}</span>}
-              </div>
+              <Meta className="review-id" items={[areaLabel(taxonomy, areaOf(item)), <Difficulty value={item.difficulty} />,
+                item.strategy_label || item.variation_strategy, item.solution_method && `${item.solution_method} method`,
+                (item.attempts ?? 1) > 1 ? `${item.attempts} attempts` : 'first attempt']} />
               <div className="review-status" aria-label="Verification status">
                 <span className={`vstatus ${ans.tone}`} title={ans.summary}>Answer: {ans.label}</span>
                 {hasPs2 && <span className={`verdict ${item.verdict}`}>{item.verdict?.replace(/_/g, ' ')}</span>}
@@ -138,14 +136,7 @@ export default function ReviewPage() {
                   <button className="btn primary approve" disabled={busy === item.id} onClick={() => act(item, 'approve')}>
                     <Icon name="check" size={15} />Approve → bank
                   </button>
-                  {confirm === item.id ? (
-                    <span className="confirm-row" role="group" aria-label="Confirm rejection">
-                      <button className="btn danger" disabled={busy === item.id} onClick={() => { setConfirm(null); act(item, 'reject'); }}>Confirm reject</button>
-                      <button className="btn ghost" onClick={() => setConfirm(null)}>Cancel</button>
-                    </span>
-                  ) : (
-                    <button className="btn ghost reject" disabled={busy === item.id} onClick={() => setConfirm(item.id)}>Reject</button>
-                  )}
+                  <button className="btn ghost reject" disabled={busy === item.id} onClick={() => setConfirm(item)}>Reject</button>
                 </div>
                 <p className="muted small">Approving keeps the machine decision and answer status on record.</p>
               </section>
@@ -155,6 +146,21 @@ export default function ReviewPage() {
         })
       )}
     </div>
+    <Dialog open={!!confirm} title="Reject this question?" tone="danger" onClose={() => setConfirm(null)}
+      actions={<>
+        <button className="btn ghost" onClick={() => setConfirm(null)}>Cancel</button>
+        <button className="btn danger" disabled={busy === confirm?.id} onClick={() => { const it = confirm; setConfirm(null); act(it, 'reject'); }}>Reject question</button>
+      </>}>
+      <p>It leaves the queue and is recorded as rejected. It will not enter the question bank.</p>
+      {confirm && (
+        <>
+          <p className="dialog-quote">{confirm.question?.slice(0, 180)}{confirm.question?.length > 180 ? '…' : ''}</p>
+          <label htmlFor="reject-note">Reason (optional)</label>
+          <textarea id="reject-note" value={notes[confirm.id] || ''} onChange={(e) => setNotes({ ...notes, [confirm.id]: e.target.value })}
+            placeholder="Why is it rejected?" />
+        </>
+      )}
+    </Dialog>
     </>
   );
 }

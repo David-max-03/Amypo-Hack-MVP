@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { AttemptTimeline, DecisionBadge, EvidenceTable, RegenerationDetail } from '../components/CandidateCard.jsx';
 import Icon from '../components/Icon.jsx';
 import { CountUp } from '../components/Motion.jsx';
-import { Tip } from '../components/UI.jsx';
+import { Difficulty, Meta, Segmented, Tip } from '../components/UI.jsx';
 import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
 import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
 import ValidationReport, { GateGrid, VerificationPanel, gateChecks } from '../components/ValidationReport.jsx';
@@ -44,22 +44,16 @@ function ReportCard({ r, taxonomy }) {
       <header className="report-head">
         <div className="report-id">
           <DecisionBadge decision={r.decision} />
-          <span className="mono qid">#{r.candidate_id}</span>
           <span className="when"><Icon name="clock" size={14} /><time dateTime={r.created_at} title={r.created_at ? new Date(r.created_at).toLocaleString() : ''}>{timeAgo(r.created_at)}</time></span>
         </div>
-        <span className="seed-chip mono" title={r.seed_question || 'seed not recorded for this report'}>
+        <span className="seed-text" title={r.seed_question || 'seed not recorded for this report'}>
           Seed: {r.seed_question ? short(r.seed_question) : 'not recorded'}
         </span>
       </header>
       <div className="report-body">
         <p className="report-q">{r.question}</p>
-        <div className="cand-chips">
-          {areaOf(r) && <span className="chip-static">{areaLabel(taxonomy, areaOf(r))}</span>}
-          {r.difficulty && <span className={`difficulty ${r.difficulty}`}>{r.difficulty}</span>}
-          {r.variation_strategy && <span className="chip-static">{r.variation_strategy}</span>}
-          {r.solution_method && <span className="chip-static">method: {r.solution_method}</span>}
-          {r.job_id && <span className="chip-static mono" title="generation run">{r.job_id}</span>}
-        </div>
+        <Meta items={[areaOf(r) && areaLabel(taxonomy, areaOf(r)), <Difficulty value={r.difficulty} />,
+          r.variation_strategy, r.solution_method && `${r.solution_method} method`]} />
 
         {r.decision !== 'PASS' && reasons.length > 0 && (
           <div className={`reason-box ${r.decision}`}>
@@ -232,16 +226,11 @@ export default function ReportsPage({ onGenerate }) {
         ))}
       </section>
 
-      {!error && data && <Insights reports={scoped} stats={stats} />}
+      {!error && data && <Insights key={`${run}|${since}|${tf.area}|${tf.difficulty}|${needle}`} reports={scoped} stats={stats} />}
 
       <section className="panel filter-bar reports-filters" aria-label="Filters">
-        <div className="segmented tabs" role="group" aria-label="Decision">
-          {[['', 'All'], ['PASS', 'Pass'], ['REVIEW', 'Review'], ['REJECT', 'Reject']].map(([d, label]) => (
-            <button key={label} className={decision === d ? 'active' : ''} aria-pressed={decision === d} onClick={() => setDecision(d)}>
-              {label} ({tabCount(d)})
-            </button>
-          ))}
-        </div>
+        <Segmented className="tabs" label="Decision" value={decision} onChange={setDecision}
+          items={[['', 'All'], ['PASS', 'Pass'], ['REVIEW', 'Review'], ['REJECT', 'Reject']].map(([d, label]) => [d, `${label} (${tabCount(d)})`])} />
         <div className="with-icon">
           <Icon name="layers" size={16} />
           <label htmlFor="rep-run" className="sr-only">Run</label>

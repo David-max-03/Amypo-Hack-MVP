@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Brand from './components/Brand.jsx';
 import HealthBar from './components/HealthBar.jsx';
 import Icon from './components/Icon.jsx';
+import { useSlidingIndicator } from './components/Motion.jsx';
 import { ToastProvider } from './components/Toast.jsx';
 import AssessmentPage from './pages/Assessment.jsx';
 import BankPage from './pages/Bank.jsx';
@@ -29,11 +30,15 @@ const NAV = [
   ]],
 ];
 const TITLES = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([id, label]) => [id, label])));
+const ORDER = NAV.flatMap(([, items]) => items.map(([id]) => id));
 
 function Shell({ initialPage }) {
   const { health, healthError, job, jobRunning, taxonomyError } = useAppData();
   const [page, setPage] = useState(initialPage);
   const [open, setOpen] = useState(false);   // mobile drawer / tablet rail expanded
+  const [dir, setDir] = useState('fwd');     // page transition direction, from the sidebar order
+  const navRef = useRef(null);
+  const marker = useSlidingIndicator(navRef, '.rail-item.active', [page, open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -44,7 +49,10 @@ function Shell({ initialPage }) {
 
   useEffect(() => { document.title = `${TITLES[page] || 'GENVA'} · GENVA`; }, [page]);
 
-  const go = (id) => { setPage(id); setOpen(false); window.scrollTo?.({ top: 0 }); };
+  const go = (id) => {
+    setDir(ORDER.indexOf(id) >= ORDER.indexOf(page) ? 'fwd' : 'back');
+    setPage(id); setOpen(false); window.scrollTo?.({ top: 0 });
+  };
 
   const item = ([id, label, icon]) => {
     const count = id === 'bank' ? health?.storage?.accepted_questions
@@ -87,7 +95,8 @@ function Shell({ initialPage }) {
         </div>
       </header>
 
-      <nav id="app-nav" className="rail" aria-label="Sections">
+      <nav id="app-nav" className="rail" aria-label="Sections" ref={navRef}>
+        {marker && <span className="g-nav-marker" aria-hidden="true" style={{ transform: `translateY(${marker.y}px)`, height: marker.h }} />}
         {NAV.map(([group, items]) => (
           <div className="rail-group" key={group}>
             <div className="rail-heading">{group}</div>
@@ -103,7 +112,7 @@ function Shell({ initialPage }) {
 
       <main className="content" id="main">
         {taxonomyError && <div className="error">Could not load the domain / difficulty configuration: {taxonomyError}</div>}
-        <div className="page-enter" key={page}>
+        <div className={`page-enter dir-${dir}`} key={page}>
           {page === 'overview' && <OverviewPage go={go} />}
           {page === 'generate' && <GeneratePage onOpenBank={() => go('bank')} onOpenReview={() => go('review')} />}
           {page === 'assessment' && <AssessmentPage />}

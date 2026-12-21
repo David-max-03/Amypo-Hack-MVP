@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import Icon from '../components/Icon.jsx';
 import { CountUp } from '../components/Motion.jsx';
+import { Meta } from '../components/UI.jsx';
 import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
 import { useAppData } from '../state/AppData.jsx';
 
@@ -12,14 +13,17 @@ const DECISIONS = [
 ];
 const TYPE_LABEL = { mcq: 'MCQ', fill_in_blank: 'Fill-in', coding: 'Coding', descriptive: 'Descriptive' };
 
-function Kpi({ icon, label, value, decimals, suffix, tone = '', hint }) {
-  return (
-    <div className={`kpi ${tone}`}>
-      <div className="kpi-label"><Icon name={icon} size={15} />{label}</div>
+function Kpi({ icon, label, value, decimals, suffix, tone = '', hint, onOpen }) {
+  const body = (
+    <>
+      <div className="kpi-label"><Icon name={icon} size={15} />{label}{onOpen && <Icon name="chevron-right" size={14} className="kpi-go" />}</div>
       <div className="kpi-value">{value === undefined ? <Skeleton lines={1} /> : <CountUp value={value} decimals={decimals} suffix={suffix} />}</div>
       {hint && <div className="kpi-hint">{hint}</div>}
-    </div>
+    </>
   );
+  return onOpen
+    ? <button type="button" className={`kpi kpi-link ${tone}`} onClick={onOpen} aria-label={`${label}: open`}>{body}</button>
+    : <div className={`kpi ${tone}`}>{body}</div>;
 }
 
 /** A stacked bar of real decision counts; segment widths animate in. */
@@ -68,9 +72,9 @@ export default function OverviewPage({ go }) {
       </PageHeader>
 
       <section className="kpi-row" aria-label="Key figures">
-        <Kpi icon="bank" label="Question bank" value={storage?.accepted_questions} hint="accepted questions" />
-        <Kpi icon="review" label="Awaiting review" value={storage?.review_queue} tone={storage?.review_queue ? 'attn' : ''} hint="need a human decision" />
-        <Kpi icon="reports" label="Decisions recorded" value={stats ? stats.total : undefined} hint="stored validation reports" />
+        <Kpi icon="bank" label="Question bank" value={storage?.accepted_questions} hint="accepted questions" onOpen={() => go('bank')} />
+        <Kpi icon="review" label="Awaiting review" value={storage?.review_queue} tone={storage?.review_queue ? 'attn' : ''} hint="need a human decision" onOpen={() => go('review')} />
+        <Kpi icon="reports" label="Decisions recorded" value={stats ? stats.total : undefined} hint="stored validation reports" onOpen={() => go('reports')} />
         <Kpi icon="check-circle" label="Pass rate" value={passRate} decimals={1} suffix="%" tone="good" hint="accepted without review" />
       </section>
 
@@ -141,12 +145,7 @@ export default function OverviewPage({ go }) {
                     <span className="run-seed">{a.topic || 'Assessment'}</span>
                     <span className="run-meta mono">{timeAgo(a.created_at)}</span>
                   </div>
-                  <div className="chips-row">
-                    <span className="chip-static">{a.total ?? 0} questions</span>
-                    {Object.entries(a.by_type || {}).filter(([, n]) => n).map(([t, n]) => (
-                      <span className="chip-static" key={t}>{TYPE_LABEL[t] || t} · {n}</span>
-                    ))}
-                  </div>
+                  <Meta items={[`${a.total ?? 0} questions`, ...Object.entries(a.by_type || {}).filter(([, n]) => n).map(([t, n]) => `${n} ${TYPE_LABEL[t] || t}`)]} />
                 </li>
               ))}
             </ul>

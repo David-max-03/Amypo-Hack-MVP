@@ -1,3 +1,5 @@
+import Icon from './Icon.jsx';
+
 /** The header card at the top of every page: optional eyebrow, title, description, actions. */
 export default function PageHeader({ eyebrow, title, description, children }) {
   return (
@@ -22,9 +24,11 @@ export function Skeleton({ lines = 3, className = '' }) {
 }
 
 /** Empty / error state with an optional action. */
-export function StateBlock({ tone = 'empty', title, children, action }) {
+export function StateBlock({ tone = 'empty', title, children, action, icon }) {
+  const glyph = icon || (tone === 'error' ? 'alert' : tone === 'ok' ? 'check-circle' : 'layers');
   return (
     <div className={`state ${tone}`} role={tone === 'error' ? 'alert' : undefined}>
+      <span className="state-icon" aria-hidden="true"><Icon name={glyph} size={20} /></span>
       <b>{title}</b>
       {children && <p>{children}</p>}
       {action}

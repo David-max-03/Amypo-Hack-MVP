@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import CandidateCard from '../components/CandidateCard.jsx';
 import Icon from '../components/Icon.jsx';
+import { Meta, ProgressBar, Segmented } from '../components/UI.jsx';
 import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
 import PipelineProgress from '../components/PipelineProgress.jsx';
 import { AreaSelect, DifficultySelect } from '../components/TaxonomyFilters.jsx';
@@ -57,9 +58,9 @@ function RunSummary({ job, taxonomy }) {
       </div>
       <p className="seed-line">
         <span className="k">Seed</span>{job.seed_metadata?.raw_seed || job.seed || 'Write a function to reverse a singly linked list.'}
-        <span className="k sep">{areaLabel(taxonomy, job.subject_area || job.domain)}</span>
-        <span className="k mono">{job.job_id}</span>
       </p>
+      <Meta className="run-meta-line" items={[areaLabel(taxonomy, job.subject_area || job.domain), `${job.requested_count} requested`]} />
+      {jobRunningNow(job) && <ProgressBar value={job.requested_count ? job.generated_count / job.requested_count : 0} label="Generation progress" />}
       <div className="stat-row">
         <div className="stat"><span className="k">Generated</span><span className="v">{job.generated_count}<small> / {job.requested_count}</small></span></div>
         <div className="stat PASS"><span className="k">Pass</span><span className="v">{job.accepted_count}</span></div>
@@ -109,6 +110,8 @@ function RunSummary({ job, taxonomy }) {
 }
 
 const DECISION_RANK = { PASS: 0, REVIEW: 1, REJECT: 2 };
+
+const jobRunningNow = (job) => job.status === 'running' || job.status === 'queued';
 
 export default function GeneratePage({ onOpenBank, onOpenReview }) {
   const { health, taxonomy, job, jobRunning, jobError, startJob, startDemoJob, cancelJob } = useAppData();
@@ -182,10 +185,8 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
   return (
     <>
       <PageHeader eyebrow="PS8 · Generation" title="Generate" description="Turn one seed question into verified variations.">
-        <div className="segmented" role="group" aria-label="Run mode">
-          <button className={mode === 'normal' ? 'active' : ''} aria-pressed={mode === 'normal'} disabled={busy} onClick={() => setMode('normal')}>Normal</button>
-          <button className={`demo ${mode === 'demo' ? 'active' : ''}`} aria-pressed={mode === 'demo'} disabled={busy} onClick={() => setMode('demo')}>Demo scenario</button>
-        </div>
+        <Segmented label="Run mode" value={mode} onChange={setMode} disabled={busy}
+          items={[['normal', 'Normal'], ['demo', 'Demo scenario', 'demo']]} />
       </PageHeader>
 
       <section className="panel" aria-labelledby="spec-title">

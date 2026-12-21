@@ -9,7 +9,11 @@ export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const seq = useRef(0);
 
-  const dismiss = useCallback((id) => setToasts((ts) => ts.filter((t) => t.id !== id)), []);
+  // Mark as leaving first so the exit animation can play, then remove.
+  const dismiss = useCallback((id) => {
+    setToasts((ts) => ts.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+    setTimeout(() => setToasts((ts) => ts.filter((t) => t.id !== id)), 180);
+  }, []);
   const toast = useCallback((message, tone = 'info', ms = 6000) => {
     const id = ++seq.current;
     setToasts((ts) => [...ts.slice(-3), { id, message, tone }]);
@@ -21,7 +25,7 @@ export function ToastProvider({ children }) {
       {children}
       <div className="toasts" role="status" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className={`toast ${t.tone}`}>
+          <div key={t.id} className={`toast ${t.tone} ${t.leaving ? 'leaving' : ''}`}>
             <Icon name={ICONS[t.tone] || 'bolt'} />
             <span>{t.message}</span>
             <button className="icon-btn sm" onClick={() => dismiss(t.id)} aria-label="Dismiss notification">
