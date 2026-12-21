@@ -1,0 +1,1943 @@
+diff --git a/frontend/src/App.jsx b/frontend/src/App.jsx
+index 9b5df81..ee9bb71 100644
+--- a/frontend/src/App.jsx
++++ b/frontend/src/App.jsx
+@@ -1,7 +1,8 @@
+-import { useEffect, useState } from 'react';
++import { useEffect, useRef, useState } from 'react';
+ import Brand from './components/Brand.jsx';
+ import HealthBar from './components/HealthBar.jsx';
+ import Icon from './components/Icon.jsx';
++import { useSlidingIndicator } from './components/Motion.jsx';
+ import { ToastProvider } from './components/Toast.jsx';
+ import AssessmentPage from './pages/Assessment.jsx';
+ import BankPage from './pages/Bank.jsx';
+@@ -29,11 +30,15 @@ const NAV = [
+   ]],
+ ];
+ const TITLES = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([id, label]) => [id, label])));
++const ORDER = NAV.flatMap(([, items]) => items.map(([id]) => id));
+ 
+ function Shell({ initialPage }) {
+   const { health, healthError, job, jobRunning, taxonomyError } = useAppData();
+   const [page, setPage] = useState(initialPage);
+   const [open, setOpen] = useState(false);   // mobile drawer / tablet rail expanded
++  const [dir, setDir] = useState('fwd');     // page transition direction, from the sidebar order
++  const navRef = useRef(null);
++  const marker = useSlidingIndicator(navRef, '.rail-item.active', [page, open]);
+ 
+   useEffect(() => {
+     if (!open) return undefined;
+@@ -44,7 +49,10 @@ function Shell({ initialPage }) {
+ 
+   useEffect(() => { document.title = `${TITLES[page] || 'GENVA'} · GENVA`; }, [page]);
+ 
+-  const go = (id) => { setPage(id); setOpen(false); window.scrollTo?.({ top: 0 }); };
++  const go = (id) => {
++    setDir(ORDER.indexOf(id) >= ORDER.indexOf(page) ? 'fwd' : 'back');
++    setPage(id); setOpen(false); window.scrollTo?.({ top: 0 });
++  };
+ 
+   const item = ([id, label, icon]) => {
+     const count = id === 'bank' ? health?.storage?.accepted_questions
+@@ -87,7 +95,8 @@ function Shell({ initialPage }) {
+         </div>
+       </header>
+ 
+-      <nav id="app-nav" className="rail" aria-label="Sections">
++      <nav id="app-nav" className="rail" aria-label="Sections" ref={navRef}>
++        {marker && <span className="g-nav-marker" aria-hidden="true" style={{ transform: `translateY(${marker.y}px)`, height: marker.h }} />}
+         {NAV.map(([group, items]) => (
+           <div className="rail-group" key={group}>
+             <div className="rail-heading">{group}</div>
+@@ -103,7 +112,7 @@ function Shell({ initialPage }) {
+ 
+       <main className="content" id="main">
+         {taxonomyError && <div className="error">Could not load the domain / difficulty configuration: {taxonomyError}</div>}
+-        <div className="page-enter" key={page}>
++        <div className={`page-enter dir-${dir}`} key={page}>
+           {page === 'overview' && <OverviewPage go={go} />}
+           {page === 'generate' && <GeneratePage onOpenBank={() => go('bank')} onOpenReview={() => go('review')} />}
+           {page === 'assessment' && <AssessmentPage />}
+diff --git a/frontend/src/components/CandidateCard.jsx b/frontend/src/components/CandidateCard.jsx
+index 15ca88a..ec74e3f 100644
+--- a/frontend/src/components/CandidateCard.jsx
++++ b/frontend/src/components/CandidateCard.jsx
+@@ -1,4 +1,5 @@
+ import { useState } from 'react';
++import { Difficulty, Meta } from './UI.jsx';
+ import FlaggedSpans from './FlaggedSpans.jsx';
+ import HighlightedText from './HighlightedText.jsx';
+ import StageTrace from './StageTrace.jsx';
+@@ -152,19 +153,16 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
+       <header className="cand-head">
+         <div className="cand-id">
+           <div className="cand-chips">
+-            <span className="qid mono">#{c.id}</span>
+             <DecisionBadge decision={decision} />
+             {demo && <span className="demo-tag">DEMO</span>}
+-            {item.attempts > 1 && (() => {
+-              const retry = attemptsLabel(item.regeneration_history);
+-              return (
+-                <span className="chip-static repaired" data-testid="attempts-chip" title={retry.title}>
+-                  {retry.label} (attempt {item.attempts})
+-                </span>
+-              );
+-            })()}
+-            <span className="chip-static">{area}</span>
+-            <span className={`difficulty ${c.difficulty}`}>{cap(c.difficulty)}</span>
++            <Meta items={[
++              item.attempts > 1 ? (() => {
++                const retry = attemptsLabel(item.regeneration_history);
++                return <span className="g-regen-note" data-testid="attempts-chip" title={retry.title}>{retry.label} (attempt {item.attempts})</span>;
++              })() : null,
++              area,
++              <Difficulty value={c.difficulty} />,
++            ]} />
+           </div>
+           <h3 className="cand-title">
+             Variation {index + 1} · {strategy}{c.solution_method ? ` · ${c.solution_method} method` : ''}
+@@ -181,7 +179,7 @@ export default function CandidateCard({ item, index, onOpenBank, onOpenReview, d
+           {decision === 'REVIEW' && !demo && onOpenReview && (
+             <button className="btn review sm" onClick={onOpenReview}><Icon name="alert" size={15} />Requires Review</button>
+           )}
+-          {demo && <span className="chip-static">not saved</span>}
++          {demo && <span className="muted small">not saved</span>}
+         </div>
+       </header>
+ 
+diff --git a/frontend/src/components/Motion.jsx b/frontend/src/components/Motion.jsx
+index 84a2e2f..4b7b864 100644
+--- a/frontend/src/components/Motion.jsx
++++ b/frontend/src/components/Motion.jsx
+@@ -1,8 +1,15 @@
+-import { useEffect, useRef, useState } from 'react';
++import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+ 
+-/** True when the user asked for reduced motion, or the environment cannot tell (tests, SSR):
+- *  in both cases numbers and transitions are shown in their final state immediately. */
+-function reducedMotion() {
++/* GENVA motion system. One vocabulary for the whole product:
++ *   duration  120 ms feedback · 200 ms state change · 320 ms entrance
++ *   easing    standard cubic-bezier(.2,.8,.2,1) · decelerate cubic-bezier(.16,1,.3,1)
++ * Everything goes through reducedMotion(): when the user (or a test environment) cannot
++ * or does not want motion, final states are shown immediately. */
++
++export const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
++
++/** True when motion should be skipped: prefers-reduced-motion, or no matchMedia (tests, SSR). */
++export function reducedMotion() {
+   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ }
+@@ -44,3 +51,62 @@ export function Stagger({ as: Tag = 'div', className = '', children, ...rest })
+     </Tag>
+   );
+ }
++
++/** Position of the active item inside a container, for one sliding indicator element
++ *  (navigation marker, tab underline). Re-measures on resize. */
++export function useSlidingIndicator(containerRef, activeSelector, deps = []) {
++  const [box, setBox] = useState(null);
++  useLayoutEffect(() => {
++    const measure = () => {
++      const root = containerRef.current;
++      const el = root?.querySelector(activeSelector);
++      if (!root || !el) { setBox(null); return; }
++      const r = root.getBoundingClientRect();
++      const a = el.getBoundingClientRect();
++      setBox({ x: a.left - r.left + root.scrollLeft, y: a.top - r.top + root.scrollTop, w: a.width, h: a.height });
++    };
++    measure();
++    window.addEventListener('resize', measure);
++    return () => window.removeEventListener('resize', measure);
++  }, deps); // eslint-disable-line react-hooks/exhaustive-deps
++  return box;
++}
++
++/** FLIP list animation: children carrying data-flip="key" glide from their previous
++ *  position when the list reorders or filters, and new children fade up. Uses the
++ *  Web Animations API, so it needs no library and is skipped under reduced motion. */
++export function useFlip(containerRef, deps) {
++  const rects = useRef(new Map());
++  useLayoutEffect(() => {
++    const root = containerRef.current;
++    if (!root) return;
++    const nodes = [...root.querySelectorAll(':scope > [data-flip]')];
++    const next = new Map(nodes.map((n) => [n.dataset.flip, n.getBoundingClientRect()]));
++    if (!reducedMotion() && typeof Element !== 'undefined' && Element.prototype.animate) {
++      nodes.forEach((n, i) => {
++        const before = rects.current.get(n.dataset.flip);
++        const after = next.get(n.dataset.flip);
++        if (before) {
++          const dy = before.top - after.top;
++          if (Math.abs(dy) > 1) n.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 260, easing: EASE });
++        } else if (rects.current.size) {
++          n.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
++            { duration: 260, delay: Math.min(i, 8) * 18, easing: EASE, fill: 'backwards' });
++        }
++      });
++    }
++    rects.current = next;
++  }, deps); // eslint-disable-line react-hooks/exhaustive-deps
++}
++
++/** Plays a short exit animation on an element, then resolves (immediately under reduced motion). */
++export function animateOut(el, { duration = 220 } = {}) {
++  if (!el || reducedMotion() || !el.animate) return Promise.resolve();
++  const h = el.getBoundingClientRect().height;
++  const a = el.animate(
++    [{ opacity: 1, transform: 'none', height: `${h}px` },
++      { opacity: 0, transform: 'translateX(12px)', height: `${h}px`, offset: 0.6 },
++      { opacity: 0, height: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' }],
++    { duration: duration * 1.6, easing: EASE, fill: 'forwards' });
++  return a.finished.catch(() => {});
++}
+diff --git a/frontend/src/components/PageHeader.jsx b/frontend/src/components/PageHeader.jsx
+index 77b5494..c26ca96 100644
+--- a/frontend/src/components/PageHeader.jsx
++++ b/frontend/src/components/PageHeader.jsx
+@@ -1,3 +1,5 @@
++import Icon from './Icon.jsx';
++
+ /** The header card at the top of every page: optional eyebrow, title, description, actions. */
+ export default function PageHeader({ eyebrow, title, description, children }) {
+   return (
+@@ -22,9 +24,11 @@ export function Skeleton({ lines = 3, className = '' }) {
+ }
+ 
+ /** Empty / error state with an optional action. */
+-export function StateBlock({ tone = 'empty', title, children, action }) {
++export function StateBlock({ tone = 'empty', title, children, action, icon }) {
++  const glyph = icon || (tone === 'error' ? 'alert' : tone === 'ok' ? 'check-circle' : 'layers');
+   return (
+     <div className={`state ${tone}`} role={tone === 'error' ? 'alert' : undefined}>
++      <span className="state-icon" aria-hidden="true"><Icon name={glyph} size={20} /></span>
+       <b>{title}</b>
+       {children && <p>{children}</p>}
+       {action}
+diff --git a/frontend/src/components/Toast.jsx b/frontend/src/components/Toast.jsx
+index 9334095..af94239 100644
+--- a/frontend/src/components/Toast.jsx
++++ b/frontend/src/components/Toast.jsx
+@@ -9,7 +9,11 @@ export function ToastProvider({ children }) {
+   const [toasts, setToasts] = useState([]);
+   const seq = useRef(0);
+ 
+-  const dismiss = useCallback((id) => setToasts((ts) => ts.filter((t) => t.id !== id)), []);
++  // Mark as leaving first so the exit animation can play, then remove.
++  const dismiss = useCallback((id) => {
++    setToasts((ts) => ts.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
++    setTimeout(() => setToasts((ts) => ts.filter((t) => t.id !== id)), 180);
++  }, []);
+   const toast = useCallback((message, tone = 'info', ms = 6000) => {
+     const id = ++seq.current;
+     setToasts((ts) => [...ts.slice(-3), { id, message, tone }]);
+@@ -21,7 +25,7 @@ export function ToastProvider({ children }) {
+       {children}
+       <div className="toasts" role="status" aria-live="polite">
+         {toasts.map((t) => (
+-          <div key={t.id} className={`toast ${t.tone}`}>
++          <div key={t.id} className={`toast ${t.tone} ${t.leaving ? 'leaving' : ''}`}>
+             <Icon name={ICONS[t.tone] || 'bolt'} />
+             <span>{t.message}</span>
+             <button className="icon-btn sm" onClick={() => dismiss(t.id)} aria-label="Dismiss notification">
+diff --git a/frontend/src/components/UI.jsx b/frontend/src/components/UI.jsx
+index 7723bc7..f5c0361 100644
+--- a/frontend/src/components/UI.jsx
++++ b/frontend/src/components/UI.jsx
+@@ -1,5 +1,7 @@
+-import { useId } from 'react';
++import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
++import { createPortal } from 'react-dom';
+ import Icon from './Icon.jsx';
++import { CountUp, useSlidingIndicator } from './Motion.jsx';
+ 
+ /** An info icon that explains a term on hover and on keyboard focus (role="tooltip"). */
+ export function Tip({ children, label = 'More information' }) {
+@@ -14,18 +16,113 @@ export function Tip({ children, label = 'More information' }) {
+   );
+ }
+ 
+-/** A titled expandable section. Keeps detail available without filling the page. */
++/** A titled expandable section with a smooth height transition. Collapsed content stays
++ *  in the document (for find-in-page and tests) but is inert, so it cannot take focus. */
+ export function Disclosure({ title, count, icon, defaultOpen = false, tone = '', children, testId }) {
++  const [open, setOpen] = useState(defaultOpen);
++  const id = useId();
++  const body = useRef(null);
++  useLayoutEffect(() => {
++    if (!body.current) return;
++    if (open) body.current.removeAttribute('inert'); else body.current.setAttribute('inert', '');
++  }, [open]);
+   return (
+-    <details className={`disclosure ${tone}`} open={defaultOpen} data-testid={testId}>
+-      <summary>
+-        <Icon name="chevron-right" size={16} className="disclosure-caret" />
+-        {icon && <Icon name={icon} size={16} />}
+-        <span className="disclosure-title">{title}</span>
+-        {typeof count === 'number' && <span className="disclosure-count">{count}</span>}
+-      </summary>
+-      <div className="disclosure-body">{children}</div>
+-    </details>
++    <section className={`g-disclosure ${open ? 'open' : ''} ${tone}`} data-testid={testId}>
++      <button type="button" className="g-disclosure-head" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
++        <Icon name="chevron-right" size={16} className="g-disclosure-caret" />
++        {icon && <Icon name={icon} size={16} className="g-disclosure-icon" />}
++        <span className="g-disclosure-title">{title}</span>
++        {typeof count === 'number' && <span className="g-count">{count}</span>}
++      </button>
++      <div className="g-disclosure-panel" id={id} ref={body}>
++        <div className="g-disclosure-inner"><div className="g-disclosure-body">{children}</div></div>
++      </div>
++    </section>
++  );
++}
++
++/** Ordinary metadata as plain text separated by middots: no pills, no boxes. */
++export function Meta({ items, className = '' }) {
++  const shown = items.filter((x) => x !== null && x !== undefined && x !== false && x !== '');
++  if (!shown.length) return null;
++  return <span className={`g-meta ${className}`}>{shown.map((x, i) => <span key={i}>{x}</span>)}</span>;
++}
++
++/** Difficulty as text with a small coloured dot. */
++export function Difficulty({ value }) {
++  if (!value) return null;
++  return <span className={`g-diff ${value}`}><i aria-hidden="true" />{String(value).charAt(0).toUpperCase() + String(value).slice(1)}</span>;
++}
++
++/** Determinate (value 0–1) or indeterminate progress bar. */
++export function ProgressBar({ value, label, tone = '' }) {
++  const det = typeof value === 'number';
++  return (
++    <div className={`g-progress ${det ? '' : 'indeterminate'} ${tone}`} role="progressbar" aria-label={label}
++      aria-valuemin={det ? 0 : undefined} aria-valuemax={det ? 100 : undefined} aria-valuenow={det ? Math.round(value * 100) : undefined}>
++      <i style={det ? { width: `${Math.max(0, Math.min(1, value)) * 100}%` } : undefined} />
++    </div>
++  );
++}
++
++/** Segmented control with a sliding active indicator. `items` = [[value, label, extraClass?], …]. */
++export function Segmented({ items, value, onChange, label, disabled = false, className = '' }) {
++  const ref = useRef(null);
++  const box = useSlidingIndicator(ref, 'button.active', [value, items.length, items.map((i) => i[1]).join('|')]);
++  return (
++    <div className={`segmented g-segmented ${className}`} role="group" aria-label={label} ref={ref}>
++      {box && <span className="g-seg-indicator" aria-hidden="true" style={{ transform: `translate(${box.x}px, ${box.y}px)`, width: box.w, height: box.h }} />}
++      {items.map(([v, text, extraClass = '']) => (
++        <button key={String(v) + String(text)} type="button" className={`${value === v ? 'active' : ''} ${extraClass}`} aria-pressed={value === v}
++          disabled={disabled} onClick={() => onChange(v)}>{text}</button>
++      ))}
++    </div>
++  );
++}
++
++/** Accessible modal dialog: focus moves in, Tab is trapped, Escape and the backdrop close it,
++ *  and focus returns to the trigger. Animated in and out. */
++export function Dialog({ open, title, children, actions, onClose, tone = '' }) {
++  const [mounted, setMounted] = useState(open);
++  const [closing, setClosing] = useState(false);
++  const panel = useRef(null);
++  const trigger = useRef(null);
++  const titleId = useId();
++
++  useEffect(() => {
++    if (open) { trigger.current = document.activeElement; setMounted(true); setClosing(false); return undefined; }
++    if (!mounted) return undefined;
++    setClosing(true);
++    const t = setTimeout(() => { setMounted(false); setClosing(false); trigger.current?.focus?.(); }, 160);
++    return () => clearTimeout(t);
++  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
++
++  useEffect(() => {
++    if (!mounted || closing) return undefined;
++    const focusables = () => [...(panel.current?.querySelectorAll('button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])') || [])].filter((e) => !e.disabled);
++    (focusables()[0] || panel.current)?.focus();
++    const onKey = (e) => {
++      if (e.key === 'Escape') { e.preventDefault(); onClose(); }
++      if (e.key === 'Tab') {
++        const f = focusables(); if (!f.length) return;
++        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
++        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
++      }
++    };
++    document.addEventListener('keydown', onKey);
++    return () => document.removeEventListener('keydown', onKey);
++  }, [mounted, closing, onClose]);
++
++  if (!mounted) return null;
++  return createPortal(
++    <div className={`g-dialog-backdrop ${closing ? 'closing' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
++      <div className={`g-dialog ${tone}`} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panel} tabIndex={-1}>
++        <h2 className="g-dialog-title" id={titleId}>{title}</h2>
++        <div className="g-dialog-body">{children}</div>
++        <div className="g-dialog-actions">{actions}</div>
++      </div>
++    </div>,
++    document.body,
+   );
+ }
+ 
+@@ -37,11 +134,10 @@ const VERDICT_TEXT = {
+   unverifiable: 'Cannot be confirmed either way',
+ };
+ 
+-const fmt = (v, d = 3) => (typeof v === 'number' ? v.toFixed(d) : '—');
+-
+ /** The verdict as the first thing a reader sees: label, meaning, and the three PS2 scores. */
+ export function VerdictHero({ rv, extra }) {
+   const verdict = rv?.verdict || 'unverifiable';
++  const num = (v) => (typeof v === 'number' ? <CountUp value={v} decimals={3} /> : '—');
+   return (
+     <div className={`verdict-hero v-${verdict}`} data-testid="verdict-hero">
+       <div className="vh-main">
+@@ -51,11 +147,11 @@ export function VerdictHero({ rv, extra }) {
+       </div>
+       <dl className="vh-scores">
+         <div><dt>Reliability<Tip label="About reliability">Overall PS2 score from 0 to 1. The verdict bands are set on this value.</Tip></dt>
+-          <dd className="num">{fmt(rv?.reliability_score)}</dd></div>
++          <dd className="num">{num(rv?.reliability_score)}</dd></div>
+         <div><dt>Hallucination<Tip label="About hallucination probability">Risk index from unsupported claims and fabrication markers. Lower is better.</Tip></dt>
+-          <dd className="num">{fmt(rv?.hallucination_probability)}</dd></div>
++          <dd className="num">{num(rv?.hallucination_probability)}</dd></div>
+         <div><dt>Confidence<Tip label="About confidence">How much evidence the score rests on (breadth of checked claims).</Tip></dt>
+-          <dd className="num">{fmt(rv?.confidence_score)}</dd></div>
++          <dd className="num">{num(rv?.confidence_score)}</dd></div>
+         {extra}
+       </dl>
+     </div>
+diff --git a/frontend/src/genva.css b/frontend/src/genva.css
+index 4253a99..ef37ac7 100644
+--- a/frontend/src/genva.css
++++ b/frontend/src/genva.css
+@@ -1,83 +1,97 @@
+ /* ==========================================================================
+-   GENVA design system  ·  "Intelligence. Verified."
+-   Loaded after styles.css. The colour identity is unchanged: emerald primary,
+-   pine (PS2) and teal (PS8) engines, and fixed PASS / REVIEW / REJECT colours.
+-   This layer refines how those colours are applied, the type scale, spacing,
+-   surfaces, the shell, and adds one shared motion system.
++   GENVA design system 2.0  ·  "Intelligence. Verified."
++   Loaded after styles.css and authoritative over it. The colour identity is
++   unchanged (emerald primary, pine PS2, teal PS8, fixed PASS/REVIEW/REJECT);
++   shades used for text and buttons meet WCAG AA.
++
++   Scales (use the tokens, never ad-hoc values):
++     spacing  4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48
++     type     11 label · 12 · 13 meta · 14 body · 16 section · 20 · 26 page · 30 KPI
++     radius   6 controls/badges · 10 cards · 14 panels  (round only for dots/toggles)
++     height   32 small · 36 default · 44 touch (< 768 px)
++     motion   120 feedback · 200 state · 320 entrance; ease / ease-out
++   Pills are reserved for STATUS (decision, verdict, answer check, job status).
++   Ordinary metadata is plain text separated by middots (.g-meta).
+    ========================================================================== */
+ 
+ :root {
+-  /* neutral surface scale (cool slate, consistent with the existing text colours) */
++  /* surfaces */
+   --bg: #F7F8FA;
+   --panel: #FFFFFF;
+   --subtle: #F3F5F7;
+   --border: #E4E8EC;
+   --border-strong: #D3D9E0;
+   --text-2: #334155;
++  --muted: #566479;
++  --dim: #566479;
++  --faint: #8A97A8;
+ 
+-  /* type scale */
+-  --fs-sm: 13px;
+-  --fs-md: 14px;
+-  --fs-2xl: 26px;
+-  --fs-kpi: 30px;
++  /* spacing */
++  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
+ 
+-  /* shape: quieter radii, shadow only where something floats */
+-  --radius: 10px;
+-  --radius-sm: 7px;
+-  --radius-lg: 14px;
++  /* type */
++  --fs-label: 11px; --fs-xs: 12px; --fs-meta: 13px; --fs-body: 14px; --fs-section: 16px; --fs-lg: 20px; --fs-page: 26px; --fs-kpi: 30px;
++
++  /* shape */
++  --r-sm: 6px; --r-md: 10px; --r-lg: 14px;
++  --radius: var(--r-md); --radius-sm: var(--r-sm); --radius-lg: var(--r-lg);
++  --h-sm: 32px; --h-md: 36px; --h-touch: 44px;
++
++  /* depth: two shadows only */
+   --shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+-  --shadow-hover: 0 6px 20px -8px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+-  --shadow-overlay: 0 24px 48px -16px rgba(9, 13, 11, 0.22), 0 6px 14px -6px rgba(9, 13, 11, 0.10);
+-  --ring: 0 0 0 3px rgba(22, 163, 74, 0.18);
++  --shadow-hover: 0 8px 24px -12px rgba(15, 23, 42, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
++  --shadow-overlay: 0 24px 56px -16px rgba(9, 13, 11, 0.26), 0 6px 16px -6px rgba(9, 13, 11, 0.10);
++  --ring: 0 0 0 3px rgba(22, 163, 74, 0.20);
+ 
+   /* motion */
+-  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
++  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+-  --t-fast: 120ms;
+-  --t-med: 220ms;
+-  --t-slow: 420ms;
++  --t-fast: 120ms; --t-med: 200ms; --t-slow: 320ms;
+ 
+-  --sidebar: 248px;
+-  --rail: 64px;
+-  --appbar-h: 56px;
++  --sidebar: 248px; --rail: 64px; --appbar-h: 56px; --gutter: 32px;
+ }
+ 
+-body { font-size: var(--fs-md); line-height: 1.55; letter-spacing: -0.003em; background: var(--bg); }
++body { font-size: var(--fs-body); line-height: 1.55; letter-spacing: -0.003em; background: var(--bg); }
+ h1, h2, h3 { letter-spacing: -0.018em; }
+ .num, .mono { font-variant-numeric: tabular-nums; }
+ ::selection { background: var(--pass-soft); color: var(--pass-text); }
++.muted { color: var(--muted); }
++.small { font-size: var(--fs-xs); }
++.strong { font-weight: 700; color: var(--text); }
++:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+ 
+-/* ---- brand ------------------------------------------------------------ */
++/* ==========================================================================
++   Shell
++   ========================================================================== */
+ .brand { display: inline-flex; align-items: center; gap: 10px; }
+ .genva-mark { flex: none; display: block; transition: transform var(--t-med) var(--ease); }
+ .brand-text { display: flex; flex-direction: column; line-height: 1; }
+ .brand-name { font-family: var(--head); font-weight: 800; font-size: 16px; letter-spacing: 0.16em; color: var(--text); }
+-.brand-tag { font-size: 10.5px; color: var(--muted); margin-top: 4px; letter-spacing: 0.02em; }
++.brand-tag { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+ .brand-btn { background: none; border: 0; padding: 4px 6px; border-radius: 8px; cursor: pointer; display: inline-flex; }
+ .brand-btn:hover .genva-mark { transform: rotate(-4deg); }
+ 
+-/* ---- app shell: appbar + sidebar -------------------------------------- */
+ .shell { grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+ .appbar {
+-  height: var(--appbar-h); padding: 0 20px 0 14px; gap: 14px;
++  height: var(--appbar-h); padding: 0 var(--s5) 0 var(--s3); gap: var(--s3);
+   background: rgba(255, 255, 255, 0.86); backdrop-filter: saturate(160%) blur(10px); -webkit-backdrop-filter: saturate(160%) blur(10px);
+   border-bottom: 1px solid var(--border);
+ }
+ .appbar .nav-toggle { display: none; }
+-.appbar-crumb { font-size: var(--fs-sm); color: var(--muted); padding-left: 14px; margin-left: 4px; border-left: 1px solid var(--border); line-height: 20px; }
+-.appbar .pill { background: var(--panel); border-color: var(--border); font-weight: 500; font-size: 12px; padding: 3px 10px; color: var(--text-2); }
++.appbar-crumb { font-size: var(--fs-meta); color: var(--muted); padding-left: var(--s3); border-left: 1px solid var(--border); line-height: 20px; }
++.appbar .pill { background: var(--panel); border-color: var(--border); font-weight: 500; font-size: var(--fs-xs); padding: 3px 10px; color: var(--text-2); }
+ 
+ .rail {
+-  top: var(--appbar-h); width: var(--sidebar); padding: 16px 12px 12px; gap: 18px;
++  top: var(--appbar-h); width: var(--sidebar); padding: var(--s4) var(--s3) var(--s3); gap: var(--s5);
+   background: var(--panel); border-right: 1px solid var(--border); overflow-y: auto; box-shadow: none;
+ }
+ .rail:hover, .rail:focus-within, .shell.nav-open .rail { width: var(--sidebar); box-shadow: none; }
+-.rail-group { display: grid; gap: 4px; }
+-.rail-heading { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); padding: 0 10px 4px; white-space: nowrap; }
++.rail-group { display: grid; gap: var(--s1); }
++.rail-heading { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); padding: 0 10px var(--s1); white-space: nowrap; }
+ .rail ul { gap: 2px; }
+ .rail-item {
+-  height: 36px; gap: 10px; padding: 0 8px 0 0; border-radius: 8px; border: 0;
+-  font-size: var(--fs-md); font-weight: 500; color: var(--text-2);
++  height: var(--h-md); gap: 10px; padding: 0 var(--s2) 0 0; border-radius: 8px; border: 0;
++  font-size: var(--fs-body); font-weight: 500; color: var(--text-2);
+   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+ }
+ .rail-icon { width: 34px; height: 34px; color: var(--muted); transition: color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+@@ -86,228 +100,135 @@ h1, h2, h3 { letter-spacing: -0.018em; }
+ .rail-item:active .rail-icon { transform: scale(0.94); }
+ .rail-item.active { background: var(--elevated); color: var(--primary-active); border: 0; font-weight: 600; }
+ .rail-item.active .rail-icon { color: var(--primary); }
+-.rail li.on::before { left: -12px; top: 9px; bottom: 9px; width: 3px; animation: rail-mark var(--t-med) var(--ease-out); }
++.rail li.on::before { content: none; }
++/* one marker slides between items (positioned by useSlidingIndicator) */
++.g-nav-marker { position: absolute; left: 0; top: 0; width: 3px; margin-top: 8px; max-height: 20px; border-radius: 0 3px 3px 0; background: var(--primary); z-index: 2;
++  transition: transform var(--t-slow) var(--ease-out), height var(--t-slow) var(--ease-out); pointer-events: none; }
+ .rail-label, .rail-count { opacity: 1; }
+-.rail-count { font-size: 11px; line-height: 18px; background: var(--subtle); border-color: var(--border); }
+-.rail-foot { padding: 10px; height: auto; border-top: 1px solid var(--border); margin-top: auto; font-size: 11.5px; letter-spacing: 0.02em; gap: 10px; }
++.rail-count { font-size: var(--fs-label); line-height: 18px; background: var(--subtle); border-color: var(--border); }
++.rail-foot { padding: 10px; height: auto; border-top: 1px solid var(--border); margin-top: auto; font-size: 11.5px; gap: 10px; }
+ .rail-foot-mark { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px var(--pass-soft); flex: none; }
+ 
+-.content { padding: 28px clamp(16px, 3vw, 44px) 96px; max-width: 1560px; }
++.content { padding: var(--s8) var(--gutter) 96px; max-width: 1560px; }
+ 
+-/* ---- page header: flat, typographic ---------------------------------- */
++/* ==========================================================================
++   Page header · panels · cards
++   ========================================================================== */
+ .page-head {
+-  background: transparent; border: 0; box-shadow: none; border-radius: 0;
+-  padding: 0 0 18px; margin-bottom: 22px; border-bottom: 1px solid var(--border); align-items: flex-end;
++  background: transparent; border: 0; box-shadow: none; border-radius: 0; align-items: center;
++  padding: 0 0 var(--s5); margin-bottom: var(--s6); border-bottom: 1px solid var(--border);
++}
++.page-head h1 { font-size: var(--fs-page); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
++.page-head p { font-size: var(--fs-body); margin-top: 6px; max-width: 64ch; line-height: 1.5; }
++.eyebrow-chip { background: transparent; border: 0; padding: 0; margin-bottom: 6px; color: var(--primary-hover); font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
++.page-actions { gap: var(--s2); }
++
++.panel { border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: var(--s5); margin-bottom: var(--s4); }
++.panel-head { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s4); min-height: 28px; }
++.panel-head h2, .panel h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.012em; margin: 0; display: flex; align-items: center; gap: 10px; }
++.panel-head h2 .icon { color: var(--faint); margin-top: 0; }
++.panel-head > .hint, .panel-head > .tip, .panel-head > .btn, .panel-head > .actions { margin-left: auto; }
++.panel h3 { font-size: var(--fs-label); letter-spacing: 0.08em; font-weight: 700; }
++.report-card, .cand, .stat-card, .table-card, .kpi, .review-card {
++  border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow); background: var(--panel);
++  transition: box-shadow var(--t-med) var(--ease), border-color var(--t-med) var(--ease), transform var(--t-med) var(--ease);
+ }
+-.page-head h1 { font-size: var(--fs-2xl); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+-.page-head p { font-size: var(--fs-md); margin-top: 6px; max-width: 64ch; line-height: 1.5; }
+-.eyebrow-chip { background: transparent; border: 0; padding: 0; margin-bottom: 6px; color: var(--primary-hover); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+-
+-/* ---- panels & cards -------------------------------------------------- */
+-.panel { border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 20px 22px; margin-bottom: 16px; }
+-.panel-head { margin-bottom: 14px; }
+-.panel-head h2, .panel h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.012em; }
+-.panel h3 { font-size: 11px; letter-spacing: 0.08em; font-weight: 700; }
+-.panel-head h2 .icon { color: #94A3B8; }
+-.report-card, .cand, .stat-card, .table-card { border-color: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+-  transition: box-shadow var(--t-med) var(--ease), border-color var(--t-med) var(--ease), transform var(--t-med) var(--ease); }
+-.report-card:hover, .cand:hover, .stat-card:hover { box-shadow: var(--shadow-hover); border-color: var(--border-strong); }
+-
+-/* ---- form controls --------------------------------------------------- */
++.report-card:hover, .cand:hover, .stat-card:hover, .review-card:hover { box-shadow: var(--shadow-hover); border-color: var(--border-strong); }
++.section-label { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s3); font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
++.reasons.compact { margin: 0 0 var(--s3); padding-left: 18px; display: grid; gap: var(--s1); font-size: 13.5px; color: var(--text-2); }
++
++/* ==========================================================================
++   Controls: buttons, inputs, selects, search, segmented, chips
++   ========================================================================== */
+ label, .label { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+-.field-head label { font-size: 11px; letter-spacing: 0.07em; color: var(--muted); }
+-textarea, input, select { border-color: var(--border-strong); border-radius: var(--radius-sm); font-size: var(--fs-md); padding: 9px 12px; background: var(--panel); }
++.field-head label { font-size: var(--fs-label); letter-spacing: 0.07em; color: var(--muted); }
++textarea, input, select {
++  border: 1px solid var(--border-strong); border-radius: var(--r-sm); font-size: var(--fs-body); padding: 0 12px; background: var(--panel);
++  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-med) var(--ease), background var(--t-fast) var(--ease);
++}
++input:not([type="checkbox"]):not([type="radio"]), select { height: var(--h-md); }
++textarea { padding: 10px 12px; }
+ textarea:hover, input:hover, select:hover { border-color: #B8C1CC; }
+-textarea:focus, input:focus, select:focus { border-color: var(--primary); box-shadow: var(--ring); }
+-textarea::placeholder, input::placeholder { color: #7B8798; }
++textarea:focus, input:focus, select:focus { border-color: var(--primary); box-shadow: var(--ring); outline: none; }
++textarea::placeholder, input::placeholder { color: #6B7A8F; }
++textarea:disabled, input:disabled, select:disabled { background: var(--subtle); color: var(--muted); cursor: not-allowed; }
++.search input { padding-left: 36px; }
++.field-error { color: var(--reject-text); font-size: var(--fs-xs); margin: 6px 0 0; animation: shake-in var(--t-slow) var(--ease-out); }
+ 
+-/* ---- buttons: crisp, 8px radius, quick press feedback ----------------- */
+ .btn, button.primary, button.ghost {
+-  border-radius: 8px; min-height: 36px; padding: 7px 14px; font-size: var(--fs-md); font-weight: 600; gap: 7px;
++  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
++  border-radius: var(--r-sm); height: var(--h-md); min-height: var(--h-md); padding: 0 14px;
++  font-size: var(--fs-body); font-weight: 600; white-space: nowrap;
+   transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
+     box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+ }
+-.btn.primary, button.primary { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 1px 2px rgba(22, 101, 52, 0.25); }
+-.btn.primary:hover:not(:disabled), button.primary:hover:not(:disabled) { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 4px 12px -4px rgba(22, 163, 74, 0.45); }
+-.btn:active:not(:disabled), button.primary:active:not(:disabled), button.ghost:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+-.btn.ghost, button.ghost { border-color: var(--border-strong); color: var(--text); }
++.btn .icon, button.primary .icon, button.ghost .icon { flex: none; }
++.btn.primary, button.primary { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff;
++  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 1px 2px rgba(22, 101, 52, 0.22); }
++.btn.primary:hover:not(:disabled), button.primary:hover:not(:disabled) { background: var(--primary-active); border-color: var(--primary-active);
++  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 6px 14px -6px rgba(22, 163, 74, 0.5); }
++.btn:active:not(:disabled), button.primary:active:not(:disabled), button.ghost:active:not(:disabled) { transform: translateY(1px); }
++.btn.ghost, button.ghost { background: var(--panel); border: 1px solid var(--border-strong); color: var(--text); }
+ .btn.ghost:hover:not(:disabled), button.ghost:hover:not(:disabled) { background: var(--subtle); color: var(--text); border-color: #B8C1CC; }
+-.btn.sm { min-height: 30px; padding: 4px 10px; font-size: var(--fs-sm); }
+-.icon-btn { border-radius: 8px; width: 36px; height: 36px; }
+-.segmented { border-radius: 9px; background: var(--subtle); border-color: var(--border); padding: 3px; }
+-.segmented button { border-radius: 6px; min-height: 30px; padding: 5px 12px; font-weight: 600; transition: background var(--t-med) var(--ease), color var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease); }
+-.segmented button.active { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--border); }
+-
+-/* ---- status language: decisions, verdicts, pills ---------------------- */
+-span.decision, .badge { border-radius: 6px; letter-spacing: 0.05em; }
+-.status-pill { border-radius: 999px; font-size: 12px; padding: 2px 10px; border: 1px solid var(--border); background: var(--subtle); color: var(--text-2); }
+-.verdict { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
+-  letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid transparent; animation: verdict-in var(--t-slow) var(--ease-out); }
+-.verdict::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
++.btn.danger, button.btn.danger { background: var(--reject); border: 1px solid var(--reject); color: #fff; }
++.btn.danger:hover:not(:disabled) { background: #B91C1C; border-color: #B91C1C; }
++.btn.sm { height: var(--h-sm); min-height: var(--h-sm); padding: 0 10px; font-size: var(--fs-meta); }
++.btn:disabled, button.primary:disabled, button.ghost:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
++.icon-btn { border-radius: var(--r-sm); width: var(--h-md); height: var(--h-md); }
++.icon-btn.sm { width: 28px; height: 28px; }
++
++/* segmented control with a sliding indicator (UI.Segmented) */
++.segmented { position: relative; display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--subtle); border: 1px solid var(--border); }
++.segmented button { position: relative; z-index: 1; border: 0; border-radius: var(--r-sm); height: 30px; min-height: 30px; padding: 0 12px; font-weight: 600; font-size: var(--fs-meta);
++  color: var(--muted); background: transparent; cursor: pointer; transition: color var(--t-med) var(--ease), background var(--t-med) var(--ease); }
++.segmented button:hover:not(.active):not(:disabled) { color: var(--text); }
++.segmented button.active { color: var(--text); background: var(--panel); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--border); }
++.g-segmented button.active { background: transparent; box-shadow: none; }
++.segmented button.demo.active { color: var(--review-text); }
++.g-seg-indicator { position: absolute; left: 0; top: 0; z-index: 0; border-radius: var(--r-sm); background: var(--panel);
++  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--border); transition: transform var(--t-slow) var(--ease-out), width var(--t-slow) var(--ease-out); }
++.seg-count { font-size: var(--fs-label); color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
++
++.chip { border-radius: var(--r-sm); height: 30px; padding: 0 12px; transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
++
++/* ==========================================================================
++   Status language — the only pill-shaped elements
++   ========================================================================== */
++span.decision, .badge, .verdict, .status-pill, .vstatus, .demo-tag {
++  display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: var(--r-sm);
++  font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; border: 1px solid transparent; line-height: 1;
++}
++.badge.lg { height: 26px; padding: 0 10px; font-size: 12px; }
++.status-pill { text-transform: capitalize; letter-spacing: 0; font-size: var(--fs-xs); font-weight: 600; border-color: var(--border); background: var(--subtle); color: var(--text-2); }
++.vstatus { text-transform: none; letter-spacing: 0; font-size: var(--fs-xs); }
++.verdict { animation: verdict-in var(--t-slow) var(--ease-out); }
++.verdict::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+ .verdict.trustworthy { background: var(--pass-soft); color: var(--pass-text); border-color: var(--pass-border); }
+ .verdict.partially_reliable { background: #EFF6FF; color: #1E40AF; border-color: #BFDBFE; }
+ .verdict.misleading { background: var(--review-soft); color: var(--review-text); border-color: var(--review-border); }
+ .verdict.fabricated { background: var(--reject-soft); color: var(--reject-text); border-color: var(--reject-border); }
+ .verdict.unverifiable { background: var(--prem-soft); color: var(--prem-text); border-color: var(--prem-border); }
+-.chip-static { border-radius: 6px; font-size: 12px; background: var(--subtle); border-color: var(--border); color: var(--text-2); }
+-.difficulty { border-radius: 6px; }
+-.error, .notice { border-radius: var(--radius); }
+-
+-/* ---- overview: KPIs, decision bars, lists ----------------------------- */
+-.kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+-.kpi { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px;
+-  transition: box-shadow var(--t-med) var(--ease), transform var(--t-med) var(--ease), border-color var(--t-med) var(--ease); }
+-.kpi:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); border-color: var(--border-strong); }
+-.kpi-label { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+-.kpi-value { font-family: var(--head); font-size: var(--fs-kpi); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin-top: 8px; color: var(--text); }
+-.kpi-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+-.kpi.good .kpi-label .icon { color: var(--primary); }
+-.kpi.attn .kpi-value { color: var(--review-text); }
+-.kpi.attn .kpi-label .icon { color: var(--review); }
+-.ov-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; }
+-.ov-grid > .panel { margin-bottom: 16px; }
+-
+-.dbar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--subtle); gap: 2px; }
+-.dbar.empty { background: repeating-linear-gradient(90deg, var(--subtle) 0 8px, #EDF0F3 8px 16px); }
+-.dbar i { display: block; height: 100%; width: var(--w); animation: bar-grow 0.9s var(--ease-out) both; transform-origin: left; }
+-.dbar i.PASS { background: var(--pass); } .dbar i.REVIEW { background: var(--review); } .dbar i.REJECT { background: var(--reject); }
+-.legend { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+-.legend li { display: grid; grid-template-columns: 12px 1fr auto 44px; align-items: center; gap: 10px; font-size: var(--fs-md); color: var(--text-2); }
+-.legend b { font-family: var(--head); font-size: 16px; color: var(--text); text-align: right; }
+-.legend .muted { color: var(--muted); font-size: 12.5px; text-align: right; }
+-.swatch { width: 10px; height: 10px; border-radius: 3px; }
+-.swatch.PASS { background: var(--pass); } .swatch.REVIEW { background: var(--review); } .swatch.REJECT { background: var(--reject); }
+-.sys-list { list-style: none; margin: 0; padding: 0; display: grid; }
+-.sys-list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--subtle); font-size: var(--fs-md); }
+-.sys-list li:last-child { border-bottom: 0; }
+-.sys-list span { color: var(--muted); }
+-.sys-list b { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+-.sys-list b.good { color: var(--pass-text); } .sys-list b.mid { color: var(--review-text); } .sys-list b.bad { color: var(--reject-text); }
+-.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+-.runs li { padding: 11px 10px; border-radius: 9px; display: grid; gap: 8px; transition: background var(--t-fast) var(--ease);
+-  animation: rise var(--t-slow) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+-.runs li:hover { background: var(--subtle); }
+-.run-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; }
+-.run-seed { font-weight: 500; font-size: var(--fs-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+-.run-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+-.runs .dbar { height: 6px; }
+-.chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
+-
+-/* ---- reports & stat cards -------------------------------------------- */
+-.stat-cards { gap: 14px; }
+-.stat-card { padding: 16px 18px; }
+-.stat-card-value { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 2px; }
+-.stat-card-value b { font-family: var(--head); font-size: var(--fs-kpi); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--text); }
+-.stat-card-value .mono { font-size: 13px; color: var(--muted); font-weight: 600; }
+-.stat-card-note { font-size: 12px; color: var(--muted); }
+-
+-/* ---- tables ----------------------------------------------------------- */
+-.bank-table thead th { font-size: 11px; letter-spacing: 0.07em; color: var(--muted); background: var(--subtle); }
+-.bank-table tbody tr { transition: background var(--t-fast) var(--ease); }
+-.bank-table tbody tr:hover { background: #FAFBFC; }
+-
+-/* ---- disclosure ------------------------------------------------------- */
+-details > summary { cursor: pointer; }
+-details[open] > .fold-body { animation: fold-in var(--t-med) var(--ease-out); }
+-details.custom-verify > summary { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+-
+-/* ---- feedback: toasts, skeletons, progress, empty states --------------- */
+-.toast { border-radius: 10px; box-shadow: var(--shadow-overlay); animation: toast-in var(--t-slow) var(--ease-out); }
+-.skeleton span {
+-  background: linear-gradient(90deg, var(--subtle) 0%, #EBEEF2 45%, var(--subtle) 90%); background-size: 220% 100%;
+-  animation: shimmer 1.4s linear infinite; border-radius: 6px;
+-}
+-.bar { border-radius: 999px; overflow: hidden; }
+-.bar i { transition: width 0.8s var(--ease-out); }
+-.state { border-radius: var(--radius-lg); }
+-.health-panel { border-radius: 10px; animation: pop-in var(--t-med) var(--ease-out); transform-origin: top right; }
+-
+-/* ---- motion: page transition, staggered entrance ---------------------- */
+-.page-enter { animation: page-in var(--t-slow) var(--ease-out) both; }
+-.page-enter > * > .panel, .page-enter > * > section, .page-enter > * > .ov-grid, .page-enter > * > .report-list {
+-  animation: rise 0.5s var(--ease-out) both;
+-}
+-.page-enter > * > :nth-child(2) { animation-delay: 40ms; }
+-.page-enter > * > :nth-child(3) { animation-delay: 80ms; }
+-.page-enter > * > :nth-child(4) { animation-delay: 120ms; }
+-.page-enter > * > :nth-child(n+5) { animation-delay: 160ms; }
+-.kpi-row > .kpi { animation: rise 0.5s var(--ease-out) both; }
+-.kpi-row > .kpi:nth-child(2) { animation-delay: 50ms; } .kpi-row > .kpi:nth-child(3) { animation-delay: 100ms; } .kpi-row > .kpi:nth-child(4) { animation-delay: 150ms; }
+-.stagger-item { animation: rise 0.45s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
+-.pulse, .live-dot { animation: live 1.8s var(--ease) infinite; }
+-
+-@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+-@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+-@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+-@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+-@keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+-@keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(-4px); } to { opacity: 1; transform: none; } }
+-@keyframes fold-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+-@keyframes verdict-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+-@keyframes rail-mark { from { transform: scaleY(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+-@keyframes live { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+-
+-/* ---- responsive ------------------------------------------------------- */
+-@media (max-width: 1279px) {
+-  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+-  .ov-grid { grid-template-columns: minmax(0, 1fr); }
+-}
+-/* Tablet: icon rail that expands as an overlay */
+-@media (max-width: 1099px) and (min-width: 768px) {
+-  .shell { grid-template-columns: var(--rail) minmax(0, 1fr); }
+-  .appbar .nav-toggle { display: inline-grid; }
+-  .rail { width: var(--rail); padding: 14px 10px; overflow-x: hidden; }
+-  .rail-heading, .rail-label, .rail-count { opacity: 0; transition: opacity var(--t-fast) var(--ease); }
+-  .rail:hover, .rail:focus-within, .shell.nav-open .rail { width: var(--sidebar); box-shadow: var(--shadow-overlay); }
+-  .rail:hover .rail-heading, .rail:hover .rail-label, .rail:hover .rail-count,
+-  .rail:focus-within .rail-heading, .rail:focus-within .rail-label, .rail:focus-within .rail-count,
+-  .shell.nav-open .rail-heading, .shell.nav-open .rail-label, .shell.nav-open .rail-count { opacity: 1; }
+-  .rail li.on::before { left: -10px; }
+-}
+-/* Mobile: drawer */
+-@media (max-width: 767px) {
+-  .shell { grid-template-columns: minmax(0, 1fr); }
+-  .appbar .nav-toggle { display: inline-grid; }
+-  .appbar-crumb { display: none; }
+-  .rail { width: min(280px, 84vw); top: var(--appbar-h); transform: translateX(-100%); transition: transform var(--t-med) var(--ease-out); }
+-  .shell.nav-open .rail { transform: none; width: min(280px, 84vw); box-shadow: var(--shadow-overlay); }
+-  .shell.nav-open .scrim { inset: var(--appbar-h) 0 0 0; background: rgba(9, 13, 11, 0.45); animation: fade var(--t-med) var(--ease); }
+-  .content { grid-column: 1; padding: 20px 16px 80px; }
+-  .page-head { padding-bottom: 14px; margin-bottom: 16px; }
+-  .page-head h1 { font-size: 22px; }
+-  .kpi-value { font-size: 26px; }
+-  .legend li { grid-template-columns: 12px 1fr auto 40px; }
+-}
+-@media (max-width: 479px) {
+-  .kpi-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+-  .kpi { padding: 12px 14px; }
+-  .brand-name { font-size: 15px; }
+-}
+-
+-/* ---- reduced motion: no movement, final states shown immediately ------- */
+-@media (prefers-reduced-motion: reduce) {
+-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+-  .dbar i { transform: none; }
+-}
++.error, .notice { border-radius: var(--r-md); }
++
++/* ordinary metadata: plain text, middot separated, no containers */
++.g-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 0; font-size: var(--fs-meta); color: var(--muted); min-width: 0; }
++.g-meta > span { display: inline-flex; align-items: center; white-space: nowrap; }
++.g-meta > span + span::before { content: "·"; margin: 0 8px; color: #B8C1CC; }
++.g-diff { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-weight: 500; }
++.g-diff i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
++.g-diff.easy i { background: var(--pass); } .g-diff.medium i { background: #3B82F6; } .g-diff.hard i { background: var(--review); } .g-diff.expert i { background: var(--reject); }
++.g-regen-note { color: var(--primary-hover); font-weight: 600; }
++.q-num { font-family: var(--mono); font-size: var(--fs-meta); font-weight: 600; color: var(--muted); margin-right: var(--s3); }
++.cand-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
++.chip-static { border-radius: var(--r-sm); }
++.qid { display: none; }
+ 
+ /* ==========================================================================
+-   Page-level components (pass 2)
++   Shared components
+    ========================================================================== */
+-.muted { color: var(--muted); }
+-.small { font-size: 12.5px; }
+-.strong { font-weight: 700; color: var(--text); }
+-.section-label { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+-.reasons.compact { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; color: var(--text-2); }
+-.tab-panel { animation: page-in var(--t-med) var(--ease-out) both; }
+-.seg-count { font-size: 11px; color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+-.segmented button.active .seg-count { color: var(--primary-hover); }
+-.btn.danger, button.btn.danger { background: var(--reject); border-color: var(--reject); color: #fff; }
+-.btn.danger:hover:not(:disabled) { background: #B91C1C; border-color: #B91C1C; }
+-
+-/* ---- tooltip ---------------------------------------------------------- */
++/* tooltip */
+ .tip { position: relative; display: inline-flex; vertical-align: middle; margin-left: 4px; }
+-.tip-btn { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; background: none; color: #8A97A8; cursor: help; padding: 0; transition: color var(--t-fast) var(--ease); }
++.tip-btn { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; background: none; color: #6B7A8F; cursor: help; padding: 0; transition: color var(--t-fast) var(--ease); }
+ .tip-btn:hover, .tip-btn:focus-visible { color: var(--text); }
+ .tip-bubble {
+   position: absolute; z-index: 60; bottom: calc(100% + 8px); right: -6px; width: max-content; max-width: min(260px, 70vw);
+@@ -318,23 +239,68 @@ details.custom-verify > summary { font-weight: 600; font-size: 15px; letter-spac
+ }
+ .tip:hover .tip-bubble, .tip-btn:focus-visible + .tip-bubble { opacity: 1; visibility: visible; transform: none; }
+ 
+-/* ---- disclosure ------------------------------------------------------- */
+-.disclosure { border: 1px solid var(--border); border-radius: 10px; background: var(--panel); margin-bottom: 8px; overflow: hidden; }
+-.disclosure > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; color: var(--text); transition: background var(--t-fast) var(--ease); }
+-.disclosure > summary::-webkit-details-marker { display: none; }
+-.disclosure > summary:hover { background: var(--subtle); }
+-.disclosure > summary .icon { color: var(--muted); }
+-.disclosure-caret { transition: transform var(--t-med) var(--ease); }
+-.disclosure[open] > summary .disclosure-caret { transform: rotate(90deg); }
+-.disclosure-title { flex: 1; }
+-.disclosure-count { font-size: 11.5px; font-weight: 700; padding: 0 8px; line-height: 20px; border-radius: 999px; background: var(--subtle); color: var(--muted); border: 1px solid var(--border); }
+-.disclosure-body { padding: 4px 14px 14px; border-top: 1px solid var(--subtle); animation: fold-in var(--t-med) var(--ease-out); }
+-
+-/* ---- verdict hero ------------------------------------------------------ */
++/* disclosure (smooth height via grid rows; no native marker) */
++.g-disclosure { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); margin-bottom: var(--s2); overflow: hidden; transition: border-color var(--t-med) var(--ease); }
++.g-disclosure.open { border-color: var(--border-strong); }
++.g-disclosure-head { width: 100%; display: flex; align-items: center; gap: var(--s2); height: 40px; padding: 0 var(--s3); border: 0; background: none;
++  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--text); cursor: pointer; text-align: left; transition: background var(--t-fast) var(--ease); }
++.g-disclosure-head:hover { background: var(--subtle); }
++.g-disclosure-head .icon { color: var(--muted); }
++.g-disclosure-caret { transition: transform var(--t-med) var(--ease); }
++.g-disclosure.open .g-disclosure-caret { transform: rotate(90deg); }
++.g-disclosure-title { flex: 1; }
++.g-count { font-size: var(--fs-label); font-weight: 700; min-width: 22px; padding: 0 7px; line-height: 20px; text-align: center; border-radius: var(--r-sm); background: var(--subtle); color: var(--muted); }
++.g-disclosure-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-slow) var(--ease-out); }
++.g-disclosure.open .g-disclosure-panel { grid-template-rows: 1fr; }
++.g-disclosure-inner { overflow: hidden; min-height: 0; }
++.g-disclosure-body { padding: var(--s1) var(--s4) var(--s4); border-top: 1px solid var(--subtle); opacity: 0; transition: opacity var(--t-med) var(--ease); }
++.g-disclosure.open .g-disclosure-body { opacity: 1; }
++.tech-details { display: grid; gap: var(--s2); margin: var(--s2) 0 0; }
++.tech-details div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--s3); font-size: var(--fs-meta); }
++.tech-details dt { color: var(--muted); } .tech-details dd { margin: 0; overflow-wrap: anywhere; }
++
++/* progress */
++.g-progress { position: relative; height: 4px; border-radius: 999px; background: var(--subtle); overflow: hidden; margin: var(--s2) 0 var(--s3); }
++.g-progress i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--primary); transition: width var(--t-slow) var(--ease-out); }
++.g-progress.indeterminate i { width: 35%; animation: progress-slide 1.2s var(--ease) infinite; }
++
++/* dialog */
++.g-dialog-backdrop { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: var(--s4); background: rgba(9, 13, 11, 0.42); animation: fade var(--t-med) var(--ease) both; }
++.g-dialog-backdrop.closing { animation: fade-out 160ms var(--ease) both; }
++.g-dialog { width: min(480px, 100%); background: var(--panel); border-radius: var(--r-lg); border: 1px solid var(--border); box-shadow: var(--shadow-overlay);
++  padding: var(--s6); animation: dialog-in var(--t-slow) var(--ease-out) both; outline: none; }
++.g-dialog-backdrop.closing .g-dialog { animation: dialog-out 160ms var(--ease) both; }
++.g-dialog-title { margin: 0 0 var(--s2); font-size: 18px; font-weight: 700; }
++.g-dialog-body { color: var(--text-2); font-size: var(--fs-body); }
++.g-dialog-body p { margin: 0 0 var(--s3); }
++.g-dialog-body textarea { min-height: 72px; width: 100%; margin-top: 6px; }
++.dialog-quote { padding: var(--s3); border-radius: var(--r-md); background: var(--subtle); font-size: var(--fs-meta); color: var(--text-2); }
++.g-dialog-actions { display: flex; justify-content: flex-end; gap: var(--s2); margin-top: var(--s5); }
++
++/* empty / error states */
++.state { border-radius: var(--r-lg); border: 1px dashed var(--border-strong); background: var(--panel); padding: var(--s10) var(--s6); display: grid; justify-items: center; gap: var(--s2); text-align: center; }
++.state-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--subtle); color: var(--muted); margin-bottom: var(--s1); }
++.state.error .state-icon { background: var(--reject-soft); color: var(--reject-text); }
++.state b { font-size: 15px; color: var(--text); }
++.state p { margin: 0; max-width: 52ch; color: var(--muted); font-size: var(--fs-body); }
++.state .btn { margin-top: var(--s2); }
++.state-ok { display: flex; align-items: center; justify-content: center; gap: var(--s2); color: var(--pass-text); }
++
++/* skeleton */
++.skeleton span { background: linear-gradient(90deg, var(--subtle) 0%, #EBEEF2 45%, var(--subtle) 90%); background-size: 220% 100%; animation: shimmer 1.4s linear infinite; border-radius: var(--r-sm); }
++
++/* toasts */
++.toast { border-radius: var(--r-md); box-shadow: var(--shadow-overlay); animation: toast-in var(--t-slow) var(--ease-out) both; }
++.toast.leaving { animation: toast-out 180ms var(--ease) both; }
++
++/* health menu */
++.health-panel { border-radius: var(--r-md); animation: pop-in var(--t-med) var(--ease-out); transform-origin: top right; }
++
++/* verdict hero */
+ .verdict-hero {
+-  --vc: var(--prem); --vs: var(--prem-soft); --vb: var(--prem-border);
+-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 24px; align-items: center;
+-  padding: 16px 18px; margin: 14px 0; border-radius: 12px; border: 1px solid var(--vb);
++  --vc: var(--prem-text); --vs: var(--prem-soft); --vb: var(--prem-border);
++  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s4) var(--s6); align-items: center;
++  padding: var(--s4) var(--s5); margin: var(--s4) 0; border-radius: var(--r-md); border: 1px solid var(--vb);
+   background: linear-gradient(180deg, var(--vs), #fff 140%); animation: rise var(--t-slow) var(--ease-out) both;
+ }
+ .verdict-hero.v-trustworthy { --vc: var(--pass-text); --vs: var(--pass-soft); --vb: var(--pass-border); }
+@@ -342,101 +308,193 @@ details.custom-verify > summary { font-weight: 600; font-size: 15px; letter-spac
+ .verdict-hero.v-misleading { --vc: var(--review-text); --vs: var(--review-soft); --vb: var(--review-border); }
+ .verdict-hero.v-fabricated { --vc: var(--reject-text); --vs: var(--reject-soft); --vb: var(--reject-border); }
+ .vh-main { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; }
+-.vh-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--vc); opacity: 0.8; }
+-.vh-verdict { font-family: var(--head); font-size: 26px; font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase; color: var(--vc); line-height: 1.1; }
++.vh-kicker { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--vc); opacity: 0.85; }
++.vh-verdict { font-family: var(--head); font-size: 26px; font-weight: 800; text-transform: uppercase; color: var(--vc); line-height: 1.1; animation: verdict-in var(--t-slow) var(--ease-out) 80ms both; }
+ .vh-meaning { font-size: 13.5px; color: var(--text-2); }
+-.vh-scores { display: flex; gap: 22px; margin: 0; flex-wrap: wrap; }
+-.vh-scores div { display: grid; gap: 2px; min-width: 84px; }
++.vh-scores { display: flex; gap: var(--s6); margin: 0; flex-wrap: wrap; }
++.vh-scores div { display: grid; gap: 2px; min-width: 88px; }
+ .vh-scores dt { font-size: 11.5px; font-weight: 600; color: var(--muted); display: flex; align-items: center; }
+-.vh-scores dd { margin: 0; font-family: var(--head); font-size: 20px; font-weight: 700; color: var(--text); text-transform: capitalize; }
++.vh-scores dd { margin: 0; font-family: var(--head); font-size: var(--fs-lg); font-weight: 700; color: var(--text); text-transform: capitalize; }
+ .vdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--prem); vertical-align: middle; }
+ .vdot.v-trustworthy { background: var(--pass); } .vdot.v-partially_reliable { background: #3B82F6; }
+-.vdot.v-misleading { background: var(--review); } .vdot.v-fabricated { background: var(--reject); } .vdot.v-unverifiable { background: #94A3B8; }
+-
+-/* ---- verifier ----------------------------------------------------------- */
+-.detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+-.dot-sep { width: 3px; height: 3px; border-radius: 50%; background: #CBD5E1; }
+-.findings { margin-top: 16px; }
+-.finding-clean { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--pass-soft); color: var(--pass-text); font-weight: 600; font-size: 13.5px; margin-bottom: 10px; }
+-.supporting { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border); }
+-.inspect-row { transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+-.verify-grid { display: grid; grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+-.verify-input { position: sticky; top: calc(var(--appbar-h) + 16px); }
+-.verify-actions { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; }
+-.examples { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--subtle); }
+-.examples-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+-.chip { transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+-.result-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); margin: -4px 0 6px; }
++.vdot.v-misleading { background: var(--review); } .vdot.v-fabricated { background: var(--reject); } .vdot.v-unverifiable { background: var(--faint); }
++
++/* ==========================================================================
++   Overview
++   ========================================================================== */
++.kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); margin-bottom: var(--s5); }
++.kpi { padding: var(--s4) var(--s5); text-align: left; font: inherit; color: inherit; }
++.kpi-link { cursor: pointer; }
++.kpi-link:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); border-color: var(--border-strong); }
++.kpi-link:active { transform: none; }
++.kpi-label { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
++.kpi-go { margin-left: auto; opacity: 0; transform: translateX(-4px); transition: opacity var(--t-med) var(--ease), transform var(--t-med) var(--ease); }
++.kpi-link:hover .kpi-go, .kpi-link:focus-visible .kpi-go { opacity: 1; transform: none; }
++.kpi-value { font-family: var(--head); font-size: var(--fs-kpi); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin-top: var(--s2); color: var(--text); }
++.kpi-hint { font-size: var(--fs-xs); color: var(--muted); margin-top: 2px; }
++.kpi.good .kpi-label .icon { color: var(--primary); }
++.kpi.attn .kpi-value { color: var(--review-text); }
++.kpi.attn .kpi-label .icon { color: var(--review); }
++.ov-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--s4); align-items: stretch; }
++.ov-grid > .panel { margin-bottom: var(--s4); }
++.dbar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--subtle); gap: 2px; }
++.dbar.empty { background: repeating-linear-gradient(90deg, var(--subtle) 0 8px, #EDF0F3 8px 16px); }
++.dbar i { display: block; height: 100%; width: var(--w); animation: bar-grow 0.9s var(--ease-out) both; transform-origin: left; }
++.dbar i.PASS { background: var(--pass); } .dbar i.REVIEW { background: var(--review); } .dbar i.REJECT { background: var(--reject); }
++.legend { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: 10px; }
++.legend li { display: grid; grid-template-columns: 12px 1fr auto 44px; align-items: center; gap: 10px; font-size: var(--fs-body); color: var(--text-2); }
++.legend b { font-family: var(--head); font-size: var(--fs-section); color: var(--text); text-align: right; }
++.legend .muted { font-size: 12.5px; text-align: right; }
++.swatch { width: 10px; height: 10px; border-radius: 3px; }
++.swatch.PASS { background: var(--pass); } .swatch.REVIEW { background: var(--review); } .swatch.REJECT { background: var(--reject); }
++.sys-list { list-style: none; margin: 0; padding: 0; display: grid; }
++.sys-list li { display: flex; justify-content: space-between; gap: var(--s3); padding: 9px 0; border-bottom: 1px solid var(--subtle); font-size: var(--fs-body); }
++.sys-list li:last-child { border-bottom: 0; }
++.sys-list span { color: var(--muted); }
++.sys-list b { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
++.sys-list b.good { color: var(--pass-text); } .sys-list b.mid { color: var(--review-text); } .sys-list b.bad { color: var(--reject-text); }
++.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
++.runs li { padding: var(--s3) 10px; border-radius: var(--r-md); display: grid; gap: var(--s2); transition: background var(--t-fast) var(--ease);
++  animation: rise var(--t-slow) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
++.runs li:hover { background: var(--subtle); }
++.run-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); min-width: 0; }
++.run-seed { font-weight: 500; font-size: var(--fs-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
++.run-meta { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
++.runs .dbar { height: 6px; }
++.chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
++
++/* ==========================================================================
++   PS2 Verifier
++   ========================================================================== */
++.tab-panel { animation: page-in var(--t-med) var(--ease-out) both; }
++.inspect-list { gap: 0; }
++.inspect-row { border: 0; border-bottom: 1px solid var(--subtle); border-radius: 0; background: transparent; padding: var(--s3) var(--s3) var(--s3) var(--s4); position: relative;
++  transition: background var(--t-fast) var(--ease); display: grid; gap: 6px; box-shadow: none; }
++.inspect-row:hover { background: var(--subtle); }
++.inspect-row.active { background: var(--elevated); box-shadow: none; border-color: var(--subtle); }
++.inspect-row.active::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--primary); animation: rail-mark var(--t-med) var(--ease-out); }
++.inspect-q { font-size: var(--fs-body); color: var(--text); }
++.inspect-meta { font-size: var(--fs-xs); color: var(--muted); }
++.inspect-detail { animation: page-in var(--t-med) var(--ease-out) both; }
++.detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s3); margin-bottom: var(--s2); }
++.findings { margin-top: var(--s4); }
++.finding-clean { display: flex; align-items: center; gap: var(--s2); padding: 10px var(--s3); border-radius: var(--r-md); background: var(--pass-soft); color: var(--pass-text); font-weight: 600; font-size: 13.5px; margin-bottom: 10px; }
++.supporting { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px dashed var(--border); }
++.claim-types { margin-bottom: 10px; }
++.verify-grid { display: grid; grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.15fr); gap: var(--s4); align-items: start; }
++.verify-input { position: sticky; top: calc(var(--appbar-h) + var(--s4)); }
++.verify-actions { display: flex; align-items: center; gap: var(--s3); margin: var(--s3) 0 var(--s1); }
++.examples { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--subtle); }
++.examples-label { display: block; font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--s2); }
++.result-meta { display: flex; flex-wrap: wrap; gap: var(--s4); font-size: 12.5px; color: var(--muted); margin: calc(var(--s1) * -1) 0 6px; }
+ .result-meta span { display: inline-flex; align-items: center; gap: 5px; }
+ .result-meta .ok { color: var(--pass-text); font-weight: 600; } .result-meta .bad { color: var(--reject-text); font-weight: 600; }
+-.analysing { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+-.inline-fold > summary { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 10px 0 6px; }
+-
+-/* ---- generate ----------------------------------------------------------- */
+-.gen-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 22px; align-items: start; }
+-.gen-side { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--subtle); }
+-.gen-side .spec-grid { grid-template-columns: 1fr; gap: 12px; }
+-.gen-side .form-actions { margin-top: 14px; }
+-.gen-side .form-actions .btn { width: 100%; justify-content: center; }
++.analysing { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: var(--fs-body); }
++.verdict-skeleton { margin-top: var(--s4); }
++.inline-fold > summary { font-size: var(--fs-meta); font-weight: 600; color: var(--text-2); margin: 10px 0 6px; }
++
++/* ==========================================================================
++   Generate
++   ========================================================================== */
++.gen-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: var(--s6); align-items: start; }
++.gen-side { padding: var(--s4); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--subtle); }
++.gen-side .spec-grid { grid-template-columns: 1fr; gap: var(--s3); }
++.gen-side .form-actions { margin-top: var(--s4); }
++.gen-side .form-actions .btn { width: 100%; }
+ .gen-main textarea#seed { min-height: 150px; font-size: 15px; line-height: 1.55; }
+-.demo-banner .inline-fold p { margin: 4px 0 0; font-size: 13px; }
++.demo-banner .inline-fold p { margin: 4px 0 0; font-size: var(--fs-meta); }
++.run-meta-line { margin: -4px 0 var(--s3); }
++.cand-head { align-items: flex-start; }
++.cand-title { font-size: var(--fs-section); margin-top: var(--s2); }
+ 
+-/* ---- attempt timeline --------------------------------------------------- */
++/* attempt timeline */
+ .timeline-wrap { margin: 10px 0 4px; }
+-.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; background: none; border: 0; }
+-.tl-node { display: inline-flex; align-items: center; gap: 4px; }
+-.tl-step { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); font-size: 12.5px; font-weight: 600; color: var(--text-2); cursor: pointer; transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
++.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); background: none; border: 0; }
++.tl-node { display: inline-flex; align-items: center; gap: var(--s1); }
++.tl-step { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--panel);
++  font-size: 12.5px; font-weight: 600; color: var(--text-2); cursor: pointer; transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), box-shadow var(--t-med) var(--ease); }
++.tl-step > span { white-space: nowrap; }
+ .tl-step:hover, .tl-step.open { border-color: var(--border-strong); background: var(--subtle); }
+ .tl-step.open { box-shadow: var(--ring); }
+ .tl-step.static { cursor: default; background: var(--elevated); border-color: var(--pass-border); }
+ .tl-action { font-weight: 500; color: var(--muted); }
+ .timeline .arrow { color: #CBD5E1; display: inline-flex; }
+-.tl-detail { margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--subtle); animation: fold-in var(--t-med) var(--ease-out); }
++.tl-detail { margin-top: var(--s2); padding: 10px var(--s3); border-radius: var(--r-md); border: 1px solid var(--border); background: var(--subtle); animation: fold-in var(--t-med) var(--ease-out); }
+ .tl-detail-head { font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+ 
+-/* ---- assessment --------------------------------------------------------- */
+-.check-strip { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--subtle); margin: 10px 0; }
++/* ==========================================================================
++   Assessment
++   ========================================================================== */
++.stat-row { gap: 0; border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; background: var(--panel); }
++.stat-row .stat { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: var(--s3) var(--s4); border-right: 1px solid var(--subtle); }
++.stat-row .stat:last-child { border-right: 0; }
++.stat-row .stat .k { font-size: var(--fs-label); letter-spacing: 0.07em; }
++.stat-row .stat .v { font-family: var(--head); font-size: 22px; }
++.stat-row .stat.PASS .v { color: var(--pass-text); } .stat-row .stat.REVIEW .v { color: var(--review-text); } .stat-row .stat.REJECT .v { color: var(--reject-text); }
++.assess-subtopics { margin: -4px 0 var(--s3); }
++.tag-list { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin: var(--s3) 0 0; padding: var(--s3) 0 0; border-top: 1px solid var(--subtle); font-size: var(--fs-meta); color: var(--text-2); }
++.tag-list .k { color: var(--muted); margin-right: 4px; }
++.check-strip { display: flex; align-items: flex-start; gap: 10px; padding: 10px var(--s3); border-radius: var(--r-md); border: 1px solid var(--border); background: var(--subtle); margin: var(--s3) 0; }
+ .check-strip > .icon { margin-top: 2px; flex: none; }
+-.check-strip .vreason { margin: 0; flex: 1; }
++.check-strip .vreason { margin: 0; flex: 1; color: inherit; }
+ .check-strip.pass { background: var(--pass-soft); border-color: var(--pass-border); color: var(--pass-text); }
+ .check-strip.reject { background: var(--reject-soft); border-color: var(--reject-border); color: var(--reject-text); }
+ .check-strip.review { background: var(--review-soft); border-color: var(--review-border); color: var(--review-text); }
+-.check-strip .vreason { color: inherit; }
+-.assess-q { animation: rise var(--t-slow) var(--ease-out) both; }
+-.results-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+-
+-/* ---- review ------------------------------------------------------------- */
+-.review-card { border: 1px solid var(--border); border-left: 3px solid var(--review); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; background: var(--panel); animation: rise var(--t-slow) var(--ease-out) both; transition: box-shadow var(--t-med) var(--ease); }
+-.review-card:hover { box-shadow: var(--shadow-hover); }
+-.review-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+-.review-id { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; }
+-.review-status { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+-.review-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 16px; margin-top: 14px; }
+-.review-machine { padding: 14px; border-radius: 10px; background: var(--subtle); border: 1px solid var(--border); }
+-.review-machine .mini-scores { margin-bottom: 12px; }
+-.review-human { padding: 14px; border-radius: 10px; border: 1px solid var(--pass-border); background: linear-gradient(180deg, var(--elevated), #fff 70%); align-self: start; position: sticky; top: calc(var(--appbar-h) + 16px); }
+-.review-human textarea { min-height: 76px; margin-bottom: 10px; }
+-.decide { display: flex; gap: 8px; flex-wrap: wrap; }
+-.decide .approve { flex: 1; justify-content: center; }
+-.confirm-row { display: inline-flex; gap: 6px; animation: pop-in var(--t-med) var(--ease-out); }
+-.state-ok { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--pass-text); }
+-
+-/* ---- bank --------------------------------------------------------------- */
+-.bank-filters { padding: 14px 16px; }
+-.bank-filter-row { display: grid; grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(130px, 1fr)) auto; gap: 10px; align-items: center; }
++.q-list { display: grid; gap: var(--s4); }
++.q-list > div > .cand { margin-bottom: 0; }
++.results-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; margin: var(--s8) 0 var(--s3); }
++.results-head h2 { margin: 0; font-size: var(--fs-section); }
++
++/* ==========================================================================
++   Review
++   ========================================================================== */
++.review-card { border-left: 3px solid var(--review); padding: var(--s5); margin-bottom: var(--s4); animation: rise var(--t-slow) var(--ease-out) both; }
++.review-head { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; align-items: center; }
++.review-status { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
++.review-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: var(--s4); margin-top: var(--s4); align-items: start; }
++.review-machine { padding: var(--s4); border-radius: var(--r-md); background: var(--subtle); border: 1px solid var(--border); }
++.review-machine .mini-scores { margin-bottom: var(--s3); }
++.review-human { padding: var(--s4); border-radius: var(--r-md); border: 1px solid var(--pass-border); background: linear-gradient(180deg, var(--elevated), #fff 70%); position: sticky; top: calc(var(--appbar-h) + var(--s4)); }
++.review-human textarea { min-height: 76px; margin-bottom: 10px; width: 100%; }
++.decide { display: flex; gap: var(--s2); flex-wrap: wrap; }
++.decide .approve { flex: 1; }
++
++/* ==========================================================================
++   Question Bank
++   ========================================================================== */
++.bank-filters { padding: var(--s4); }
++.bank-filter-row { display: grid; grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(130px, 1fr)) max-content; gap: 10px; align-items: center; }
+ .bank-more { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+ .bank-more.open { display: grid; animation: fold-in var(--t-med) var(--ease-out); }
+ .more-btn.on { background: var(--elevated); border-color: var(--pass-border); color: var(--primary-active); }
+-.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+-.fchip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 10px; border-radius: 999px; border: 1px solid var(--pass-border); background: var(--elevated); color: var(--primary-active); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background var(--t-fast) var(--ease); }
++.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: var(--s3); }
++.fchip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px 0 10px; border-radius: var(--r-sm); border: 1px solid var(--pass-border); background: var(--elevated);
++  color: var(--primary-active); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background var(--t-fast) var(--ease); animation: pop-in var(--t-med) var(--ease-out); }
+ .fchip:hover { background: var(--pass-soft); }
+-.bank-table .qmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; }
+-.status-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+-.bank-table tbody tr[data-testid="bank-row"] { cursor: default; }
++.bank-table thead th { font-size: var(--fs-label); letter-spacing: 0.07em; color: var(--muted); background: var(--subtle); height: 40px; padding-top: 0; padding-bottom: 0; }
++.bank-table tbody tr { transition: background var(--t-fast) var(--ease); }
++.bank-table tbody tr[data-testid="bank-row"]:hover { background: #FAFBFC; }
+ .bank-table tbody tr.open { background: var(--elevated); }
++.bank-table td { padding-top: var(--s4); padding-bottom: var(--s4); vertical-align: middle; }
++.bank-table .qmeta-plain { margin-top: 6px; }
++.bank-table .detail-row td { animation: fold-in var(--t-med) var(--ease-out); }
++.status-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
++.table-foot { padding: var(--s3) var(--s4); }
+ 
+-/* ---- reports charts ------------------------------------------------------ */
+-.insights { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-bottom: 16px; }
++/* ==========================================================================
++   Reports
++   ========================================================================== */
++.stat-cards { gap: var(--s4); }
++.stat-card { padding: var(--s4) var(--s5); align-items: center; }
++.stat-card-icon { width: 36px; height: 36px; border-radius: 10px; }
++.stat-card-value { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 2px; }
++.stat-card-value b { font-family: var(--head); font-size: var(--fs-kpi); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--text); }
++.stat-card-value b .num, .stat-card .stat-card-value b span { font-size: inherit; font-weight: inherit; color: var(--text); }
++.stat-card-value .mono { font-size: var(--fs-meta); color: var(--muted); font-weight: 600; }
++.stat-card-note { font-size: var(--fs-xs); color: var(--muted); }
++.report-head { align-items: center; gap: var(--s3); }
++.seed-text { font-size: var(--fs-xs); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; }
++.insights { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); margin-bottom: var(--s4); }
+ .insights .panel { margin-bottom: 0; }
+ .run-bars, .hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+ .run-bars li { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 28px; gap: 10px; align-items: center; animation: rise var(--t-slow) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@@ -444,54 +502,152 @@ details.custom-verify > summary { font-weight: 600; font-size: 15px; letter-spac
+ .rb-track { display: flex; height: 12px; width: var(--len); min-width: 6px; border-radius: 4px; overflow: hidden; gap: 1px; animation: bar-grow 0.8s var(--ease-out) both; transform-origin: left; }
+ .rb-track i { display: block; height: 100%; }
+ .rb-track i.PASS { background: var(--pass); } .rb-track i.REVIEW { background: var(--review); } .rb-track i.REJECT { background: var(--reject); }
+-.rb-n, .hb-n { font-size: 12px; color: var(--muted); text-align: right; }
++.rb-n, .hb-n { font-size: var(--fs-xs); color: var(--muted); text-align: right; }
+ .hbars li { display: grid; grid-template-columns: 130px minmax(0, 1fr) 28px; gap: 10px; align-items: center; text-transform: capitalize; }
+ .hb-track { height: 10px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+-.hb-track i { display: block; height: 100%; width: var(--w); border-radius: 999px; background: #94A3B8; animation: bar-grow 0.8s var(--ease-out) both; transform-origin: left; animation-delay: calc(var(--i, 0) * 50ms); }
++.hb-track i { display: block; height: 100%; width: var(--w); border-radius: 999px; background: var(--faint); animation: bar-grow 0.8s var(--ease-out) both; transform-origin: left; animation-delay: calc(var(--i, 0) * 50ms); }
+ .hb-track i.v-trustworthy { background: var(--pass); } .hb-track i.v-partially_reliable { background: #3B82F6; }
+ .hb-track i.v-misleading { background: var(--review); } .hb-track i.v-fabricated { background: var(--reject); }
+ .histo { position: relative; display: flex; align-items: flex-end; gap: 4px; height: 120px; padding-top: 6px; border-bottom: 1px solid var(--border); }
+ .hcol { flex: 1; height: var(--h); min-height: 2px; border-radius: 4px 4px 0 0; background: #CBD5E1; animation: col-grow 0.8s var(--ease-out) both; transform-origin: bottom; animation-delay: calc(var(--i, 0) * 30ms); }
+ .hcol.good { background: var(--pass); } .hcol.mid { background: var(--review); } .hcol.bad { background: var(--reject); opacity: 0.8; }
+ .histo-threshold { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--text); opacity: 0.35; }
+-.histo-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 4px 0 10px; }
++.histo-axis { display: flex; justify-content: space-between; font-size: var(--fs-label); color: var(--muted); margin: 4px 0 10px; }
++
++/* ==========================================================================
++   Motion
++   ========================================================================== */
++.page-enter { animation: page-in var(--t-slow) var(--ease-out) both; }
++.page-enter.dir-fwd { --dx: 10px; } .page-enter.dir-back { --dx: -10px; }
++.page-enter > * > .panel, .page-enter > * > section, .page-enter > * > .ov-grid, .page-enter > * > .report-list { animation: rise 0.45s var(--ease-out) both; }
++.page-enter > * > :nth-child(2) { animation-delay: 40ms; }
++.page-enter > * > :nth-child(3) { animation-delay: 80ms; }
++.page-enter > * > :nth-child(4) { animation-delay: 120ms; }
++.page-enter > * > :nth-child(n+5) { animation-delay: 160ms; }
++.kpi-row > .kpi { animation: rise 0.45s var(--ease-out) both; }
++.kpi-row > .kpi:nth-child(2) { animation-delay: 50ms; } .kpi-row > .kpi:nth-child(3) { animation-delay: 100ms; } .kpi-row > .kpi:nth-child(4) { animation-delay: 150ms; }
++.stagger-item { animation: rise 0.45s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
++.pulse, .live-dot { animation: live 1.8s var(--ease) infinite; }
++
++@keyframes page-in { from { opacity: 0; transform: translateX(var(--dx, 0)) translateY(4px); } to { opacity: 1; transform: none; } }
++@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
++@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+ @keyframes col-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
++@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
++@keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
++@keyframes toast-out { to { opacity: 0; transform: translateX(16px); } }
++@keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(-4px); } to { opacity: 1; transform: none; } }
++@keyframes fold-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
++@keyframes verdict-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
++@keyframes rail-mark { from { transform: scaleY(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
++@keyframes live { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
++@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
++@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
++@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
++@keyframes dialog-out { to { opacity: 0; transform: translateY(4px) scale(0.98); } }
++@keyframes progress-slide { from { left: -35%; } to { left: 100%; } }
++@keyframes shake-in { 0% { opacity: 0; transform: translateX(-4px); } 60% { opacity: 1; transform: translateX(2px); } 100% { transform: none; } }
+ 
+-/* ---- responsive (pass 2) -------------------------------------------------- */
++/* ==========================================================================
++   Responsive
++   ========================================================================== */
+ @media (max-width: 1279px) {
++  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  .ov-grid { grid-template-columns: minmax(0, 1fr); }
+   .insights { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+   .insights .chart-card:first-child { grid-column: 1 / -1; }
+   .bank-filter-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+   .bank-filter-row .search { grid-column: 1 / -1; }
+ }
+ @media (max-width: 1099px) {
++  :root { --gutter: 24px; }
+   .verify-grid, .gen-layout, .review-body { grid-template-columns: minmax(0, 1fr); }
+   .verify-input, .review-human { position: static; }
++  .stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
++  .stat-row .stat:nth-child(3n) { border-right: 0; }
++  .stat-row .stat:nth-child(n+4) { border-top: 1px solid var(--subtle); }
++}
++/* tablet: icon rail that expands as an overlay */
++@media (max-width: 1099px) and (min-width: 768px) {
++  .shell { grid-template-columns: var(--rail) minmax(0, 1fr); }
++  .appbar .nav-toggle { display: inline-grid; }
++  .rail { width: var(--rail); padding: var(--s3) 10px; overflow-x: hidden; transition: width var(--t-med) var(--ease-out), box-shadow var(--t-med) var(--ease); }
++  .rail-heading, .rail-label, .rail-count { opacity: 0; transition: opacity var(--t-fast) var(--ease); }
++  .rail:hover, .rail:focus-within, .shell.nav-open .rail { width: var(--sidebar); box-shadow: var(--shadow-overlay); }
++  .rail:hover .rail-heading, .rail:hover .rail-label, .rail:hover .rail-count,
++  .rail:focus-within .rail-heading, .rail:focus-within .rail-label, .rail:focus-within .rail-count,
++  .shell.nav-open .rail-heading, .shell.nav-open .rail-label, .shell.nav-open .rail-count { opacity: 1; }
+ }
++/* mobile: drawer */
+ @media (max-width: 767px) {
++  :root { --gutter: 16px; }
++  .shell { grid-template-columns: minmax(0, 1fr); }
++  .appbar .nav-toggle { display: inline-grid; }
++  .appbar-crumb { display: none; }
++  .rail { width: min(280px, 84vw); top: var(--appbar-h); transform: translateX(-100%); transition: transform var(--t-slow) var(--ease-out), box-shadow var(--t-slow) var(--ease); }
++  .shell.nav-open .rail { transform: none; width: min(280px, 84vw); box-shadow: var(--shadow-overlay); }
++  .shell.nav-open .scrim { inset: var(--appbar-h) 0 0 0; background: rgba(9, 13, 11, 0.42); animation: fade var(--t-med) var(--ease); }
++  .content { grid-column: 1; padding: var(--s5) var(--gutter) 80px; }
++  .page-head { padding-bottom: var(--s4); margin-bottom: var(--s5); }
++  .page-head h1 { font-size: 22px; }
++  .kpi-value { font-size: 26px; }
+   .insights { grid-template-columns: minmax(0, 1fr); }
+   .bank-more { grid-template-columns: minmax(0, 1fr); }
+   .run-bars li { grid-template-columns: minmax(0, 110px) minmax(0, 1fr) 24px; }
+   .hbars li { grid-template-columns: 110px minmax(0, 1fr) 24px; }
+   .vh-verdict { font-size: 22px; }
+   .page-actions .segmented { width: 100%; }
++  .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  .stat-row .stat { border-right: 1px solid var(--subtle) !important; border-top: 1px solid var(--subtle); }
++  .stat-row .stat:nth-child(2n) { border-right: 0 !important; }
++  .stat-row .stat:nth-child(-n+2) { border-top: 0; }
++  .btn, button.primary, button.ghost, input:not([type="checkbox"]):not([type="radio"]), select { height: var(--h-touch); min-height: var(--h-touch); }
++  .btn.sm { height: 36px; min-height: 36px; }
++  .tech-details div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
++  .g-dialog { padding: var(--s5); }
+ }
+-@media (prefers-reduced-motion: reduce) {
+-  .rb-track, .hb-track i, .hcol { transform: none; }
++@media (max-width: 479px) {
++  .kpi-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
++  .kpi { padding: var(--s3) 14px; }
++  .brand-name { font-size: 15px; }
++  .tl-step { flex-wrap: wrap; height: auto; padding: 6px 10px; }
+ }
+-/* CountUp renders a <span class="num"> inside the big number: it must inherit, not take the small-label size. */
+-.stat-card-value b .num, .stat-card .stat-card-value b span { font-size: inherit; font-weight: inherit; color: var(--text); }
+ 
+-/* New bank metadata uses chips: drop the old dot separators between spans. */
+-.bank-table .qmeta span + span::before { content: none; }
+-
+-/* ---- accessibility: WCAG AA contrast (same palette, darker shades of the existing tokens) ---- */
+-:root { --muted: #566479; --dim: #566479; }
+-textarea::placeholder, input::placeholder { color: #6B7A8F; }
+-.tip-btn { color: #6B7A8F; }
+-.btn.primary, button.primary { background: var(--primary-hover); border-color: var(--primary-hover); }
+-.btn.primary:hover:not(:disabled), button.primary:hover:not(:disabled) { background: var(--primary-active); border-color: var(--primary-active); }
+-.btn.primary:active:not(:disabled), button.primary:active:not(:disabled) { background: #14532D; }
++/* reduced motion: no movement, final states immediately */
++@media (prefers-reduced-motion: reduce) {
++  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
++  .dbar i, .rb-track, .hb-track i, .hcol { transform: none; }
++  .g-progress.indeterminate i { animation: none; width: 100%; opacity: 0.4; }
++}
+ 
+-.tl-step > span { white-space: nowrap; }
+-@media (max-width: 479px) { .tl-step { flex-wrap: wrap; } }
++/* ---- QA fixes (1440 px pass) ------------------------------------------- */
++.segmented button { white-space: nowrap; }
++.reports-filters .segmented { grid-column: 1 / -1; justify-self: start; }
++.stat-card { align-items: flex-start; }
++.status-pill { text-transform: none; }
++.status-pill.completed, .status-pill.running, .status-pill.queued, .status-pill.failed, .status-pill.cancelled { text-transform: capitalize; }
++/* plain <details> folds without an icon of their own get one chevron (no native marker) */
++details.inline-fold > summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
++details.inline-fold > summary::-webkit-details-marker { display: none; }
++details.inline-fold:not(:has(> summary .icon)) > summary::before {
++  content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
++  transform: rotate(-45deg); transition: transform var(--t-med) var(--ease); margin-left: 2px;
++}
++details.inline-fold[open]:not(:has(> summary .icon)) > summary::before { transform: rotate(45deg); }
++details.inline-fold > summary:hover { color: var(--text); }
++.stepper, .toggle { height: var(--h-md); min-height: var(--h-md); border-radius: var(--r-sm); }
++.stepper button { height: 100%; }
++.field > .hint, .field > .g-meta, .field > .cand-chips { display: block; margin-top: 6px; }
++@media (max-width: 767px) { .stepper, .toggle { height: var(--h-touch); min-height: var(--h-touch); } }
++.filter-bar select, .with-icon select, .filter-bar .search input, .bank-filters select, .bank-filters .search input, .filters select { height: var(--h-md); min-height: var(--h-md); }
++@media (max-width: 767px) {
++  .filter-bar select, .with-icon select, .filter-bar .search input, .bank-filters select, .bank-filters .search input, .filters select { height: var(--h-touch); min-height: var(--h-touch); }
++}
++@media (max-width: 767px) {
++  .g-meta { gap: 2px 14px; }
++  .g-meta > span + span::before { content: none; }
++}
++@media (max-width: 900px) {
++  .table-card { border: 0; background: transparent; box-shadow: none; padding: 0; }
++  .table-card .table-wrap { border: 0; }
++}
+diff --git a/frontend/src/pages/Assessment.jsx b/frontend/src/pages/Assessment.jsx
+index e208da5..2431b98 100644
+--- a/frontend/src/pages/Assessment.jsx
++++ b/frontend/src/pages/Assessment.jsx
+@@ -1,6 +1,8 @@
+ import { useCallback, useEffect, useRef, useState } from 'react';
+ import { api } from '../api.js';
+ import Icon from '../components/Icon.jsx';
++import { useFlip } from '../components/Motion.jsx';
++import { Difficulty, Meta, Segmented } from '../components/UI.jsx';
+ import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
+ import { AreaSelect } from '../components/TaxonomyFilters.jsx';
+ import { useToast } from '../components/Toast.jsx';
+@@ -267,16 +269,8 @@ function AssessmentSummary({ a, taxonomy, source }) {
+         <h2><Icon name="assessment" />Assessment summary{source === 'saved' && <span className="hint">· saved</span>}</h2>
+         <ExportLinks id={a.assessment_id} />
+       </div>
+-      <p className="seed-line">
+-        <span className="k">Topic</span>{req.topic || '—'}
+-        {req.domain && <span className="k sep">{areaLabel(taxonomy, req.domain)}</span>}
+-        <span className="k mono">{a.assessment_id}</span>
+-      </p>
+-      {req.subtopics?.length > 0 && (
+-        <div className="cand-chips assess-subtopics" aria-label="Subtopics">
+-          {req.subtopics.map((t) => <span key={t} className="chip-static">{t}</span>)}
+-        </div>
+-      )}
++      <p className="seed-line"><span className="k">Topic</span>{req.topic || '—'}<span className="sr-only"> · assessment {a.assessment_id}</span></p>
++      <Meta className="assess-subtopics" items={[req.domain && areaLabel(taxonomy, req.domain), ...(req.subtopics || [])]} />
+       <div className="stat-row">
+         <div className="stat"><span className="k">Requested</span><span className="v">{requested ?? '—'}</span></div>
+         <div className="stat" data-testid="stat-generated"><span className="k">Generated</span><span className="v">{generated}<small> / {requested ?? '—'}</small></span></div>
+@@ -338,9 +332,8 @@ function QuestionCard({ q, n, taxonomy }) {
+     <article className="cand assess-q" data-testid="assessment-question">
+       <div className="cand-head">
+         <div className="cand-chips">
+-          <span className="qid mono">Q{n}</span>
+-          <span className={`difficulty ${q.difficulty}`}>{q.difficulty}</span>
+-          <span className="chip-static">{TYPE_LABEL[q.question_type] || sentence(q.question_type)}</span>
++          <span className="q-num">Q{n}</span>
++          <Meta items={[<Difficulty value={q.difficulty} />, TYPE_LABEL[q.question_type] || sentence(q.question_type)]} />
+         </div>
+         <span className={`vstatus ${view.tone}`} data-testid="answer-check" data-status={view.status}>
+           <Icon name={view.icon} size={14} />Answer {view.label.toLowerCase()}
+@@ -363,12 +356,12 @@ function QuestionCard({ q, n, taxonomy }) {
+         </>
+       )}
+ 
+-      <ul className="cand-chips assess-tags" aria-label="Metadata tags">
+-        <li className="chip-static"><span className="k">Topic</span> {tags.topic || '—'}</li>
+-        <li className="chip-static"><span className="k">Subtopic</span> {tags.subtopic || '—'}</li>
+-        <li className="chip-static"><span className="k">Difficulty</span> {tags.difficulty || q.difficulty || '—'}</li>
+-        <li className="chip-static"><span className="k">Type</span> {TYPE_LABEL[tags.question_type] || tags.question_type || '—'}</li>
+-        <li className="chip-static"><span className="k">Domain</span> {tags.domain ? areaLabel(taxonomy, tags.domain) : '—'}</li>
++      <ul className="tag-list" aria-label="Metadata tags">
++        <li><span className="k">Topic</span> {tags.topic || '—'}</li>
++        <li><span className="k">Subtopic</span> {tags.subtopic || '—'}</li>
++        <li><span className="k">Difficulty</span> {tags.difficulty || q.difficulty || '—'}</li>
++        <li><span className="k">Type</span> {TYPE_LABEL[tags.question_type] || tags.question_type || '—'}</li>
++        <li><span className="k">Domain</span> {tags.domain ? areaLabel(taxonomy, tags.domain) : '—'}</li>
+       </ul>
+ 
+       <div className={`check-strip ${view.tone}`}>
+@@ -397,6 +390,8 @@ const CHECK_FILTERS = [['', 'All'], ['verified', 'Verified'], ['unverifiable', '
+ function AssessmentResult({ a, taxonomy, source }) {
+   const questions = a.questions || [];
+   const [show, setShow] = useState('');
++  const listRef = useRef(null);
++  useFlip(listRef, [show, questions.length]);
+   const statusOf = (q) => answerCheckView(q.answer_check).status;
+   const countOf = (s) => (s ? questions.filter((q) => statusOf(q) === s).length : questions.length);
+   const visible = questions.map((q, i) => ({ q, n: i + 1 })).filter(({ q }) => !show || statusOf(q) === show);
+@@ -406,17 +401,14 @@ function AssessmentResult({ a, taxonomy, source }) {
+       <div className="results-head">
+         <h2>Questions <span className="hint">({questions.length})</span></h2>
+         {questions.length > 1 && (
+-          <div className="segmented" role="group" aria-label="Filter questions by answer check">
+-            {CHECK_FILTERS.filter(([s]) => !s || countOf(s) > 0).map(([s, label]) => (
+-              <button key={label} className={show === s ? 'active' : ''} aria-pressed={show === s} onClick={() => setShow(s)}>
+-                {label} <span className="seg-count">{countOf(s)}</span>
+-              </button>
+-            ))}
+-          </div>
++          <Segmented label="Filter questions by answer check" value={show} onChange={setShow}
++            items={CHECK_FILTERS.filter(([s]) => !s || countOf(s) > 0).map(([s, label]) => [s, <>{label} <span className="seg-count">{countOf(s)}</span></>])} />
+         )}
+       </div>
+       {questions.length ? (
+-        visible.map(({ q, n }) => <QuestionCard key={q.id || n} q={q} n={n} taxonomy={taxonomy} />)
++        <div className="q-list" ref={listRef}>
++          {visible.map(({ q, n }) => <div data-flip={q.id || n} key={q.id || n}><QuestionCard q={q} n={n} taxonomy={taxonomy} /></div>)}
++        </div>
+       ) : (
+         <StateBlock title="No questions were generated">See the shortfall above for the reasons the backend gave.</StateBlock>
+       )}
+@@ -449,7 +441,7 @@ function PreviousAssessments({ state, onOpen, onReload, openId, opening }) {
+             <tbody>
+               {list.map((x) => (
+                 <tr key={x.assessment_id} data-testid="history-row" className={openId === x.assessment_id ? 'open' : undefined}>
+-                  <td><div className="qtitle">{x.topic || '—'}</div><div className="qid mono">{x.assessment_id}</div></td>
++                  <td><div className="qtitle">{x.topic || '—'}</div></td>
+                   <td>{when(x.created_at)}</td>
+                   <td>{x.total ?? '—'}</td>
+                   <td>{countsLine(x.by_difficulty, LEVEL_LABEL)}</td>
+@@ -619,7 +611,7 @@ export default function AssessmentPage() {
+               onChange={(e) => set({ subtopics: e.target.value })} aria-describedby="as-subtopics-preview" />
+             <div id="as-subtopics-preview" className="cand-chips assess-subtopics" aria-live="polite">
+               {subtopics.length
+-                ? subtopics.map((t) => <span key={t} className="chip-static" data-testid="subtopic-chip">{t}</span>)
++                ? <span className="g-meta">{subtopics.map((t) => <span key={t} data-testid="subtopic-chip">{t}</span>)}</span>
+                 : <span className="hint">No subtopics: questions cover the topic as a whole.</span>}
+             </div>
+           </div>
+diff --git a/frontend/src/pages/Bank.jsx b/frontend/src/pages/Bank.jsx
+index faf3df6..f871cf7 100644
+--- a/frontend/src/pages/Bank.jsx
++++ b/frontend/src/pages/Bank.jsx
+@@ -3,6 +3,8 @@ import { api } from '../api.js';
+ import { DecisionBadge } from '../components/CandidateCard.jsx';
+ import { bankVerification } from '../verification.js';
+ import Icon from '../components/Icon.jsx';
++import { useFlip } from '../components/Motion.jsx';
++import { Difficulty, Meta } from '../components/UI.jsx';
+ import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
+ import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
+ import { areaLabel, areaOf, matchesFilters, useAppData } from '../state/AppData.jsx';
+@@ -48,6 +50,7 @@ export default function BankPage({ onGenerate }) {
+   const [page, setPage] = useState(1);
+   const [expanded, setExpanded] = useState(null);
+   const [more, setMore] = useState(false);   // secondary filters shown
++  const bodyRef = useRef(null);
+ 
+   const load = useCallback(() => {
+     setError(null);
+@@ -75,6 +78,7 @@ export default function BankPage({ onGenerate }) {
+   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+   const current = Math.min(page, pages);
+   const shown = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
++  useFlip(bodyRef, [shown.map((x) => x.id).join('|'), expanded]);
+   const filtered = needle || tf.area || tf.difficulty || Object.values(f).some(Boolean);
+   const clear = () => { setQ(''); setTf({ area: '', difficulty: '' }); setF({ strategy: '', method: '', status: '', decision: '' }); };
+ 
+@@ -151,24 +155,20 @@ export default function BankPage({ onGenerate }) {
+                   <th scope="col">Status</th><th scope="col"><span className="sr-only">Details</span></th>
+                 </tr>
+               </thead>
+-              <tbody>
++              <tbody ref={bodyRef}>
+                 {shown.map((x, i) => {
+                   const n = (current - 1) * PAGE_SIZE + i + 1;
+                   const isOpen = expanded === x.id;
+                   const verified = bankVerification(x);
+                   return (
+                     <Fragment key={x.id}>
+-                      <tr data-testid="bank-row" className={isOpen ? 'open' : ''}>
++                      <tr data-testid="bank-row" data-flip={x.id} className={isOpen ? 'open' : ''}>
+                         <td className="num mono col-num">{String(n).padStart(2, '0')}</td>
+                         <td className="qcell">
+                           <div className="qtitle">{x.question}</div>
+-                          <div className="qmeta">
+-                            <span className="chip-static">{areaLabel(taxonomy, areaOf(x))}</span>
+-                            <span className={`difficulty ${x.difficulty}`}>{cap(x.difficulty)}</span>
+-                            {x.variation_strategy && <span className="chip-static">{cap(words(x.variation_strategy))}{x.solution_method ? ` · ${words(x.solution_method)}` : ''}</span>}
+-                            <span className="qid mono">{x.id}</span>
+-                            <span className="muted">{x.attempts > 1 ? `${x.attempts} attempts` : 'first attempt'}{x.created_at ? ` · ${new Date(x.created_at).toLocaleDateString()}` : ''}</span>
+-                          </div>
++                          <Meta className="qmeta-plain" items={[areaLabel(taxonomy, areaOf(x)), <Difficulty value={x.difficulty} />,
++                            x.variation_strategy && cap(words(x.variation_strategy)), x.solution_method && `${words(x.solution_method)} method`,
++                            x.attempts > 1 ? `${x.attempts} attempts` : 'first attempt', x.created_at && new Date(x.created_at).toLocaleDateString()]} />
+                         </td>
+                         <td className="rel" data-label="Reliability">
+                           {typeof x.reliability_score === 'number' ? (
+@@ -204,7 +204,7 @@ export default function BankPage({ onGenerate }) {
+                                 <p>{x.question}</p>
+                                 {x.seed_question && (<><span className="eyebrow">Seed</span><p className="sub">{x.seed_question}</p></>)}
+                                 <span className="eyebrow">Validation</span>
+-                                <p className="sub">{x.validation_status || '—'} · topic {x.topic || '—'} · {x.question_type || '—'}{x.job_id ? ` · ${x.job_id}` : ''}</p>
++                                <p className="sub">{x.validation_status || '—'} · topic {x.topic || '—'} · {x.question_type || '—'}</p>
+                               </div>
+                               <div>
+                                 <span className="eyebrow">Answer key</span>
+diff --git a/frontend/src/pages/Dashboard.jsx b/frontend/src/pages/Dashboard.jsx
+index 7ad65f0..04c5a5f 100644
+--- a/frontend/src/pages/Dashboard.jsx
++++ b/frontend/src/pages/Dashboard.jsx
+@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
+ import { api } from '../api.js';
+ import Icon from '../components/Icon.jsx';
+ import { CountUp } from '../components/Motion.jsx';
++import { Meta } from '../components/UI.jsx';
+ import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
+ import { useAppData } from '../state/AppData.jsx';
+ 
+@@ -12,14 +13,17 @@ const DECISIONS = [
+ ];
+ const TYPE_LABEL = { mcq: 'MCQ', fill_in_blank: 'Fill-in', coding: 'Coding', descriptive: 'Descriptive' };
+ 
+-function Kpi({ icon, label, value, decimals, suffix, tone = '', hint }) {
+-  return (
+-    <div className={`kpi ${tone}`}>
+-      <div className="kpi-label"><Icon name={icon} size={15} />{label}</div>
++function Kpi({ icon, label, value, decimals, suffix, tone = '', hint, onOpen }) {
++  const body = (
++    <>
++      <div className="kpi-label"><Icon name={icon} size={15} />{label}{onOpen && <Icon name="chevron-right" size={14} className="kpi-go" />}</div>
+       <div className="kpi-value">{value === undefined ? <Skeleton lines={1} /> : <CountUp value={value} decimals={decimals} suffix={suffix} />}</div>
+       {hint && <div className="kpi-hint">{hint}</div>}
+-    </div>
++    </>
+   );
++  return onOpen
++    ? <button type="button" className={`kpi kpi-link ${tone}`} onClick={onOpen} aria-label={`${label}: open`}>{body}</button>
++    : <div className={`kpi ${tone}`}>{body}</div>;
+ }
+ 
+ /** A stacked bar of real decision counts; segment widths animate in. */
+@@ -68,9 +72,9 @@ export default function OverviewPage({ go }) {
+       </PageHeader>
+ 
+       <section className="kpi-row" aria-label="Key figures">
+-        <Kpi icon="bank" label="Question bank" value={storage?.accepted_questions} hint="accepted questions" />
+-        <Kpi icon="review" label="Awaiting review" value={storage?.review_queue} tone={storage?.review_queue ? 'attn' : ''} hint="need a human decision" />
+-        <Kpi icon="reports" label="Decisions recorded" value={stats ? stats.total : undefined} hint="stored validation reports" />
++        <Kpi icon="bank" label="Question bank" value={storage?.accepted_questions} hint="accepted questions" onOpen={() => go('bank')} />
++        <Kpi icon="review" label="Awaiting review" value={storage?.review_queue} tone={storage?.review_queue ? 'attn' : ''} hint="need a human decision" onOpen={() => go('review')} />
++        <Kpi icon="reports" label="Decisions recorded" value={stats ? stats.total : undefined} hint="stored validation reports" onOpen={() => go('reports')} />
+         <Kpi icon="check-circle" label="Pass rate" value={passRate} decimals={1} suffix="%" tone="good" hint="accepted without review" />
+       </section>
+ 
+@@ -141,12 +145,7 @@ export default function OverviewPage({ go }) {
+                     <span className="run-seed">{a.topic || 'Assessment'}</span>
+                     <span className="run-meta mono">{timeAgo(a.created_at)}</span>
+                   </div>
+-                  <div className="chips-row">
+-                    <span className="chip-static">{a.total ?? 0} questions</span>
+-                    {Object.entries(a.by_type || {}).filter(([, n]) => n).map(([t, n]) => (
+-                      <span className="chip-static" key={t}>{TYPE_LABEL[t] || t} · {n}</span>
+-                    ))}
+-                  </div>
++                  <Meta items={[`${a.total ?? 0} questions`, ...Object.entries(a.by_type || {}).filter(([, n]) => n).map(([t, n]) => `${n} ${TYPE_LABEL[t] || t}`)]} />
+                 </li>
+               ))}
+             </ul>
+diff --git a/frontend/src/pages/Generate.jsx b/frontend/src/pages/Generate.jsx
+index ea6bb76..c08a8ca 100644
+--- a/frontend/src/pages/Generate.jsx
++++ b/frontend/src/pages/Generate.jsx
+@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
+ import { api } from '../api.js';
+ import CandidateCard from '../components/CandidateCard.jsx';
+ import Icon from '../components/Icon.jsx';
++import { Meta, ProgressBar, Segmented } from '../components/UI.jsx';
+ import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
+ import PipelineProgress from '../components/PipelineProgress.jsx';
+ import { AreaSelect, DifficultySelect } from '../components/TaxonomyFilters.jsx';
+@@ -57,9 +58,9 @@ function RunSummary({ job, taxonomy }) {
+       </div>
+       <p className="seed-line">
+         <span className="k">Seed</span>{job.seed_metadata?.raw_seed || job.seed || 'Write a function to reverse a singly linked list.'}
+-        <span className="k sep">{areaLabel(taxonomy, job.subject_area || job.domain)}</span>
+-        <span className="k mono">{job.job_id}</span>
+       </p>
++      <Meta className="run-meta-line" items={[areaLabel(taxonomy, job.subject_area || job.domain), `${job.requested_count} requested`]} />
++      {jobRunningNow(job) && <ProgressBar value={job.requested_count ? job.generated_count / job.requested_count : 0} label="Generation progress" />}
+       <div className="stat-row">
+         <div className="stat"><span className="k">Generated</span><span className="v">{job.generated_count}<small> / {job.requested_count}</small></span></div>
+         <div className="stat PASS"><span className="k">Pass</span><span className="v">{job.accepted_count}</span></div>
+@@ -110,6 +111,8 @@ function RunSummary({ job, taxonomy }) {
+ 
+ const DECISION_RANK = { PASS: 0, REVIEW: 1, REJECT: 2 };
+ 
++const jobRunningNow = (job) => job.status === 'running' || job.status === 'queued';
++
+ export default function GeneratePage({ onOpenBank, onOpenReview }) {
+   const { health, taxonomy, job, jobRunning, jobError, startJob, startDemoJob, cancelJob } = useAppData();
+   const toast = useToast();
+@@ -182,10 +185,8 @@ export default function GeneratePage({ onOpenBank, onOpenReview }) {
+   return (
+     <>
+       <PageHeader eyebrow="PS8 · Generation" title="Generate" description="Turn one seed question into verified variations.">
+-        <div className="segmented" role="group" aria-label="Run mode">
+-          <button className={mode === 'normal' ? 'active' : ''} aria-pressed={mode === 'normal'} disabled={busy} onClick={() => setMode('normal')}>Normal</button>
+-          <button className={`demo ${mode === 'demo' ? 'active' : ''}`} aria-pressed={mode === 'demo'} disabled={busy} onClick={() => setMode('demo')}>Demo scenario</button>
+-        </div>
++        <Segmented label="Run mode" value={mode} onChange={setMode} disabled={busy}
++          items={[['normal', 'Normal'], ['demo', 'Demo scenario', 'demo']]} />
+       </PageHeader>
+ 
+       <section className="panel" aria-labelledby="spec-title">
+diff --git a/frontend/src/pages/Reports.jsx b/frontend/src/pages/Reports.jsx
+index ddcbdda..7750524 100644
+--- a/frontend/src/pages/Reports.jsx
++++ b/frontend/src/pages/Reports.jsx
+@@ -3,7 +3,7 @@ import { api } from '../api.js';
+ import { AttemptTimeline, DecisionBadge, EvidenceTable, RegenerationDetail } from '../components/CandidateCard.jsx';
+ import Icon from '../components/Icon.jsx';
+ import { CountUp } from '../components/Motion.jsx';
+-import { Tip } from '../components/UI.jsx';
++import { Difficulty, Meta, Segmented, Tip } from '../components/UI.jsx';
+ import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
+ import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
+ import ValidationReport, { GateGrid, VerificationPanel, gateChecks } from '../components/ValidationReport.jsx';
+@@ -44,22 +44,16 @@ function ReportCard({ r, taxonomy }) {
+       <header className="report-head">
+         <div className="report-id">
+           <DecisionBadge decision={r.decision} />
+-          <span className="mono qid">#{r.candidate_id}</span>
+           <span className="when"><Icon name="clock" size={14} /><time dateTime={r.created_at} title={r.created_at ? new Date(r.created_at).toLocaleString() : ''}>{timeAgo(r.created_at)}</time></span>
+         </div>
+-        <span className="seed-chip mono" title={r.seed_question || 'seed not recorded for this report'}>
++        <span className="seed-text" title={r.seed_question || 'seed not recorded for this report'}>
+           Seed: {r.seed_question ? short(r.seed_question) : 'not recorded'}
+         </span>
+       </header>
+       <div className="report-body">
+         <p className="report-q">{r.question}</p>
+-        <div className="cand-chips">
+-          {areaOf(r) && <span className="chip-static">{areaLabel(taxonomy, areaOf(r))}</span>}
+-          {r.difficulty && <span className={`difficulty ${r.difficulty}`}>{r.difficulty}</span>}
+-          {r.variation_strategy && <span className="chip-static">{r.variation_strategy}</span>}
+-          {r.solution_method && <span className="chip-static">method: {r.solution_method}</span>}
+-          {r.job_id && <span className="chip-static mono" title="generation run">{r.job_id}</span>}
+-        </div>
++        <Meta items={[areaOf(r) && areaLabel(taxonomy, areaOf(r)), <Difficulty value={r.difficulty} />,
++          r.variation_strategy, r.solution_method && `${r.solution_method} method`]} />
+ 
+         {r.decision !== 'PASS' && reasons.length > 0 && (
+           <div className={`reason-box ${r.decision}`}>
+@@ -232,16 +226,11 @@ export default function ReportsPage({ onGenerate }) {
+         ))}
+       </section>
+ 
+-      {!error && data && <Insights reports={scoped} stats={stats} />}
++      {!error && data && <Insights key={`${run}|${since}|${tf.area}|${tf.difficulty}|${needle}`} reports={scoped} stats={stats} />}
+ 
+       <section className="panel filter-bar reports-filters" aria-label="Filters">
+-        <div className="segmented tabs" role="group" aria-label="Decision">
+-          {[['', 'All'], ['PASS', 'Pass'], ['REVIEW', 'Review'], ['REJECT', 'Reject']].map(([d, label]) => (
+-            <button key={label} className={decision === d ? 'active' : ''} aria-pressed={decision === d} onClick={() => setDecision(d)}>
+-              {label} ({tabCount(d)})
+-            </button>
+-          ))}
+-        </div>
++        <Segmented className="tabs" label="Decision" value={decision} onChange={setDecision}
++          items={[['', 'All'], ['PASS', 'Pass'], ['REVIEW', 'Review'], ['REJECT', 'Reject']].map(([d, label]) => [d, `${label} (${tabCount(d)})`])} />
+         <div className="with-icon">
+           <Icon name="layers" size={16} />
+           <label htmlFor="rep-run" className="sr-only">Run</label>
+diff --git a/frontend/src/pages/Review.jsx b/frontend/src/pages/Review.jsx
+index 385108f..00e43d6 100644
+--- a/frontend/src/pages/Review.jsx
++++ b/frontend/src/pages/Review.jsx
+@@ -1,9 +1,10 @@
+-import { useCallback, useEffect, useState } from 'react';
++import { useCallback, useEffect, useRef, useState } from 'react';
+ import { api } from '../api.js';
+ import { AttemptTimeline, EvidenceTable, RegenerationDetail } from '../components/CandidateCard.jsx';
+ import FlaggedSpans from '../components/FlaggedSpans.jsx';
+ import Icon from '../components/Icon.jsx';
+-import { Disclosure } from '../components/UI.jsx';
++import { animateOut } from '../components/Motion.jsx';
++import { Dialog, Difficulty, Disclosure, Meta } from '../components/UI.jsx';
+ import PageHeader, { Skeleton } from '../components/PageHeader.jsx';
+ import ScoreBar from '../components/ScoreBar.jsx';
+ import { useToast } from '../components/Toast.jsx';
+@@ -22,7 +23,8 @@ export default function ReviewPage() {
+   const [notes, setNotes] = useState({});
+   const [busy, setBusy] = useState(null);
+   const [message, setMessage] = useState(null);
+-  const [confirm, setConfirm] = useState(null);   // item id awaiting a second click on Reject
++  const [confirm, setConfirm] = useState(null);   // item whose rejection awaits confirmation in the dialog
++  const cards = useRef({});
+ 
+   const load = useCallback(() => {
+     setError(null);
+@@ -36,6 +38,7 @@ export default function ReviewPage() {
+     setMessage(null);
+     try {
+       await (action === 'approve' ? api.approveReview : api.rejectReview)(item.id, notes[item.id]);
++      await animateOut(cards.current[item.id]);
+       setMessage(action === 'approve'
+         ? `Approved — "${item.question.slice(0, 70)}…" moved to the Question Bank.`
+         : `Rejected — "${item.question.slice(0, 70)}…" removed from the queue.`);
+@@ -81,16 +84,11 @@ export default function ReviewPage() {
+           const reasons = [...(item.review_reasons || []), ...(item.structural_reasons || [])];
+           const hasPs2 = typeof item.reliability_score === 'number';
+           return (
+-          <article className="review-card" key={item.id} data-testid="review-item">
++          <article className="review-card" key={item.id} data-testid="review-item" ref={(el) => { cards.current[item.id] = el; }}>
+             <header className="review-head">
+-              <div className="review-id">
+-                <span className="mono strong">{item.id}</span>
+-                <span className="muted">{(item.attempts ?? 1) > 1 ? `${item.attempts} attempts` : 'first attempt'}</span>
+-                <span className="chip-static">{areaLabel(taxonomy, areaOf(item))}</span>
+-                {item.difficulty && <span className={`difficulty ${item.difficulty}`}>{item.difficulty}</span>}
+-                <span className="chip-static">{item.strategy_label || item.variation_strategy}</span>
+-                {item.solution_method && <span className="chip-static">method: {item.solution_method}</span>}
+-              </div>
++              <Meta className="review-id" items={[areaLabel(taxonomy, areaOf(item)), <Difficulty value={item.difficulty} />,
++                item.strategy_label || item.variation_strategy, item.solution_method && `${item.solution_method} method`,
++                (item.attempts ?? 1) > 1 ? `${item.attempts} attempts` : 'first attempt']} />
+               <div className="review-status" aria-label="Verification status">
+                 <span className={`vstatus ${ans.tone}`} title={ans.summary}>Answer: {ans.label}</span>
+                 {hasPs2 && <span className={`verdict ${item.verdict}`}>{item.verdict?.replace(/_/g, ' ')}</span>}
+@@ -138,14 +136,7 @@ export default function ReviewPage() {
+                   <button className="btn primary approve" disabled={busy === item.id} onClick={() => act(item, 'approve')}>
+                     <Icon name="check" size={15} />Approve → bank
+                   </button>
+-                  {confirm === item.id ? (
+-                    <span className="confirm-row" role="group" aria-label="Confirm rejection">
+-                      <button className="btn danger" disabled={busy === item.id} onClick={() => { setConfirm(null); act(item, 'reject'); }}>Confirm reject</button>
+-                      <button className="btn ghost" onClick={() => setConfirm(null)}>Cancel</button>
+-                    </span>
+-                  ) : (
+-                    <button className="btn ghost reject" disabled={busy === item.id} onClick={() => setConfirm(item.id)}>Reject</button>
+-                  )}
++                  <button className="btn ghost reject" disabled={busy === item.id} onClick={() => setConfirm(item)}>Reject</button>
+                 </div>
+                 <p className="muted small">Approving keeps the machine decision and answer status on record.</p>
+               </section>
+@@ -155,6 +146,21 @@ export default function ReviewPage() {
+         })
+       )}
+     </div>
++    <Dialog open={!!confirm} title="Reject this question?" tone="danger" onClose={() => setConfirm(null)}
++      actions={<>
++        <button className="btn ghost" onClick={() => setConfirm(null)}>Cancel</button>
++        <button className="btn danger" disabled={busy === confirm?.id} onClick={() => { const it = confirm; setConfirm(null); act(it, 'reject'); }}>Reject question</button>
++      </>}>
++      <p>It leaves the queue and is recorded as rejected. It will not enter the question bank.</p>
++      {confirm && (
++        <>
++          <p className="dialog-quote">{confirm.question?.slice(0, 180)}{confirm.question?.length > 180 ? '…' : ''}</p>
++          <label htmlFor="reject-note">Reason (optional)</label>
++          <textarea id="reject-note" value={notes[confirm.id] || ''} onChange={(e) => setNotes({ ...notes, [confirm.id]: e.target.value })}
++            placeholder="Why is it rejected?" />
++        </>
++      )}
++    </Dialog>
+     </>
+   );
+ }
+diff --git a/frontend/src/pages/Verifier.jsx b/frontend/src/pages/Verifier.jsx
+index 61c85e6..0c5031c 100644
+--- a/frontend/src/pages/Verifier.jsx
++++ b/frontend/src/pages/Verifier.jsx
+@@ -4,8 +4,8 @@ import { EvidenceTable } from '../components/CandidateCard.jsx';
+ import FlaggedSpans from '../components/FlaggedSpans.jsx';
+ import HighlightedText from '../components/HighlightedText.jsx';
+ import Icon from '../components/Icon.jsx';
+-import PageHeader, { StateBlock } from '../components/PageHeader.jsx';
+-import { Disclosure, Tip, VerdictHero } from '../components/UI.jsx';
++import PageHeader, { Skeleton, StateBlock } from '../components/PageHeader.jsx';
++import { Difficulty, Disclosure, Meta, ProgressBar, Segmented, Tip, VerdictHero } from '../components/UI.jsx';
+ import TaxonomyFilters from '../components/TaxonomyFilters.jsx';
+ import { areaLabel, areaOf, difficultyOf, matchesFilters, useAppData } from '../state/AppData.jsx';
+ 
+@@ -92,9 +92,7 @@ function SupportingEvidence({ rv, evidenceTable }) {
+     <section className="supporting" aria-label="Supporting evidence">
+       <h3 className="section-label"><Icon name="layers" size={15} />Supporting evidence</h3>
+       <Disclosure title="Claims" count={rv.claims?.length ?? 0} icon="list">
+-        <div className="chips-row" style={{ marginBottom: 10 }}>
+-          {Object.entries(claimTypes).map(([k, v]) => <span className="chip-static" key={k}>{v} {k}</span>)}
+-        </div>
++        <Meta className="claim-types" items={Object.entries(claimTypes).map(([k, v]) => `${v} ${k}`)} />
+         <div className="table-wrap"><table>
+           <thead><tr><th>Claim</th><th>Type</th></tr></thead>
+           <tbody>{(rv.claims || []).map((c, i) => <tr key={i}><td>{c.text}</td><td>{c.claim_type}</td></tr>)}</tbody>
+@@ -126,17 +124,8 @@ function Detail({ item, taxonomy }) {
+     <div className="inspect-detail" data-testid="ps2-detail">
+       <div className="detail-meta">
+         <span className={`badge lg ${item.decision}`}>{item.decision}</span>
+-        <span className="mono strong">#{item.candidate_id}</span>
+-        <span className="dot-sep" aria-hidden="true" />
+-        <span className="mono" title="generation job">{item.job_id || 'no job id'}</span>
+-        <span className="dot-sep" aria-hidden="true" />
+-        <span>{item.created_at ? new Date(item.created_at).toLocaleString() : 'this session'}</span>
+-      </div>
+-      <div className="chips-row">
+-        <span className="chip-static">{areaLabel(taxonomy, areaOf(item))}</span>
+-        {item.difficulty && <span className={`difficulty ${item.difficulty}`}>{item.difficulty}</span>}
+-        {item.strategy && <span className="chip-static">{item.strategy}</span>}
+-        {item.method && <span className="chip-static">method: {item.method}</span>}
++        <Meta items={[areaLabel(taxonomy, areaOf(item)), <Difficulty value={item.difficulty} />, item.strategy, item.method && `${item.method} method`,
++          item.created_at ? new Date(item.created_at).toLocaleString() : 'this session']} />
+       </div>
+       <VerdictHero rv={rv} extra={
+         <div><dt>PS8 gate</dt><dd>{item.sv ? (item.sv.passed ? 'passed' : 'failed') : '—'}</dd></div>
+@@ -146,6 +135,13 @@ function Detail({ item, taxonomy }) {
+       </div>
+       <Findings rv={rv} />
+       <SupportingEvidence rv={rv} evidenceTable={<EvidenceTable evidence={rv.evidence} />} />
++      <Disclosure title="Technical details" icon="info">
++        <dl className="tech-details">
++          <div><dt>Candidate</dt><dd className="mono">#{item.candidate_id}</dd></div>
++          <div><dt>Generation run</dt><dd className="mono">{item.job_id || 'not recorded (before runs were tracked)'}</dd></div>
++          <div><dt>Source</dt><dd>{item.source}</dd></div>
++        </dl>
++      </Disclosure>
+     </div>
+   );
+ }
+@@ -171,7 +167,7 @@ function Inspector() {
+       </div>
+       {jobRunning && (
+         <div className="notice ok" role="status" data-testid="ps2-live">
+-          <span className="pulse" aria-hidden="true" /><b>Verifying now</b> · job <span className="mono">{job.job_id}</span> ·
++          <span className="pulse" aria-hidden="true" /><b>Verifying now</b><span className="sr-only"> job {job.job_id}</span> · {job.seed ? `“${job.seed.slice(0, 60)}${job.seed.length > 60 ? '…' : ''}”` : 'current run'} ·
+           {job.current?.variation ? ` variation ${job.current.variation} of ${job.requested_count}` : ' first candidate'}
+           {' '}· {job.current_stage.replace(/_/g, ' ')} · {job.generated_count} checked
+         </div>
+@@ -292,7 +288,13 @@ function CustomVerify() {
+       <section className="verify-result" aria-live="polite">
+         {error && <div className="error" role="alert">{error}</div>}
+         {!result && !error && (
+-          busy ? <div className="panel"><div className="analysing"><span className="spinner" />Checking claims against the reference corpus…</div></div>
++          busy ? (
++            <div className="panel result-panel" aria-busy="true">
++              <ProgressBar label="Verifying" />
++              <div className="analysing">Checking claims against the reference corpus…</div>
++              <div className="verdict-skeleton"><Skeleton lines={3} /></div>
++            </div>
++          )
+             : <StateBlock title="No result yet">Paste a response or pick an example, then verify.</StateBlock>
+         )}
+         {result && (
+@@ -345,10 +347,8 @@ export default function VerifierPage() {
+     <>
+       <PageHeader eyebrow="PS2 · Hallucination detection" title="Verifier"
+         description="See how each candidate was verified, or check any text.">
+-        <div className="segmented" role="group" aria-label="Verifier view">
+-          <button className={tab === 'pipeline' ? 'active' : ''} aria-pressed={tab === 'pipeline'} onClick={() => setTab('pipeline')}>Pipeline results</button>
+-          <button className={tab === 'custom' ? 'active' : ''} aria-pressed={tab === 'custom'} onClick={() => setTab('custom')}>Verify custom text</button>
+-        </div>
++        <Segmented label="Verifier view" value={tab} onChange={setTab}
++          items={[['pipeline', 'Pipeline results'], ['custom', 'Verify custom text']]} />
+       </PageHeader>
+       <div className="tab-panel" key={tab}>
+         {tab === 'pipeline' ? <Inspector /> : <CustomVerify />}
