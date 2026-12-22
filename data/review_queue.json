@@ -8139,6 +8139,212 @@
         }
       ],
       "structural_reasons": []
+    },
+    {
+      "id": "q_c29757b94d",
+      "question": "You are a system administrator managing a server that hosts various applications. Each application is represented as a node in a singly linked list, with each node containing the application's name and a pointer to the next application in the list. Your task is to implement an iterative function that reverses the order of applications so that the most recently added applications appear first. The function should take the head of the linked list as input and return the new head of the reversed list. Assume each node in the linked list has a `name` attribute representing the application's name and a `next` attribute pointing to the next application in the list.",
+      "answer_key": "def reverse_applications(head):\n    prev = None\n    current = head\n    while current:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = next_node\n    return prev\n\n# Test cases\nassert reverse_applications(None) == None\nassert reverse_applications(ListNode('App1', ListNode('App2', ListNode('App3')))) == ListNode('App3', ListNode('App2', ListNode('App1')))\n\n# Explanation: The function iteratively reverses the linked list by changing the `next` pointers of each node to point to the previous node, effectively reversing the order of the list.",
+      "domain": "programming",
+      "topic": "Data Structures",
+      "subtopic": "Linked Lists",
+      "difficulty": "medium",
+      "difficulty_score": 0.55,
+      "question_type": "coding",
+      "learning_objective": "The learner should be able to implement a function to reverse a singly linked list.",
+      "test_cases": [
+        {
+          "input": "None",
+          "expected_output": "None"
+        },
+        {
+          "input": "ListNode('App1', ListNode('App2', ListNode('App3')))",
+          "expected_output": "ListNode('App3', ListNode('App2', ListNode('App1')))"
+        }
+      ],
+      "variation_strategy": "scenario",
+      "subject_area": "data_structures",
+      "strategy_label": "Scenario Variation",
+      "solution_method": "iterative",
+      "seed_question": "Write a function to reverse a singly linked list.",
+      "job_id": "job_894d1b673b7a",
+      "decision": "REVIEW",
+      "validation_status": "awaiting human review",
+      "structural_passed": true,
+      "attempts": 3,
+      "regeneration_history": [
+        {
+          "attempt": 1,
+          "rejected_question": "You are working on a system for managing a series of tasks in a project management tool. Each task is represented as a node in a singly linked list, where each node contains the task's title and a pointer to the next task in the sequence. Your task is to write an iterative function to reverse the order of tasks in the sequence, so that the most recent task is first and the oldest task is last. The function should take the head of the linked list as input and return the new head of the reversed list. Assume that each node in the linked list contains a `title` attribute representing the task's title and a `next` attribute pointing to the next task in the list.",
+          "decision": "REJECT",
+          "structural_reasons": [
+            "semantic similarity too high: 0.88 against the previously accepted question (threshold 0.86)",
+            "lexical similarity too high: 0.83 against the previously accepted question (threshold 0.75)"
+          ],
+          "reliability_reasons": [
+            "no independently checkable factual claims were found, so source grounding was scored neutrally",
+            "estimated hallucination probability 0.00"
+          ],
+          "flagged_spans": [],
+          "structural_passed": false,
+          "reliability_score": 0.75,
+          "verdict": "trustworthy",
+          "answer_status": "SKIPPED",
+          "answer_failure": "the question failed validation, so its answer was not checked",
+          "answer_tests": null,
+          "premise_status": null,
+          "action": "regenerate question"
+        },
+        {
+          "attempt": 2,
+          "rejected_question": "You are a software engineer working on a project to manage a library's digital catalog. Each book in the catalog is represented as a node in a singly linked list, with each node containing the book's title and a pointer to the next book in the list. Your task is to implement an iterative function that reverses the order of books in the catalog so that the most recently added books appear first. The function should take the head of the linked list as input and return the new head of the reversed list. Assume that each node in the linked list has a `title` attribute representing the book's title and a `next` attribute pointing to the next book in the list.",
+          "decision": "REJECT",
+          "structural_reasons": [
+            "semantic similarity too high: 0.94 against the previously accepted question (threshold 0.86)"
+          ],
+          "reliability_reasons": [
+            "no independently checkable factual claims were found, so source grounding was scored neutrally",
+            "estimated hallucination probability 0.00"
+          ],
+          "flagged_spans": [],
+          "structural_passed": false,
+          "reliability_score": 0.75,
+          "verdict": "trustworthy",
+          "answer_status": "SKIPPED",
+          "answer_failure": "the question failed validation, so its answer was not checked",
+          "answer_tests": null,
+          "premise_status": null,
+          "action": "regenerate question"
+        }
+      ],
+      "answer_validation": {
+        "status": "UNVERIFIABLE",
+        "method": "execution",
+        "language": "Python",
+        "tests_run": 8,
+        "tests_passed": 1,
+        "tests_failed": 0,
+        "execution_failures": 0,
+        "timeouts": 0,
+        "execution_time_ms": 784.4,
+        "reference_agreement": "the references disagree with each other",
+        "supplied_test_cases_checked": 0,
+        "supplied_test_cases_wrong": 0,
+        "question_answer_consistent": true,
+        "failure_reason": "the answer and the independent reference disagree on 7 of 8 inputs and a second reference did not settle it",
+        "evidence": [
+          {
+            "input": "[{\"linked_list\": []}]",
+            "expected": "None; argument afterwards null",
+            "actual": "None; argument afterwards null",
+            "passed": true
+          },
+          {
+            "input": "[{\"linked_list\": [\"app1\"]}]",
+            "expected": "\"<candidate.Node object at 0xf7d35cd135c0>\"",
+            "actual": "{\"__linked_list__\": [\"app1\"]}",
+            "passed": false
+          },
+          {
+            "input": "[{\"linked_list\": [\"app1\", \"app2\"]}]",
+            "expected": "\"<candidate.Node object at 0xf7d35cd135f0>\"",
+            "actual": "{\"__linked_list__\": [\"app2\", \"app1\"]}",
+            "passed": false
+          },
+          {
+            "input": "[{\"linked_list\": [\"app1\", \"app2\", \"app3\"]}]",
+            "expected": "\"<candidate.Node object at 0xf7d35cd13500>\"",
+            "actual": "{\"__linked_list__\": [\"app3\", \"app2\", \"app1\"]}",
+            "passed": false
+          },
+          {
+            "input": "[{\"linked_list\": [\"app1\", \"app2\", \"app3\", \"app4\"]}]",
+            "expected": "\"<candidate.Node object at 0xf7d35cd136b0>\"",
+            "actual": "{\"__linked_list__\": [\"app4\", \"app3\", \"app2\", \"app1\"]}",
+            "passed": false
+          },
+          {
+            "input": "[{\"linked_list\": [\"app1\", \"app2\", \"app3\", \"app4\", \"app5\"]}]",
+            "expected": "\"<candidate.Node object at 0xf7d35cd135c0>\"",
+            "actual": "{\"__linked_list__\": [\"app5\", \"app4\", \"app3\", \"app2\", \"app1\"]}",
+            "passed": false
+          },
+          {
+            "input": "[{\"linked_list\": [\"app1\", \"app2\", \"app3\", \"app4\", \"app5\", \"app6\"]}]",
+            "expected": "\"<candidate.Node object at 0xf7d35cd13500>\"",
+            "actual": "{\"__linked_list__\": [\"app6\", \"app5\", \"app4\", \"app3\", \"app2\", \"app1\"]}",
+            "passed": false
+          },
+          {
+            "input": "[{\"linked_list\": [\"app1\", \"app2\", \"app3\", \"app4\", \"app5\", \"app6\", \"app7\"]}]",
+            "expected": "\"<candidate.Node object at 0xf7d35cd13b60>\"",
+            "actual": "{\"__linked_list__\": [\"app7\", \"app6\", \"app5\", \"app4\", \"app3\", \"app2\", \"app1\"]}",
+            "passed": false
+          }
+        ],
+        "premise": null
+      },
+      "created_at": "2026-12-16T08:09:41+00:00",
+      "reliability_score": 0.75,
+      "verdict": "trustworthy",
+      "hallucination_probability": 0.0,
+      "review_reasons": [
+        "PASS: structural validation passed and reliability 0.75 >= 0.70 (verdict 'trustworthy')",
+        "REVIEW: the question passed, but its answer could not be verified (the answer and the independent reference disagree on 7 of 8 inputs and a second reference did not settle it)"
+      ],
+      "flagged_spans": [],
+      "evidence": [
+        {
+          "claim": "You are a system administrator managing a server that hosts various applications.",
+          "supported": false,
+          "status": "unsupported",
+          "similarity": 0.3492,
+          "keyword_grounding": 0.1429,
+          "source_id": "net-007",
+          "source_title": "DNS resolution",
+          "source_text": "DNS translates a domain name into an IP address. A DNS client asks a recursive resolver, which, if the answer is not cached, queries a root name server, then the top-level domain name server, then the authoritative name server for the domain, and returns the IP address to the client. DNS answers are cached for the time-to-live of the record."
+        },
+        {
+          "claim": "Each application is represented as a node in a singly linked list, with each node containing the application's name and a pointer to the next application in the list.",
+          "supported": false,
+          "status": "partially_supported",
+          "similarity": 0.3998,
+          "keyword_grounding": 0.6364,
+          "source_id": "prog-001",
+          "source_title": "Singly linked list reversal",
+          "source_text": "Reversing a singly linked list iteratively requires three pointers (previous, current, next) and runs in O(n) time with O(1) extra space. Each node's next pointer is redirected to its predecessor while traversing the list once."
+        },
+        {
+          "claim": "Your task is to implement an iterative function that reverses the order of applications so that the most recently added applications appear first.",
+          "supported": false,
+          "status": "unsupported",
+          "similarity": 0.3165,
+          "keyword_grounding": 0.2,
+          "source_id": "os-003",
+          "source_title": "First-come, first-served and shortest-job-first",
+          "source_text": "First-come, first-served scheduling runs processes in the order they arrive and is non-preemptive. Shortest-job-first scheduling runs the process with the shortest next CPU burst. Shortest-job-first scheduling gives the minimum average waiting time but can starve long processes."
+        },
+        {
+          "claim": "The function should take the head of the linked list as input and return the new head of the reversed list.",
+          "supported": true,
+          "status": "supported",
+          "similarity": 0.5659,
+          "keyword_grounding": 0.625,
+          "source_id": "prog-014",
+          "source_title": "In-place algorithms and auxiliary space",
+          "source_text": "An in-place algorithm uses O(1) auxiliary space beyond its input. Iterative linked list reversal is in-place; creating a new list of the reversed nodes is not, because it allocates O(n) additional memory."
+        },
+        {
+          "claim": "Assume each node in the linked list has a `name` attribute representing the application's name and a `next` attribute pointing to the next application in the list.",
+          "supported": false,
+          "status": "partially_supported",
+          "similarity": 0.4707,
+          "keyword_grounding": 0.4545,
+          "source_id": "prog-001",
+          "source_title": "Singly linked list reversal",
+          "source_text": "Reversing a singly linked list iteratively requires three pointers (previous, current, next) and runs in O(n) time with O(1) extra space. Each node's next pointer is redirected to its predecessor while traversing the list once."
+        }
+      ],
+      "structural_reasons": []
     }
   ],
   "resolved": [

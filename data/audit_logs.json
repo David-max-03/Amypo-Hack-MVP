@@ -885,6 +885,17 @@
       "review": 7,
       "rejected": 0,
       "regeneration_attempts": 10
+    },
+    {
+      "ts": "2026-12-16T08:09:41+00:00",
+      "event": "pipeline_run",
+      "seed": "Write a function to reverse a singly linked list.",
+      "domain": "programming",
+      "requested": 1,
+      "passed": 0,
+      "review": 1,
+      "rejected": 0,
+      "regeneration_attempts": 2
     }
   ]
 }
